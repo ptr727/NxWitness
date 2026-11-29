@@ -653,7 +653,10 @@ The third-party tools, libraries, and actions this project depends on.
 - [LinuxServer][lsio-link]: Publisher of container base images and application images.
 - [markdownlint-cli2][markdownlint-link]: Markdown linter.
 - [Microsoft.Extensions.Http.Resilience][resilience-link]: Resilience pipeline for HttpClient.
+- [Microsoft.Testing.Platform][microsoft-testing-platform-link]: Test runner and extension host for .NET.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [Nx Go][nxgo-link]: Video management system from Network Optix for the transportation sector.
+- [Nx Meta][nxmeta-link]: Developer and early access video management system from Network Optix.
 - [Nx Witness][nxwitness-link]: Video management system from Network Optix.
 - [Qodo][qodo-link]: AI code review service.
 - [s6-overlay][s6overlay-link]: Process supervisor and init system for containers.
@@ -672,7 +675,13 @@ Licensed under the [MIT License][license]\
 
 [advanced-configuration]: #advanced-configuration
 [build-process]: #build-process
+[coderabbit-link]: https://www.coderabbit.ai/
+[github-copilot-link]: https://github.com/features/copilot
+[jq-link]: https://jqlang.org/
+[microsoft-testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
 [missing-storage]: #missing-storage
+[qodo-link]: https://www.qodo.ai/
+[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [troubleshooting]: #troubleshooting
 
 <!-- Shields -->
@@ -726,23 +735,18 @@ Licensed under the [MIT License][license]\
 <!-- Distribution -->
 
 [actions-link]: https://github.com/ptr727/NxWitness/actions
-[coderabbit-link]: https://www.coderabbit.ai/
 [dwspectrum-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum
 [dwspectrum-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum-lsio
-[github-copilot-link]: https://github.com/features/copilot
 [github-link]: https://github.com/ptr727/NxWitness
 [issue-62-link]: https://github.com/ptr727/NxWitness/issues/62
 [issues-link]: https://github.com/ptr727/NxWitness/issues
-[jq-link]: https://jqlang.org/
 [nxgo-docker-hub-link]: https://hub.docker.com/r/ptr727/nxgo
 [nxgo-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/nxgo-lsio
 [nxmeta-docker-hub-link]: https://hub.docker.com/r/ptr727/nxmeta
 [nxmeta-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/nxmeta-lsio
 [nxwitness-docker-hub-link]: https://hub.docker.com/r/ptr727/nxwitness
 [nxwitness-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/nxwitness-lsio
-[qodo-link]: https://www.qodo.ai/
 [releases-link]: https://github.com/ptr727/NxWitness/releases
-[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [wisenetwave-docker-hub-link]: https://hub.docker.com/r/ptr727/wisenetwave
 [wisenetwave-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/wisenetwave-lsio
 
