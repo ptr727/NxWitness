@@ -664,6 +664,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [Serilog][serilog-link]: Structured logging library for .NET.
 - [System.CommandLine][system-commandline-link]: Command-line parsing library for .NET.
 - [Ubuntu][ubuntu-link]: Linux distribution.
+- [uv][uv-link]: Python package and project manager.
 - [Wisenet WAVE][wisenetwave-link]: Video management system from Hanwha Vision, built on Nx Witness.
 - [xUnit.Net][xunit-link]: Test framework for .NET.
 
@@ -845,6 +846,7 @@ Licensed under the [MIT License][license]\
 [ubuntu-link]: https://ubuntu.com/
 [ubuntudocker-link]: https://hub.docker.com/_/ubuntu
 [ubuntulsiodocker-link]: https://hub.docker.com/r/lsiobase/ubuntu
+[uv-link]: https://docs.astral.sh/uv/
 [wisenetwave-link]: https://wavevms.com/
 [wisenetwavedownload-link]: https://wavevms.com/download/linux
 [wisenetwavereleasenotes-link]: https://wavevms.com/release-notes/
