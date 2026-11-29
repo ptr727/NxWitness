@@ -1,21 +1,21 @@
-# NxWitness
+# NxWitness <!-- omit from toc -->
 
 Docker images for Network Optix Nx Witness and OEM-branded VMS products.
 
 This is a project to build and publish Docker images for various [Network Optix][networkoptix-link] VMS products, in an Ubuntu and a [LinuxServer][lsio-link] base image variant of each product.
 
-## Build and Distribution
+## Build and Distribution <!-- omit from toc -->
 
 - **Source Code**: [GitHub][github-link] for source, issues, and CI/CD pipelines.
 - **Versioned Releases**: [GitHub Releases][releases-link] for version-tagged source archives.
 - **Docker Images**: [Docker Hub][hub-link] for the published container images.
 
-### Build Status
+### Build Status <!-- omit from toc -->
 
 [![Release Status][releasebuildstatus-shield]][actions-link]\
 [![Last Commit][lastcommit-shield]][github-link]
 
-### Releases
+### Releases <!-- omit from toc -->
 
 [![GitHub Release][github-release-shield]][releases-link]\
 [![GitHub Pre-Release][github-pre-release-shield]][releases-link]
@@ -82,7 +82,7 @@ This is a project to build and publish Docker images for various [Network Optix]
 [![WisenetWAVE-LSIO RC][hubwisenetwavelsiorc-shield]][wisenetwave-lsio-docker-hub-link]
 [![WisenetWAVE-LSIO Beta][hubwisenetwavelsiobeta-shield]][wisenetwave-lsio-docker-hub-link]
 
-### Release Notes
+### Release Notes <!-- omit from toc -->
 
 **Version: 2.15**:
 
@@ -92,7 +92,7 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 See [Release History][history] for complete release notes and older versions.
 
-## Getting Started
+## Getting Started <!-- omit from toc -->
 
 **Getting started with a simple test compose file**:
 
@@ -200,14 +200,8 @@ services:
       - traefik.http.services.nxmeta.loadbalancer.server.port=7001
 ```
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [Build and Distribution](#build-and-distribution)
-  - [Build Status](#build-status)
-  - [Releases](#releases)
-  - [Release Notes](#release-notes)
-- [Getting Started](#getting-started)
-- [Table of Contents](#table-of-contents)
 - [Products](#products)
 - [Overview](#overview)
   - [Introduction](#introduction)
