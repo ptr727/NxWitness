@@ -658,6 +658,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [Nx Go][nxgo-link]: Video management system from Network Optix for the transportation sector.
 - [Nx Meta][nxmeta-link]: Developer and early access video management system from Network Optix.
 - [Nx Witness][nxwitness-link]: Video management system from Network Optix.
+- [Polly][polly-link]: Resilience and transient-fault-handling library for .NET.
 - [Qodo][qodo-link]: AI code review service.
 - [s6-overlay][s6overlay-link]: Process supervisor and init system for containers.
 - [Serilog][serilog-link]: Structured logging library for .NET.
@@ -675,13 +676,7 @@ Licensed under the [MIT License][license]\
 
 [advanced-configuration]: #advanced-configuration
 [build-process]: #build-process
-[coderabbit-link]: https://www.coderabbit.ai/
-[github-copilot-link]: https://github.com/features/copilot
-[jq-link]: https://jqlang.org/
-[microsoft-testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
 [missing-storage]: #missing-storage
-[qodo-link]: https://www.qodo.ai/
-[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [troubleshooting]: #troubleshooting
 
 <!-- Shields -->
@@ -774,6 +769,7 @@ Licensed under the [MIT License][license]\
 [alpine-link]: https://alpinelinux.org/
 [awesomeassertions-link]: https://awesomeassertions.org/
 [codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
 [configoptions-link]: https://support.networkoptix.com/hc/en-us/articles/360036389693-How-to-access-Nx-Server-configuration-options
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
@@ -792,16 +788,19 @@ Licensed under the [MIT License][license]\
 [getstartedwithmeta-link]: https://www.networkoptix.com/nx-meta/get-started-with-meta
 [github-actions-docs-link]: https://docs.github.com/en/actions
 [github-actions-link]: https://github.com/actions
+[github-copilot-link]: https://github.com/features/copilot
 [hanwhavision-link]: https://hanwhavisionamerica.com/
 [hub-link]: https://hub.docker.com/u/ptr727
 [husky-link]: https://alirezanet.github.io/Husky.Net/
 [iniconfig-link]: https://meta.nxvms.com/docs/developers/knowledgebase/241-configuring-via-ini-files--iniconfig
 [isbuildpublished-link]: https://github.com/networkoptix/nx_open/blob/526967920636d3119c92a5220290ecc10957bf12/vms/libs/nx_vms_update/src/nx/vms/update/releases_info.cpp#L31
+[jq-link]: https://jqlang.org/
 [lsio-link]: https://www.linuxserver.io/
 [lsiofleet-link]: https://fleet.linuxserver.io/
 [lsiopuid-link]: https://docs.linuxserver.io/general/understanding-puid-and-pgid
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [matrix-link]: https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs
+[microsoft-testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
 [milestone-link]: https://doc.milestonesys.com/latest/en-US/standard_features/sf_mc/sf_systemoverview/mc_storageandarchivingexplained.htm
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [networkoptix-link]: https://www.networkoptix.com/
@@ -835,7 +834,10 @@ Licensed under the [MIT License][license]\
 [nxwitnessreleasenotes-link]: https://www.networkoptix.com/all-nx-witness-release-notes
 [nxwitnessreleases-link]: https://updates.vmsproxy.com/default/releases.json
 [packages-link]: https://updates.networkoptix.com/default/38363/packages.json
+[polly-link]: https://www.pollydocs.org/
+[qodo-link]: https://www.qodo.ai/
 [releaseinfo-link]: https://github.com/networkoptix/nx_open/blob/master/vms/libs/nx_vms_update/src/nx/vms/update/releases_info.cpp
+[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [s6overlay-link]: https://github.com/just-containers/s6-overlay
 [serilog-link]: https://serilog.net/
 [system-commandline-link]: https://github.com/dotnet/command-line-api
