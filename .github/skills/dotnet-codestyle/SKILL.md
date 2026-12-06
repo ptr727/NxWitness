@@ -2,16 +2,16 @@
 name: dotnet-codestyle
 description: >-
   Governs C#/.NET code style for ptr727/ProjectTemplate fleet repos: the zero-warnings build policy
-  and its clean-compile task chain, central Directory.Build.props and Directory.Packages.props, C#
-  language and naming conventions, XML documentation, analyzer suppression scope, the
-  library-versus-application logging split, async and error-handling patterns, xUnit v3 and
+  and its clean-compile task chain, central build and package props, C# language and naming
+  conventions, XML documentation, analyzer suppression scope, the library-versus-application
+  logging split, async and error-handling patterns, console-app interrupts, xUnit v3 and
   AwesomeAssertions testing, and AOT-compatible project configuration. Use this whenever writing,
-  reviewing, or editing a .cs file, a .csproj, Directory.Build.props, Directory.Packages.props, or global.json,
-  whenever choosing where to suppress an analyzer diagnostic, whenever a NuGet library needs to log
-  without depending on Serilog directly, or whenever writing or reviewing an xUnit test. Triggers
-  even when the task looks like a small local fix ("just silence this warning", "add a quick log
-  line"), because each of these rules erodes one file at a time and never as one obvious diff.
-  Applies only to a repo's .NET side.
+  reviewing, or editing a .cs file, a .csproj, Directory.*.props, or global.json, whenever
+  choosing where to suppress an analyzer diagnostic, whenever a NuGet library needs to log without
+  depending on Serilog directly, or whenever writing or reviewing an xUnit test or a console app's
+  entry point, signal handling, child-process execution, or exit status. Triggers even when the
+  task looks like a small local fix ("just silence this warning", "add a quick log line"), because
+  each of these rules erodes one file at a time. Applies only to a repo's .NET side.
 ---
 
 # .NET Codestyle
@@ -43,8 +43,11 @@ All builds must complete without warnings, enforced as follows:
 - **Analyzer configuration.** `<EnableNETAnalyzers>true</EnableNETAnalyzers>` with
   `<AnalysisLevel>latest-all</AnalysisLevel>` and `<AnalysisMode>All</AnalysisMode>` (the full
   analyzer set), plus `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`. With that, any diagnostic
-  surfaced as a warning fails the build. Such a diagnostic must be fixed or deliberately suppressed at the
-  narrowest scope that fits (see Analyzer suppressions below), never left to accumulate.
+  the build surfaces as a warning fails it. `EnforceCodeStyleInBuild` is left unset, so the IDE code-style
+  rules do not run in the build, and the `dotnet format style` step fails on their warnings instead. Such a diagnostic must be fixed or deliberately suppressed at the
+  narrowest scope that fits (see Analyzer suppressions below), never left to accumulate. IDE0079 is
+  the exception, since neither that step nor the build reports it. Remove a suppression the IDE
+  flags under IDE0079 only once the format step and every configuration and target framework CI builds pass without it.
 - **CI lint backstop.** CI runs the clean-compile checks on every PR as the authoritative gate.
   Husky.Net is wired from the canonical `catalog/snippets/husky/` config in the hub, hub-local
   and not carried into every fleet repo. Its hook needs a .NET tool manifest declaring
@@ -60,9 +63,7 @@ All builds must complete without warnings, enforced as follows:
   per-clone enablement steps.
 
 **A new port is not a license to silence diagnostics.** Brownfield or just-ported status never
-justifies relaxing analyzer severities or muting newly surfaced warnings. Fix them. (The only
-brownfield allowance in the fleet is the one-time git-signing / line-ending migration described in
-GOVERNANCE.md and README.md. That migration has nothing to do with code analysis.)
+justifies relaxing analyzer severities or muting newly surfaced warnings. Fix them.
 
 ### Central build and package configuration
 
@@ -105,16 +106,38 @@ Shared MSBuild configuration is centralized at the repository root, never duplic
 
   The major tracks the repo's .NET TFM (`net10.0`), never a `netstandard` target an analyzer or
   source-generator project carries beside it. It moves only with that TFM (`11.0.100` alongside
-  `net11.0`), and such a project's fixed `LangVersion` moves with them. The hub's workflows and composite actions install the SDK line through
-  `setup-dotnet`'s `dotnet-version`, and the hub's devcontainer snippet through its image tag. A
-  repo calling them therefore cannot move to a new major alone, since CI would then find no
-  compatible SDK. Such a move starts in the hub, as a fleet-wide change. The hub's steps and image
-  provide both lines until every repo has moved. A repo still on
-  `10.0.100` would otherwise find no compatible SDK once the hub installs only the new line.
+  `net11.0`), and such a project's fixed `LangVersion` moves with them. The line is the
+  repository's own choice, per `CODESTYLE.md` "Toolchain Versions", so a repository may lead or
+  lag the hub's baseline. Its move edits `global.json`, the TFM, its devcontainer image tag, and
+  any analyzer project's fixed `LangVersion` together, in that repository alone. A resync carries
+  the baseline's `rollForward` and `allowPrerelease` and never changes the repository's
+  `sdk.version`. The hub's workflows install the line the calling repo's own `global.json`
+  selects, through `setup-dotnet`'s `global-json-file`, so CI follows each repo's file. A repo
+  carrying no `sdk` block yet gets `10.x`, the baseline's major, which the hub's tests hold to the
+  baseline. The hub's host installers install the line the `catalog/snippets/configs/global.json`
+  baseline selects, named in each installer and held equal to the baseline by the hub's tests.
+  The Linux one adds the newest line the feed carries, and every other line under `--optional`.
+  The Windows one adds the two majors below it under `-Optional`. A fleet-wide move is a hub change to that
+  baseline, the installers, that fallback, and the devcontainer snippet's image tag. A repository
+  not yet moved keeps building on its own line.
 
-  A developer host now needs a release SDK on the line, 10.0.x today. A host holding only a newer
-  major, or only a 10.0 preview, fails with a clear "A compatible .NET SDK was not found" error
-  rather than silently drifting. Install the line's SDK beside the newer one.
+  A multi-targeted project (`<TargetFrameworks>net10.0;net11.0</TargetFrameworks>`) still has one
+  selector. Its `global.json` names the highest target framework's line, since that SDK builds
+  every target framework, so the release and the pack run on it. Where `Directory.Build.props`
+  sets a singular `TargetFramework`, the multi-targeted `.csproj` clears it, since a singular value
+  wins and builds one framework only. Its test projects run each framework under that framework's
+  own runtime. So the repository passes the hub's `validate-task.yml` a `dotnet-versions` input
+  naming every line, the `global.json` line first, such as `'["11.0", "10.0"]'`. Each line then
+  runs as its own unit-test leg, with every line installed beside the selected one. An entry
+  leading with another line fails the run.
+
+  A developer host now needs a release SDK on the repository's line, 10.0.x for the fleet default
+  today. A host holding only another major, or only a 10.0 preview, fails with a clear error. It
+  reads "A compatible .NET SDK was not found" rather than silently drifting. The hub's host
+  installers install the fleet default line's SDK by default. A host building a repository on
+  another line adds that line's SDK. The Linux `--optional` set, the Windows `-Optional` set for
+  an older major, or a direct install provides it. On Linux, a package feed carrying no package for the default line is named in a
+  warning and in the report.
 
 **`LangVersion` is left unset** in every `.props` or `.targets` file the repo holds and every
 project targeting a .NET TFM. The SDK's own targets derive it, which is the point. The C# version then follows the TFM (`net10.0` gives C# 14 under any SDK). Never set it
@@ -172,7 +195,8 @@ updates, dependency upgrades, benchmarks) on top:
 Key rules: no `var` (always explicit types), file-scoped namespaces, Allman braces, Nullable
 enabled, modern C# features (primary constructors, pattern matching, collection expressions). Every
 public surface has XML documentation. Private fields use `_camelCase`, static fields `s_camelCase`,
-constants PascalCase. Member ordering follows StyleCop SA1201.
+constants PascalCase. Member ordering follows StyleCop SA1201 by kind first, then SA1202 by access
+within one kind.
 
 For language features, naming, code structure, and XML documentation examples, see
 `references/conventions.md`.
@@ -202,6 +226,11 @@ The .NET mechanics, narrowest first:
   when the rule is genuinely not applicable to any project. Relaxing a batch of `CA*` rules (or
   `dotnet_analyzer_diagnostic.severity`) to push a brownfield port through the build is exactly
   what this forbids.
+
+A code-style option in the root `.editorconfig` takes a `dotnet_diagnostic.<RULE>.severity = warning`
+entry for each rule it configures. An option alone leaves its rule at the default severity, often
+hidden, which the format gate never reports. A formatting option is the exception, since CSharpier
+owns formatting and IDE0055 stays `none`.
 
 ## Error handling and logging
 
@@ -240,17 +269,34 @@ The .NET mechanics, narrowest first:
    }
    ```
 
-5. **Exceptions**: do not swallow exceptions, either log and rethrow or translate to a
-   domain-specific exception.
+5. **Exceptions**: do not swallow exceptions. Either log and rethrow them or translate them.
+   Translate a fault into a domain-specific exception. A library lets a cancellation of its
+   caller's token propagate as `OperationCanceledException` and never translates it. Application
+   code lets it propagate too, except at a boundary that returns an outcome, such as the child-tool
+   runner. That boundary catches it only `when` a stop or kill token from the lifetime owner is
+   cancelled. It returns a domain result such as a cancelled outcome. A cancellation the filter does
+   not match still propagates. A catch at the last frame an exception can reach logs or reports it
+   and does not rethrow, since nothing above it can. Such frames are the entry point's catches, a
+   signal handler, and the unhandled-exception handler's guards. A callback reporting a fault is
+   one too. See "Interrupts in .NET" and "Unhandled Exceptions in .NET".
 
 ## Code patterns
 
-1. **Guard clauses**: prefer early returns for validation and error handling.
+1. **Guard clauses**: prefer early returns for validation and error handling. A guard that CA1510
+   to CA1513 match calls the throw helper its rule names, such as `ArgumentNullException.ThrowIfNull`.
+   That holds even where IDE0046 offers a conditional `return` for it. A `netstandard` project
+   lacks those helpers, so a guard there that IDE0016, IDE0046, or IDE0270 matches takes the throw
+   expression instead. A local assigned and then
+   null-checked takes `?? throw` on the assignment, per IDE0270. IDE0046 makes any other such
+   shape a single conditional `return`, a throw expression included. That shape is an `if` and
+   the `return`, `throw`, or `else` right after it, each branch only returning a value or throwing. Both
+   branches throwing is not that shape. Write that shape as the conditional `return` from the start.
 2. **Async all the way**: avoid blocking calls (`.Result`, `.Wait()`), use `async`/`await`.
 3. **Cancellation tokens**: accept `CancellationToken` as the last parameter and pass it through.
 4. **ConfigureAwait**: in library code, use `ConfigureAwait(false)` unless context is required. Do
    not call `ConfigureAwait(false)` in xUnit tests (see xUnit1030).
-5. **Disposables**: use `await using` for async disposables, prefer `using` declarations.
+5. **Disposables**: use `await using` for async disposables. A `using` declaration is required
+   wherever IDE0063 matches.
 6. **LINQ vs loops**: use LINQ for clarity, loops for hot paths or allocations.
 7. **HTTP**: reuse `HttpClient` via factory, never per-request instantiation.
 8. **Collections**: prefer `IReadOnlyList<T>`/`IReadOnlyCollection<T>` for public APIs.
@@ -261,6 +307,58 @@ The .NET mechanics, narrowest first:
 12. **Lazy initialization**: use `Lazy<T>` for static, thread-safe instantiation (e.g. a logger
     factory, an HTTP factory).
 
+## Console app lifetime
+
+A console app's entry point follows the sections below, carried from `CODESTYLE.md`.
+`references/console-lifetime.md` holds a reference skeleton of the lifetime owner, the `Main`
+shape, and the tool runner. It also holds the stop matrix measured with a prototype of this design.
+
+## Interrupts
+
+<!-- include: CODESTYLE.md > Interrupts -->
+
+This applies to every shell and Python script and to every .NET console app, which the bullets below also call a script. `CODESTYLE.md` "Interrupts in Python", "Interrupts in Shell", and "Interrupts in .NET" state each language's mechanics.
+
+- **On SIGINT or SIGTERM, a script releases what it holds before it exits.** It removes the temporary paths it created, releases the locks it took, and stops the child processes it started. A path, lock, or child left behind can stop the next run from starting, or feed it a half-written input. A script started with SIGINT ignored keeps it ignored, so a stop meant to reach it sends SIGTERM. A non-interactive shell starts a background child that way.
+- **A write to persistent state goes to a temporary path beside the target, then is renamed over it.** An interrupt then leaves the old content or the new, never a mix of both. A store with transactions of its own, such as an SQLite database, is written through those instead. A rename over an open database can corrupt it.
+- **An interrupted script prints one line naming the signal, with no traceback, and ends by re-raising the signal.** The signal then ends the process, so a shell reports 130 for SIGINT or 143 for SIGTERM, 128 plus the signal number. At Ctrl-C, a calling shell's loop then stops rather than starting its next iteration. A script calling `exit 130` has not died by the signal, so that loop reads an ordinary non-zero exit and runs on. A launcher between them, such as `uv run`, exits with the status rather than dying by the signal, so that loop runs on there too.
+- **A script takes this rule when it is created or next edited.** An existing script is not edited for this rule alone.
+- **A script that holds a lock, temporary state, or a child process owes a test that signals it mid-run.** The test sends SIGINT or SIGTERM, then asserts that the script died by that signal and that nothing it held remains. It starts the script with its interpreter directly, since a launcher such as `uv run` hides the signal death. It is skipped on Windows, where a test has no way to send SIGINT or SIGTERM to the process it started. A script holding none of these owes no such test.
+- **A script that ends by `exec`-ing its long-running process owes no interrupt handling for that process.** The `exec` replaces the script, so a signal reaches the process directly. A background child the script starts to outlive the `exec` is handed across it, and the script neither stops it nor waits for it. Such a child is handed across only where something else stops it, such as a container's teardown of its whole process tree. Anything else the script holds is released before the `exec`. A script that holds nothing else at any point before the `exec` owes no trap and no signal test. As PID 1, such as a container's entrypoint, it ignores a SIGTERM that arrives before the `exec`, so a stop waits for its timeout.
+
+<!-- /include -->
+
+## Interrupts in .NET
+
+<!-- include: CODESTYLE.md > Interrupts in .NET -->
+
+- **One lifetime owner handles every stop, and an asynchronous `Main` creates it before it parses arguments or creates the logger.** The owner registers `PosixSignalRegistration` for SIGINT, SIGTERM, and SIGHUP. A signal that lands before then takes its default action, and no summary is logged. SIGQUIT stays unhandled, so it remains the immediate exit. The owner holds a graceful stop token, a forceful kill token, and the recorded stop reason. Its token sources are never disposed, since a handler can still run after its registration is disposed.
+- **Stop requests escalate.** The first records the signal and sets `context.Cancel`. It cancels the stop token with `CancelAsync()` and arms the kill token with `CancelAfter` at the kill bound. The second cancels the kill token and sets `context.Cancel` too, so cleanup and the log flush still run. The third cancels the kill token synchronously and leaves `context.Cancel` unset, so the signal's default action ends the process. The handler does nothing else but log one line, and its body sits inside a catch-all. `Cancel()` runs a token's callbacks on the calling thread, which here is the signal thread. An exception that escapes a signal handler ends the process.
+- **The kill bound sits below the container stop grace, at a value such as 5 seconds.** That grace is 10 seconds by default. A bound below it leaves time for cleanup and the log flush before the container is killed.
+- **On Windows, the console close and shutdown handlers wait for cleanup, since the process ends when each handler returns.** A console close reaches the app as SIGHUP, and a system shutdown reaches it as SIGTERM. The SIGHUP handler and the SIGTERM handler there each cancel the stop token and the kill token. Each then waits, for less than 5 seconds, until `Main` signals that cleanup finished.
+- **System.CommandLine handles neither signals nor exceptions.** The app sets `ProcessTerminationTimeout` to null and `EnableDefaultExceptionHandler` to false. Each action takes `(ParseResult, CancellationToken)`, and `InvokeAsync` receives the stop token. `Main` holds one `try`, and its `finally` flushes the log. The library's own handler exists only for an asynchronous action. It returns after its timeout while the action still runs, and it reports a cooperative cancel as exit 1.
+- **Cancellation is a parameter end to end.** Every call that can wait takes the token it honors as a parameter. No static accessor reads a token, and no call blocks on a task. A static accessor hides which token a call honors, and a blocked thread cannot see the stop.
+- **A fault is its own stop reason.** A callback off the main flow, such as a file watcher or a timer, catches its exception and reports a fault to the owner. An exception that escapes such a callback is unhandled, so the process aborts instead of cleaning up. Any stop, a fault included, arms the kill bound once, and a later stop does not move it. The exit follows the recorded reason: a fault first, then a signal, then the result. A fault exits with the app's error status, never 0 and never a signal status.
+- **One function runs every child tool.** On Unix it starts the child in a session of its own with `ProcessStartInfo.StartDetached`, and every standard stream is redirected. A terminal's signal then reaches only the app, which stops the child once. A child left in the app's process group receives the signal twice, the terminal's and the app's. `KillOnParentExit` is set where the platform supports it, so a child does not outlive an app that is killed. The stop token is the graceful stop, and the kill token is the forceful one. Where a stop was requested, the tool run is cancelled, and any other signal death is a tool failure. These start options need the .NET 11 line, so an app that runs child tools selects that line or a later one. On Windows `StartDetached` stays unset, since the graceful stop attaches to the child's console.
+- **What a child starts and leaves behind, such as a container, is named and removed in the stop path.** Stopping the child does not stop what it started outside its own process tree. The removal runs under a short bound of its own and takes neither token. It runs after the tools stop, so its bound and the kill bound together fit inside the container stop grace. With a 10-second grace and a 5-second kill bound, a removal bound such as 3 seconds fits. A stop can cancel the stop token and the kill token before the removal starts. A third stop or a kill of the app abandons the removal.
+- **A child inherits an ignored SIGINT, so the kill bound is what ends it there.** A non-interactive shell starts a background job with SIGINT ignored, and the app's children inherit that. The app's SIGINT registration then never fires, and a SIGTERM still stops the app.
+- **One exit decision ends the app, and a signal stop ends it by re-sending the signal.** This is the .NET form of the re-raise in `CODESTYLE.md` "Interrupts". After the log is flushed, the app disposes its registrations and restores the signal's default action with libc `signal`. It then re-sends the signal to itself with libc `kill`, so a calling shell loop stops. Where that cannot end the process, as PID 1 in a container or on Windows, `Main` returns 128 plus the signal number. Nothing relies on `ProcessExit` or a finalizer, since the default action ends the process without running either.
+- **The rename over persistent state uses `File.Move` with overwrite.** The temporary file sits beside the target and is flushed to disk with `Flush(true)` before the move replaces the target. A rename of content that was never flushed can survive a power loss as an empty file.
+- **For an app that holds a lock or temporary state or runs children, the signal test in `CODESTYLE.md` "Interrupts" signals the built app mid-run.** It starts the app with default signal dispositions, as `env --default-signal=INT,QUIT` does. It signals the app alone and asserts death by the signal and that nothing the app held remains. An app that runs children is also signaled on its process group, and its test asserts that no child remains. A calling shell loop that stops after SIGINT to its process group proves death by SIGINT, since an exit status alone cannot. An app that ships a container image runs the PID 1 path in that image. The test asserts the logged line naming the signal, which `CODESTYLE.md` "Interrupts" requires. It is skipped on Windows.
+
+<!-- /include -->
+
+## Unhandled Exceptions in .NET
+
+<!-- include: CODESTYLE.md > Unhandled Exceptions in .NET -->
+
+- **The lifetime owner subscribes `AppDomain.CurrentDomain.UnhandledException` first in `Main`, and its handler logs the exception without surviving it.** The handler writes the exception to standard error and cancels the kill token synchronously, so the tools end. It flushes the log on another thread under a bound, such as 3 seconds, and then returns. The runtime then aborts, so the abort status and any crash dump remain. The handler does not call `Environment.Exit`, and the app does not use `ExceptionHandling.SetUnhandledExceptionHandler` to continue. Continuing would run on with whatever state the exception left broken.
+- **`TaskScheduler.UnobservedTaskException` is logged as an error.** A faulted task that nothing awaited raises it only when the task is collected, so the log is the one place its exception shows.
+- **A fatal runtime error is not a managed exception and reaches no handler, so a crash dump is its only capture.** The `DOTNET_DbgEnableMiniDump` setting enables that dump.
+- **As PID 1 the abort surfaces as another status, so after a logged unhandled exception a caller reads any status above 128 as the abort.** Outside PID 1 on Linux the process dies by SIGABRT. The kernel drops the abort signal's default action for PID 1, and the status measured there on x86-64 is 139.
+
+<!-- /include -->
+
 ## Testing conventions
 
 xUnit v3 (`xunit.v3`, not the legacy `xunit`) + AwesomeAssertions (`.Should()` API, never native
@@ -269,7 +367,7 @@ parameterized tests. A test project on `xunit.v3` 4.0.0 or later is MTP-based, a
 
 ## Project configuration
 
-.NET 10.0 target, AOT-compatible (`IsAotCompatible=true`, with `VerifyReferenceAotCompatibility=true` only under the `PublishAot` condition),
+Target the repository's own .NET line, .NET 10.0 for the fleet default. AOT-compatible (`IsAotCompatible=true`, with `VerifyReferenceAotCompatibility=true` only under the `PublishAot` condition),
 SourceLink, embedded untracked sources, `InternalsVisibleTo` for test/benchmark access. See
 `references/project-config.md` for the full property list.
 

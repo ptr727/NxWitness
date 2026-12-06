@@ -1,21 +1,22 @@
-# NxWitness
+# NxWitness <!-- omit from toc -->
 
 Docker images for Network Optix Nx Witness and OEM-branded VMS products.
 
 This is a project to build and publish Docker images for various [Network Optix][networkoptix-link] VMS products, in an Ubuntu and a [LinuxServer][lsio-link] base image variant of each product.
 
-## Build and Distribution
+## Build and Distribution <!-- omit from toc -->
 
 - **Source Code**: [GitHub][github-link] for source, issues, and CI/CD pipelines.
 - **Versioned Releases**: [GitHub Releases][releases-link] for version-tagged source archives.
 - **Docker Images**: [Docker Hub][hub-link] for the published container images.
 
-### Build Status
+### Build Status <!-- omit from toc -->
 
 [![Release Status][releasebuildstatus-shield]][actions-link]\
-[![Last Commit][lastcommit-shield]][github-link]
+[![Last Commit][lastcommit-shield]][github-link]\
+[![Coverage][coverage-shield]][coverage-link]
 
-### Releases
+### Releases <!-- omit from toc -->
 
 [![GitHub Release][github-release-shield]][releases-link]\
 [![GitHub Pre-Release][github-pre-release-shield]][releases-link]
@@ -82,7 +83,7 @@ This is a project to build and publish Docker images for various [Network Optix]
 [![WisenetWAVE-LSIO RC][hubwisenetwavelsiorc-shield]][wisenetwave-lsio-docker-hub-link]
 [![WisenetWAVE-LSIO Beta][hubwisenetwavelsiobeta-shield]][wisenetwave-lsio-docker-hub-link]
 
-### Release Notes
+### Release Notes <!-- omit from toc -->
 
 **Version: 2.15**:
 
@@ -92,7 +93,7 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 See [Release History][history] for complete release notes and older versions.
 
-## Getting Started
+## Getting Started <!-- omit from toc -->
 
 **Getting started with a simple test compose file**:
 
@@ -200,14 +201,8 @@ services:
       - traefik.http.services.nxmeta.loadbalancer.server.port=7001
 ```
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [Build and Distribution](#build-and-distribution)
-  - [Build Status](#build-status)
-  - [Releases](#releases)
-  - [Release Notes](#release-notes)
-- [Getting Started](#getting-started)
-- [Table of Contents](#table-of-contents)
 - [Products](#products)
 - [Overview](#overview)
   - [Introduction](#introduction)
@@ -641,31 +636,38 @@ Read [Troubleshooting][troubleshooting] before filing an issue about missing or 
 
 The third-party tools, libraries, and actions this project depends on.
 
-| Tool | Role |
-| --- | --- |
-| [actionlint][actionlint-link] | GitHub Actions workflow linter. |
-| [AwesomeAssertions][awesomeassertions-link] | Assertion library for .NET tests. |
-| [Codecov][codecov-link] | Code coverage reporting service. |
-| [Create Pull Request][create-pull-request-link] | GitHub action that opens a pull request from workspace changes. |
-| [CSharpier][csharpier-link] | C# code formatter. |
-| [cspell][cspell-link] | Spell checker. |
-| [Docker][docker-link] | Container build and runtime platform. |
-| [Docker Hub Description][docker-hub-description-link] | GitHub action that publishes a Docker Hub repository overview. |
-| [dotnet-outdated][dotnet-outdated-link] | Outdated NuGet dependency reporter. |
-| [editorconfig-checker][editorconfig-checker-link] | Line-ending and whitespace linter. |
-| [GH Release][gh-release-link] | GitHub action that creates a release. |
-| [GitHub Actions][github-actions-link] | CI and automation runner. |
-| [GitHub Dependabot][dependabot-link] | Dependency update bot. |
-| [Husky.Net][husky-link] | Git hook manager for .NET. |
-| [LinuxServer][lsio-link] | Publisher of container base images and application images. |
-| [Markdown All in One][markdown-all-in-one-link] | Markdown editing extension. |
-| [markdownlint-cli2][markdownlint-link] | Markdown linter. |
-| [Nerdbank.GitVersioning][nbgv-link] | Version computation from git height. |
-| [s6-overlay][s6overlay-link] | Process supervisor and init system for containers. |
-| [Serilog][serilog-link] | Structured logging library for .NET. |
-| [System.CommandLine][system-commandline-link] | Command line parsing library for .NET. |
-| [Ubuntu][ubuntu-link] | Linux distribution. |
-| [xUnit.Net][xunit-link] | Test framework for .NET. |
+- [actionlint][actionlint-link]: GitHub Actions workflow linter.
+- [AwesomeAssertions][awesomeassertions-link]: Assertion library for .NET tests.
+- [Codecov][codecov-link]: Coverage reporting service.
+- [CodeRabbit][coderabbit-link]: AI code review service.
+- [CSharpier][csharpier-link]: C# code formatter.
+- [cspell][cspell-link]: Spell checker.
+- [Docker][docker-link]: Container build and runtime platform.
+- [dotnet-outdated][dotnet-outdated-link]: Outdated NuGet dependency reporter.
+- [DW Spectrum][dwspectrum-link]: Video management system from Digital Watchdog, built on Nx Witness.
+- [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
+- [GitHub Actions][github-actions-link]: CI and automation runner.
+- [GitHub Copilot][github-copilot-link]: AI coding assistant and code reviewer.
+- [GitHub Dependabot][dependabot-link]: Dependency update bot.
+- [Husky.Net][husky-link]: Git hook manager for .NET.
+- [jq][jq-link]: JSON processor.
+- [LinuxServer][lsio-link]: Publisher of container base images and application images.
+- [markdownlint-cli2][markdownlint-link]: Markdown linter.
+- [Microsoft.Extensions.Http.Resilience][resilience-link]: Resilience pipeline for HttpClient.
+- [Microsoft.Testing.Platform][microsoft-testing-platform-link]: Test runner and extension host for .NET.
+- [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [Nx Go][nxgo-link]: Video management system from Network Optix for the transportation sector.
+- [Nx Meta][nxmeta-link]: Developer and early access video management system from Network Optix.
+- [Nx Witness][nxwitness-link]: Video management system from Network Optix.
+- [Polly][polly-link]: Resilience and transient-fault-handling library for .NET.
+- [Qodo][qodo-link]: AI code review service.
+- [s6-overlay][s6overlay-link]: Process supervisor and init system for containers.
+- [Serilog][serilog-link]: Structured logging library for .NET.
+- [System.CommandLine][system-commandline-link]: Command-line parsing library for .NET.
+- [Ubuntu][ubuntu-link]: Linux distribution.
+- [uv][uv-link]: Python package and project manager.
+- [Wisenet WAVE][wisenetwave-link]: Video management system from Hanwha Vision, built on Nx Witness.
+- [xUnit.Net][xunit-link]: Test framework for .NET.
 
 ## License
 
@@ -681,6 +683,7 @@ Licensed under the [MIT License][license]\
 
 <!-- Shields -->
 
+[coverage-shield]: https://img.shields.io/codecov/c/github/ptr727/NxWitness/main?logo=codecov&label=Coverage
 [github-pre-release-shield]: https://img.shields.io/github/v/release/ptr727/NxWitness?include_prereleases&filter=*-g*&logo=github&label=GitHub%20Pre-Release
 [github-release-shield]: https://img.shields.io/github/v/release/ptr727/NxWitness?logo=github&label=GitHub%20Release
 [hubdwspectrumbeta-shield]: https://img.shields.io/docker/v/ptr727/dwspectrum/beta?label=beta&logo=docker
@@ -769,13 +772,13 @@ Licensed under the [MIT License][license]\
 [alpine-link]: https://alpinelinux.org/
 [awesomeassertions-link]: https://awesomeassertions.org/
 [codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
 [configoptions-link]: https://support.networkoptix.com/hc/en-us/articles/360036389693-How-to-access-Nx-Server-configuration-options
-[create-pull-request-link]: https://github.com/marketplace/actions/create-pull-request
+[coverage-link]: https://app.codecov.io/gh/ptr727/NxWitness/tree/main
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
 [dependabot-link]: https://github.com/dependabot
 [digitalwatchdog-link]: https://digital-watchdog.com/
-[docker-hub-description-link]: https://github.com/marketplace/actions/docker-hub-description
 [docker-link]: https://www.docker.com/
 [dockernonroot-link]: https://docs.docker.com/develop/develop-images/dockerfile_best-practices/#user
 [dotnet-outdated-link]: https://github.com/dotnet-outdated/dotnet-outdated
@@ -787,20 +790,21 @@ Licensed under the [MIT License][license]\
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [getalicense-link]: https://support.networkoptix.com/hc/en-us/articles/8693698259607-Get-a-License-for-Developers
 [getstartedwithmeta-link]: https://www.networkoptix.com/nx-meta/get-started-with-meta
-[gh-release-link]: https://github.com/marketplace/actions/gh-release
 [github-actions-docs-link]: https://docs.github.com/en/actions
 [github-actions-link]: https://github.com/actions
+[github-copilot-link]: https://github.com/features/copilot
 [hanwhavision-link]: https://hanwhavisionamerica.com/
 [hub-link]: https://hub.docker.com/u/ptr727
 [husky-link]: https://alirezanet.github.io/Husky.Net/
 [iniconfig-link]: https://meta.nxvms.com/docs/developers/knowledgebase/241-configuring-via-ini-files--iniconfig
 [isbuildpublished-link]: https://github.com/networkoptix/nx_open/blob/526967920636d3119c92a5220290ecc10957bf12/vms/libs/nx_vms_update/src/nx/vms/update/releases_info.cpp#L31
+[jq-link]: https://jqlang.org/
 [lsio-link]: https://www.linuxserver.io/
 [lsiofleet-link]: https://fleet.linuxserver.io/
 [lsiopuid-link]: https://docs.linuxserver.io/general/understanding-puid-and-pgid
-[markdown-all-in-one-link]: https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [matrix-link]: https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs
+[microsoft-testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
 [milestone-link]: https://doc.milestonesys.com/latest/en-US/standard_features/sf_mc/sf_systemoverview/mc_storageandarchivingexplained.htm
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [networkoptix-link]: https://www.networkoptix.com/
@@ -834,14 +838,18 @@ Licensed under the [MIT License][license]\
 [nxwitnessreleasenotes-link]: https://www.networkoptix.com/all-nx-witness-release-notes
 [nxwitnessreleases-link]: https://updates.vmsproxy.com/default/releases.json
 [packages-link]: https://updates.networkoptix.com/default/38363/packages.json
+[polly-link]: https://www.pollydocs.org/
+[qodo-link]: https://www.qodo.ai/
 [releaseinfo-link]: https://github.com/networkoptix/nx_open/blob/master/vms/libs/nx_vms_update/src/nx/vms/update/releases_info.cpp
+[resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [s6overlay-link]: https://github.com/just-containers/s6-overlay
 [serilog-link]: https://serilog.net/
-[system-commandline-link]: https://learn.microsoft.com/en-us/dotnet/standard/commandline/
+[system-commandline-link]: https://github.com/dotnet/command-line-api
 [thehomegithub-link]: https://github.com/thehomerepot/nxwitness
 [ubuntu-link]: https://ubuntu.com/
 [ubuntudocker-link]: https://hub.docker.com/_/ubuntu
 [ubuntulsiodocker-link]: https://hub.docker.com/r/lsiobase/ubuntu
+[uv-link]: https://docs.astral.sh/uv/
 [wisenetwave-link]: https://wavevms.com/
 [wisenetwavedownload-link]: https://wavevms.com/download/linux
 [wisenetwavereleasenotes-link]: https://wavevms.com/release-notes/

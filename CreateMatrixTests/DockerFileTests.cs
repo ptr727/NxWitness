@@ -7,7 +7,7 @@ public sealed class DockerFileTests
     [Fact]
     public void Create_WritesDockerfilesForAllProducts()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             List<ProductInfo> products = CreateProducts();
@@ -33,14 +33,14 @@ public sealed class DockerFileTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
     [Fact]
     public void Create_UsesLatestWhenLabelMissing()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             List<ProductInfo> products = CreateProducts();
@@ -64,7 +64,7 @@ public sealed class DockerFileTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
@@ -101,26 +101,5 @@ public sealed class DockerFileTests
         }
 
         return products;
-    }
-
-    private static DirectoryInfo CreateTempDirectory()
-    {
-        string directoryPath = Path.Combine(
-            Path.GetTempPath(),
-            "CreateMatrixTests",
-            Guid.NewGuid().ToString("N")
-        );
-        DirectoryInfo directoryInfo = Directory.CreateDirectory(directoryPath);
-        return directoryInfo;
-    }
-
-    private static void DeleteTempDirectory(DirectoryInfo directoryInfo)
-    {
-        if (!directoryInfo.Exists)
-        {
-            return;
-        }
-
-        directoryInfo.Delete(true);
     }
 }

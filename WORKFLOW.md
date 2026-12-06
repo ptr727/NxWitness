@@ -229,7 +229,8 @@ housekeeping never reds the run, should a target that uploads one ever be enable
 Every Dependabot pull request, any ecosystem and any tier, auto-merges once the required checks pass, a
 semver-major NuGet bump included, since the required checks are the gate (D8.2). The merge-bot is the hub's
 `merge-bot-task.yml`. Codegen opens a `codegen-main` -> `main` and a
-`codegen-develop` -> `develop` PR daily; the merge-bot auto-merges each independently (`--delete-branch`).
+`codegen-develop` -> `develop` PR daily. The merge-bot auto-merges each one independently.
+It deletes each merged bot head on `closed`.
 A merged dependency bump does not itself publish; a merged matrix pin on `main` does (the pin-push trigger).
 A person steps in only for a breaking change (a red check) or to dispatch a release.
 
@@ -327,8 +328,10 @@ flowchart TD
     CPR --> MB
     subgraph MBT ["merge-bot-pull-request.yml -> hub merge-bot-task.yml (pull_request_target)"]
         MB{"event / author"}:::gate
-        MB -- "opened/reopened<br/>bot author" --> EN["enable auto-merge --delete-branch<br/>squash develop / merge main"]
+        MB -- "opened/reopened<br/>bot author" --> EN["arm auto-merge<br/>squash develop / merge main"]
         MB -- "synchronize by maintainer" --> DIS["disable auto-merge"]
+        MB -- "auto_merge_disabled<br/>under the App" --> RA["re-arm once, or merge if green"]
+        MB -- "closed, merged" --> DEL["delete bot head"]
     end
     EN --> CK{"required check passes?"}:::gate
     CK -- "yes" --> MRG(["PR merges (App token)"]):::pub
@@ -394,8 +397,9 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   Those are `Docker/**`, `Make/Matrix.json`, `Make/Version.json`, `.github/actions/docker-*`, and
   `.github/workflows/**`, the last covering a hub pin bump.
   *Prevents a hook, Dockerfile, or hub-task break shipping untested.*
-- **D1.2 Unit tests always run.** Output: the hub's `validate-task.yml` runs `dotnet test` (the codegen tool +
-  its tests).
+- **D1.2 Unit tests always run.** Output: the hub's `validate-task.yml` runs one `Unit test job (.NET 10.0)`
+  leg, the line `global.json` selects, over each tracked `*Tests*.csproj` declaring that line
+  (`CreateMatrixTests`). A leg finding no such project fails.
 - **D1.3 Lint enforces the editor checks in CI.** Output: the hub's `validate-task.yml` runs `dotnet
   csharpier check` and `dotnet format style --verify-no-changes` - the same checks the editor and the Husky
   pre-commit hook run - plus the document linters, `actionlint`, the composite-action schema check,
@@ -522,10 +526,15 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 ### D8 - Bots and automation
 
 - **D8.1 Merge-bot.** Output: a thin caller onto the hub's `merge-bot-task.yml`, run on
-  `pull_request_target`, holding the App token, merging the PR by URL without checking out its code. Enables
-  auto-merge on `opened`/`reopened` with `--delete-branch` (the `delete-branch: true` input); squash on
-  `develop`, merge-commit on `main` by the PR's base ref; disables auto-merge when a maintainer pushes to a
-  bot branch (no `--delete-branch` on the disable path). Concurrency keyed on PR number.
+  `pull_request_target`. It listens for `opened`, `reopened`, `synchronize`, `closed`, and
+  `auto_merge_disabled`. It holds the App token and merges the PR by URL without checking out its code. On
+  `opened`/`reopened` it arms auto-merge for a bot PR, since both bases require the aggregator check. It
+  squashes on `develop` and merge-commits on `main`, by the PR's base ref. It disables auto-merge when a
+  maintainer pushes to a bot branch. When GitHub disables an armed auto-merge under the App, it re-arms once.
+  Where every check is already green it merges at once instead, so a refused merge fails the job visibly. A
+  disable a person made stays. On `closed` it deletes a merged in-repo bot head, per the `delete-branch: true`
+  input. Concurrency keyed on PR number. *Prevents a bot PR sitting open and green after GitHub disabled its
+  auto-merge, and a merged bot branch left behind.*
 - **D8.2 Dependabot auto-merges on green.** Output: every Dependabot PR, any ecosystem and any tier,
   auto-merges once the required checks pass. A failing check blocks the merge. A merged dependency bump does **not** itself publish (it ships in the next scheduled run
   or the next matrix-pin push).
