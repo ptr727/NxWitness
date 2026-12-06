@@ -182,46 +182,44 @@ internal static class DockerFile
         ProductInfo.ProductType productType,
         VersionInfo versionInfo,
         bool lsio
-    ) =>
-            // Args
-            $$"""
-            # Labels
-            ARG LABEL_NAME="{{ProductInfo.GetDocker(productType, lsio)}}"
-            ARG LABEL_DESCRIPTION="{{ProductInfo.GetDescription(productType)}}"
-            ARG LABEL_VERSION="{{versionInfo.Version}}"
+    ) => $$"""
+        # Labels
+        ARG LABEL_NAME="{{ProductInfo.GetDocker(productType, lsio)}}"
+        ARG LABEL_DESCRIPTION="{{ProductInfo.GetDescription(productType)}}"
+        ARG LABEL_VERSION="{{versionInfo.Version}}"
 
-            # Download URL and version
-            # Current values are defined by the build pipeline
-            ARG DOWNLOAD_X64_URL="{{versionInfo.UriX64}}"
-            ARG DOWNLOAD_ARM64_URL="{{versionInfo.UriArm64}}"
-            ARG DOWNLOAD_VERSION="{{versionInfo.Version}}"
+        # Download URL and version
+        # Current values are defined by the build pipeline
+        ARG DOWNLOAD_X64_URL="{{versionInfo.UriX64}}"
+        ARG DOWNLOAD_ARM64_URL="{{versionInfo.UriArm64}}"
+        ARG DOWNLOAD_VERSION="{{versionInfo.Version}}"
 
-            # Used for ${COMPANY_NAME} setting the server user and install directory
-            ARG RUNTIME_NAME="{{ProductInfo.GetCompany(productType)}}"
+        # Used for ${COMPANY_NAME} setting the server user and install directory
+        ARG RUNTIME_NAME="{{ProductInfo.GetCompany(productType)}}"
 
-            # Global builder variables
-            # https://docs.docker.com/engine/reference/builder/#automatic-platform-args-in-the-global-scope
-            ARG \
-                # Platform of the build result. Eg linux/amd64, linux/arm/v7, windows/amd64
-                TARGETPLATFORM \
-                # Architecture component of TARGETPLATFORM
-                TARGETARCH \
-                # Platform of the node performing the build
-                BUILDPLATFORM
+        # Global builder variables
+        # https://docs.docker.com/engine/reference/builder/#automatic-platform-args-in-the-global-scope
+        ARG \
+            # Platform of the build result. Eg linux/amd64, linux/arm/v7, windows/amd64
+            TARGETPLATFORM \
+            # Architecture component of TARGETPLATFORM
+            TARGETARCH \
+            # Platform of the node performing the build
+            BUILDPLATFORM
 
-            # Prevent EULA and confirmation prompts in installers
-            ARG DEBIAN_FRONTEND=noninteractive
+        # Prevent EULA and confirmation prompts in installers
+        ARG DEBIAN_FRONTEND=noninteractive
 
-            # Media server user and directory name
-            ENV COMPANY_NAME=${RUNTIME_NAME}
+        # Media server user and directory name
+        ENV COMPANY_NAME=${RUNTIME_NAME}
 
-            # Labels
-            LABEL name=${LABEL_NAME}-${DOWNLOAD_VERSION} \
-                description=${LABEL_DESCRIPTION} \
-                version=${LABEL_VERSION} \
-                maintainer="Pieter Viljoen <ptr727@users.noreply.github.com>"
+        # Labels
+        LABEL name=${LABEL_NAME}-${DOWNLOAD_VERSION} \
+            description=${LABEL_DESCRIPTION} \
+            version=${LABEL_VERSION} \
+            maintainer="Pieter Viljoen <ptr727@users.noreply.github.com>"
 
-            """;
+        """;
 
     private static string CreateInstall(bool lsio)
     {
