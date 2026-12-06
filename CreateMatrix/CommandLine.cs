@@ -6,12 +6,10 @@ namespace CreateMatrix;
 
 internal sealed class CommandLine
 {
-    private static readonly Option<FileInfo> s_versionPathOption = new Option<FileInfo>(
-        "--versionpath"
-    )
-    {
-        Description = "Version JSON file path.",
-    }.AcceptLegalFilePathsOnly();
+    private static readonly Option<FileInfo> s_newVersionPathOption = CreateVersionPathOption();
+
+    private static readonly Option<FileInfo> s_existingVersionPathOption = CreateVersionPathOption()
+        .AcceptExistingOnly();
 
     private static readonly Option<FileInfo> s_matrixPathOption = new Option<FileInfo>(
         "--matrixpath"
@@ -64,6 +62,12 @@ internal sealed class CommandLine
     internal RootCommand Root { get; }
     internal ParseResult Result { get; }
 
+    private static Option<FileInfo> CreateVersionPathOption() =>
+        new Option<FileInfo>("--versionpath")
+        {
+            Description = "Version JSON file path.",
+        }.AcceptLegalFilePathsOnly();
+
     internal static RootCommand CreateRootCommand()
     {
         RootCommand rootCommand = new(
@@ -82,7 +86,7 @@ internal sealed class CommandLine
             "Create version information file from online sources"
         )
         {
-            s_versionPathOption,
+            s_newVersionPathOption,
         };
         versionCommand.SetAction(
             (parseResult, cancellationToken) =>
@@ -95,7 +99,7 @@ internal sealed class CommandLine
     {
         Command matrixCommand = new("matrix", "Create matrix information file from online sources")
         {
-            s_versionPathOption.AcceptExistingOnly(),
+            s_existingVersionPathOption,
             s_matrixPathOption,
             s_updateVersionOption,
         };
@@ -110,7 +114,7 @@ internal sealed class CommandLine
     {
         Command makeCommand = new("make", "Create Docker and Compose files from version file")
         {
-            s_versionPathOption.AcceptExistingOnly(),
+            s_existingVersionPathOption,
             s_makeDirectoryOption,
             s_dockerDirectoryOption,
             s_versionLabelOption,
@@ -125,7 +129,8 @@ internal sealed class CommandLine
     internal static Options CreateOptions(ParseResult parseResult) =>
         new()
         {
-            VersionPath = parseResult.GetValue(s_versionPathOption),
+            VersionPath = parseResult.GetValue(s_newVersionPathOption)
+                ?? parseResult.GetValue(s_existingVersionPathOption),
             MatrixPath = parseResult.GetValue(s_matrixPathOption),
             UpdateVersion = parseResult.GetValue(s_updateVersionOption),
             MakeDirectory = parseResult.GetValue(s_makeDirectoryOption),

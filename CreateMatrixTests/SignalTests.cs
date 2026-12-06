@@ -11,8 +11,6 @@ namespace CreateMatrixTests;
 
 public sealed partial class SignalTests
 {
-    private const string OldContent = "{\"SchemaVersion\":0}";
-
     private const string StartMarker = "Getting version information online...";
 
     private const string RunAndReport = """
@@ -44,8 +42,6 @@ public sealed partial class SignalTests
         DirectoryInfo stateDirectory = TestDirectories.CreateTempDirectory();
         string pidPath = Path.Combine(stateDirectory.FullName, "app.pid");
         string versionPath = Path.Combine(workDirectory.FullName, "Version.json");
-        await File.WriteAllTextAsync(versionPath, OldContent, TestContext.Current.CancellationToken)
-            .ConfigureAwait(true);
 
         using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(
             TestContext.Current.CancellationToken
@@ -131,10 +127,7 @@ public sealed partial class SignalTests
             text.Should().Contain($"STATUS signal={signalNumber} exit=0");
             text.Should().Contain("SIG" + signalName + " received");
             (await error.ConfigureAwait(true)).Should().NotContain("Unhandled exception");
-            Directory.GetFileSystemEntries(workDirectory.FullName).Should().Equal(versionPath);
-            (await File.ReadAllTextAsync(versionPath, cancellationToken).ConfigureAwait(true))
-                .Should()
-                .Be(OldContent);
+            Directory.GetFileSystemEntries(workDirectory.FullName).Should().BeEmpty();
         }
         finally
         {
