@@ -33,7 +33,7 @@ public sealed class CommandLineTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
@@ -64,7 +64,7 @@ public sealed class CommandLineTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
@@ -90,15 +90,5 @@ public sealed class CommandLineTests
         bool bypass = CommandLine.BypassStartup(commandLine.Result);
 
         bypass.Should().BeTrue();
-    }
-
-    private static void DeleteTempDirectory(DirectoryInfo directoryInfo)
-    {
-        if (!directoryInfo.Exists)
-        {
-            return;
-        }
-
-        directoryInfo.Delete(true);
     }
 }

@@ -11,4 +11,14 @@ internal static class TestDirectories
         );
         return Directory.CreateDirectory(directoryPath);
     }
+
+    public static void DeleteTempDirectory(DirectoryInfo directoryInfo)
+    {
+        if (!directoryInfo.Exists)
+        {
+            return;
+        }
+
+        directoryInfo.Delete(true);
+    }
 }

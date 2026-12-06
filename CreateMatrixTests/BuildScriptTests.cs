@@ -93,7 +93,7 @@ public sealed class BuildScriptTests
                 await KillGroupAsync(loop.Id).ConfigureAwait(true);
             }
             loop?.Dispose();
-            stubDirectory.Delete(true);
+            TestDirectories.DeleteTempDirectory(stubDirectory);
         }
     }
 

@@ -33,7 +33,7 @@ public sealed class DockerFileTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
@@ -64,7 +64,7 @@ public sealed class DockerFileTests
         }
         finally
         {
-            DeleteTempDirectory(tempDirectory);
+            TestDirectories.DeleteTempDirectory(tempDirectory);
         }
     }
 
@@ -101,15 +101,5 @@ public sealed class DockerFileTests
         }
 
         return products;
-    }
-
-    private static void DeleteTempDirectory(DirectoryInfo directoryInfo)
-    {
-        if (!directoryInfo.Exists)
-        {
-            return;
-        }
-
-        directoryInfo.Delete(true);
     }
 }
