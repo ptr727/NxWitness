@@ -31,7 +31,10 @@ Because `Docker/` and the Compose files under `Make/` are generated, a change to
 - The base images `nx-base` and `nx-base-lsio` are hand-written (`Docker/NxBase.Dockerfile`, `Docker/NxBase-LSIO.Dockerfile`). They are built and pushed first, then reused as the `FROM` image for every derived product Dockerfile.
 - The base tag is branch-agnostic (`nx-base:ubuntu-noble` and `nx-base-lsio:ubuntu-noble`), so it is built once on the `main` publish run and reused rather than rebuilt by a develop run, which would otherwise overwrite it.
 - Derived product images stay aligned with base image changes and tags, the Ubuntu distro tag in particular. A base change that a derived image is not aligned to is the failure this rule exists to prevent, and nothing in the pull request pipeline catches it because the pull request smoke build covers only two of the ten product images.
-- The two variants differ only in their base and the user model that follows from it. `nx-base` is built from `ubuntu:noble`, and `nx-base-lsio` is built from `lsiobase/ubuntu:noble` and follows the LinuxServer.io user conventions (`Docker/lsio-rename-user.sh`). The s6-overlay service tree under `Docker/s6-overlay` and the shared scripts `Docker/download.sh` and `Docker/entrypoint.sh` are common to both.
+- The two variants differ in their base, their user model, and how they start the mediaserver. `nx-base` is built from `ubuntu:noble`. `nx-base-lsio` is built from `lsiobase/ubuntu:noble` and follows the LinuxServer.io user conventions (`Docker/lsio-rename-user.sh`).
+- The standard images copy `Docker/entrypoint.sh` and set it as the `ENTRYPOINT`. It starts as PID 1, starts `root-tool` in the background, and then execs into `mediaserver`. So `mediaserver` is PID 1 and receives the container's stop signal directly.
+- The `-LSIO` images copy the s6-overlay service tree under `Docker/s6-overlay` instead, and carry no `entrypoint.sh`. There s6 supervises the daemons. The `svc-nx-mediaserver` and `svc-nx-roottool` run scripts each exec their daemon, so the stop signal from s6-supervise reaches the daemon directly.
+- `Docker/download.sh` is the one script both variants share. It stages the installer at build time.
 - Every image is built for `linux/amd64` and `linux/arm64`.
 
 ## CI Pipeline (GitHub Actions)
