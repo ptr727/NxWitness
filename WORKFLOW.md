@@ -152,11 +152,11 @@ base image for CVEs.
 
 The publisher is a `plan` -> `validate` -> `publish` -> `publish-docker-readme` chain. This is a
 multi-product Docker repo, the matrix and `build-base` case of the hub's Docker family. The `publish` job
-calls the hub's `build-release-task.yml`, whose Docker leg is the hub's `build-docker-task.yml`. That leg
-first logs in to Docker Hub. It then runs the [`docker-build-base`][actions-docker-build-base] hook to build
-and push the two shared bases. It then takes the product matrix from the
+calls the hub's `build-release-task.yml`, whose Docker leg is the hub's `build-docker-task.yml`. One job
+there logs in to Docker Hub and runs the [`docker-build-base`][actions-docker-build-base] hook to build and
+push the two shared bases. A parallel job takes the product matrix from the
 [`docker-prepare`][actions-docker-prepare] hook, which maps the branch's `Make/Matrix.json` rows onto the
-hub's matrix shape. The shared base is built **once**, on the `main` run, and reused. A `develop` dispatch
+hub's matrix shape. The product build waits for both. The shared base is built **once**, on the `main` run, and reused. A `develop` dispatch
 sets `docker_build_base: false` and pulls main's published base. So it never overwrites the branch-agnostic
 `nx-base` tag, and the hook refuses a push from any other branch as a backstop. The hub core owns the cache policy. The product build reads both
 branches' registry buildcaches (`buildcache-main`, `buildcache-develop`). It writes only its own branch's
