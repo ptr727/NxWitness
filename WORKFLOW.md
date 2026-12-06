@@ -150,18 +150,17 @@ base image for CVEs.
 
 ### The multi-image build layer
 
-The publisher is a `plan` -> `validate` -> `build-base` -> `publish` -> `publish-docker-readme` chain (a
-multi-product Docker repo, the matrix and `build-base` case of the hub's Docker family). The `build-base` job
-logs in to Docker Hub and runs the [`docker-build-base`][actions-docker-build-base] hook
-to build and push the two shared bases. It is this repo's own job rather than the hub's `build-base` leg,
-since that leg carries no Docker Hub login and a composite hook cannot read secrets. The `publish` job calls
-the hub's `build-release-task.yml`, whose Docker leg (the hub's `build-docker-task.yml`) takes the product
-matrix from the [`docker-prepare`][actions-docker-prepare] hook, which maps the
-branch's `Make/Matrix.json` rows onto the hub's matrix shape. The shared base is built **once** (on the
-`main` run) and reused: a `develop` dispatch skips `build-base` and pulls main's published base, so it never
-overwrites the branch-agnostic `nx-base` tag. The hub core owns the cache policy: the product build reads both
-branches' registry buildcaches (`buildcache-main`, `buildcache-develop`) and writes only its own branch's
-cache, only when pushing.
+The publisher is a `plan` -> `validate` -> `publish` -> `publish-docker-readme` chain. This is a
+multi-product Docker repo, the matrix and `build-base` case of the hub's Docker family. The `publish` job
+calls the hub's `build-release-task.yml`, whose Docker leg is the hub's `build-docker-task.yml`. That leg
+first logs in to Docker Hub. It then runs the [`docker-build-base`][actions-docker-build-base] hook to build
+and push the two shared bases. It then takes the product matrix from the
+[`docker-prepare`][actions-docker-prepare] hook, which maps the branch's `Make/Matrix.json` rows onto the
+hub's matrix shape. The shared base is built **once**, on the `main` run, and reused. A `develop` dispatch
+sets `docker_build_base: false` and pulls main's published base. So it never overwrites the branch-agnostic
+`nx-base` tag, and the hook refuses a push from any other branch as a backstop. The hub core owns the cache policy. The product build reads both
+branches' registry buildcaches (`buildcache-main`, `buildcache-develop`). It writes only its own branch's
+cache, and only when pushing.
 
 ### Versioning: compute once, thread everywhere
 
@@ -275,9 +274,9 @@ flowchart TD
 ```
 
 **Publish - `publish-release.yml`.** A weekly schedule (main), a `Make/Matrix.json` pin push (main), or a
-dispatch plans, validates, builds the shared base (main only), then calls the hub release chain, which
-versions once with NBGV, builds the branch's product matrix with the threaded SemVer2, and cuts the main-only
-GitHub release; the Docker Hub overviews refresh last (D0, D2, D3, D4).
+dispatch plans, validates, then calls the hub release chain. That chain versions once with NBGV and builds
+the shared base on `main` only. It builds the branch's product matrix with the threaded SemVer2, and cuts the
+main-only GitHub release. The Docker Hub overviews refresh last (D0, D2, D3, D4).
 
 ```mermaid
 flowchart TD
@@ -287,14 +286,14 @@ flowchart TD
     PL{"plan job (hub publish-plan-task.yml)<br/>publish? stable?"}:::gate
     PL -- "no: human push, or<br/>feature-branch dispatch" --> PLS(["all jobs skip or plan fails<br/>no publish"]):::stop
     PL -- "publish" --> VAL["validate job<br/>(hub validate-task.yml)"]
-    VAL --> BB{"stable (main)?"}:::gate
-    BB -- "develop dispatch" --> BBS(["build-base skipped<br/>reuse main's nx-base"]):::stop
-    BB -- "main" --> BBJ["build-base job<br/>docker login + docker-build-base hook<br/>nx-base + nx-base-lsio<br/>amd64 + arm64, buildcache-main"]
-    BBJ --> PUB
-    BBS --> PUB
+    VAL --> PUB
     subgraph PUB ["publish job: hub build-release-task.yml"]
         GVR["get-version<br/>NBGV @master, runs once<br/>SemVer2 + GitCommitId"] --> VR{"validate-release<br/>main: no prerelease '-'<br/>other: has one"}:::gate
-        VR -- "clean" --> BD["build-docker (hub build-docker-task.yml)<br/>matrix from the docker-prepare hook<br/>= the branch's Make/Matrix.json rows<br/>amd64 + arm64 on main<br/>LABEL_VERSION = threaded SemVer2"]
+        VR -- "clean" --> BB{"docker_build_base<br/>(stable, main)?"}:::gate
+        BB -- "develop dispatch" --> BBS(["base build skipped<br/>reuse main's nx-base"]):::stop
+        BB -- "main" --> BBJ["docker-build-base (hub job)<br/>docker login + docker-build-base hook<br/>nx-base + nx-base-lsio<br/>amd64 + arm64, buildcache-main"]
+        BBJ --> BD
+        BBS --> BD["build-docker (hub build-docker-task.yml)<br/>matrix from the docker-prepare hook<br/>= the branch's Make/Matrix.json rows<br/>amd64 + arm64 on main<br/>LABEL_VERSION = threaded SemVer2"]
         BD --> RG{"github: true (main)?"}:::gate
     end
     VR -- "mismatch" --> VRX(["fail ::error::<br/>refuse to publish"]):::stop
@@ -424,7 +423,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D2.1 Validate the cross-input invariant before publishing.** Output: the hub's `validate-release` job
   asserts each cross-input invariant with `::error::` (the version backstop, D2.2) before anything builds;
   every build job `needs:` it. The publish run also re-runs the hub's `validate-task.yml` (the `validate` job
-  gates `build-base` and `publish`). So a publish can never ship a tree that fails the same lint and
+  gates `publish`). So a publish can never ship a tree that fails the same lint and
   `dotnet test` gate CI enforces on each pull request. That gate is re-checked on the published commit itself.
 - **D2.2 Main matches version classification.** Input: a real publish run. Output: the run fails loudly if
   `main` carries a prerelease suffix, or if any other branch carries none. It strips `+buildmetadata` before testing for the
@@ -469,11 +468,11 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   the hooks and the built tree resolve from that branch. The required check gates every merge to it, and the
   hub tasks resolve at the same pinned commit CI used. CI does not run on a `main` push, so the merged tree
   can differ from every merge ref a pull request run tested. The publish run therefore re-runs the hub's
-  `validate-task.yml` on that commit (the `validate` job gates `build-base` and `publish`). The version
+  `validate-task.yml` on that commit (the `validate` job gates `publish`). The version
   backstop (D2.2) is the additional in-publisher gate.
-- **D4.7 Docker publishing authenticates with Docker Hub credentials.** Output: the publisher's `build-base`
-  job and the hub's product build each log in via `docker/login-action` with `DOCKER_HUB_USERNAME` +
-  `DOCKER_HUB_ACCESS_TOKEN` and push with `docker/build-push-action`; the hub's readme task pushes the Docker
+- **D4.7 Docker publishing authenticates with Docker Hub credentials.** Output: the hub's base build and
+  product build each log in via `docker/login-action` with `DOCKER_HUB_USERNAME` +
+  `DOCKER_HUB_ACCESS_TOKEN`. Each pushes with `docker/build-push-action`. The hub's readme task pushes the Docker
   Hub overview with the same token, mapped by name to each hub task. There is **no NuGet/OIDC
   publishing** in this repo. *Prevents a missing-credential publish failure.*
 - **D4.8 Branch-scoped Docker buildcache.** Output: the product build reads both branches' registry caches
@@ -592,12 +591,12 @@ guarantee with a `file:line` citation:
 - **D3:** `main` appears in the backstop and the release `prerelease: false`/guard; `publicReleaseRefSpec` is
   `^refs/heads/main$`; `semver2` threads to `LABEL_VERSION`.
 - **D4:** `publish-release` triggers are `schedule` + `workflow_dispatch` + `push` (branches `[main]`, paths
-  `[Make/Matrix.json]`) only (no other push, no `PUBLISH_ON_MERGE`); every job gates on the plan outputs;
-  `ref` is `github.sha`, which the hub versions and tags as `GitCommitId`; `build-base` runs only when stable
-  and develop reuses the base (`docker_build_base: false`); the builds log in with `DOCKER_HUB_*`; buildcache
-  branch-scoped and write-gated on push; release-create gated `exists == false || workflow_dispatch`;
-  `github` and `publish-docker-readme` gated to stable; the `docker-prepare` hook emits the branch's
-  `Make/Matrix.json` rows, built amd64+arm64 on `main`.
+  `[Make/Matrix.json]`) only, with no other push and no `PUBLISH_ON_MERGE`. Every job gates on the plan
+  outputs. The `ref` is `github.sha`, which the hub versions and tags as `GitCommitId`. The
+  `docker_build_base` input is set only when stable, so develop reuses the base. The builds log in with
+  `DOCKER_HUB_*`. The buildcache is branch-scoped and write-gated on push. Release-create is gated
+  `exists == false || workflow_dispatch`. The `github` input and `publish-docker-readme` are gated to
+  stable. The `docker-prepare` hook emits the branch's `Make/Matrix.json` rows, built amd64+arm64 on `main`.
 - **D5:** no job uploads a transfer artifact; `expect_release_assets: false`.
 - **D6:** CI is `pull_request`, plus a `develop` push and dispatch. The hooks resolve from the checkout. Only
   the `pull_request` run yields the aggregator context. Every CI job has the `!github.event.deleted` guard.
@@ -619,7 +618,7 @@ guarantee with a `file:line` citation:
 | S3 | PR changing only `.github/workflows/**` (a hub pin bump included) | `validate` + `smoke-build` run, with **no push and no release**. The aggregator succeeds | D1.1, D6.1 |
 | S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + stable release + `latest`; `target_commitish` = main's SHA; develop untouched; no dangling artifacts | D4.1, D4.2, D4.9 |
 | S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately | D4.1, D8.3 |
-| S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, `build-base` skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
+| S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
 | S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch (skipped on schedule if the tag exists); Docker re-pushed (base refresh); no duplicate release | D4.5 |
 | S8 | `workflow_dispatch` from a feature branch | the plan job fails with an `::error::` and every later job skips -> no publish | D4.1 |
 | S9 | merged dependency bump (any) | not a matrix-pin change; merges don't publish -> **no release**; ships in the next scheduled run | D4.1, D8.2 |
