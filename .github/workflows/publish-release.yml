@@ -54,45 +54,11 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # The shared base images carry one branch-agnostic tag, so only a main publish builds and pushes them, and a develop publish reuses main's.
-  # This job rather than the hub's build-base leg pushes them, since that leg holds no Docker Hub login and a composite hook cannot read secrets.
-  build-base:
-    name: Build base image job
-    needs: [plan, validate]
-    if: ${{ needs.plan.outputs.stable == 'true' && needs.validate.result == 'success' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-
-      - name: Checkout code step
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-
-      - name: Login to Docker Hub step
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKER_HUB_USERNAME }}
-          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
-
-      - name: Build and push base images step
-        uses: ./.github/actions/docker-build-base
-        with:
-          push: true
-
   # Version, build, and push every Make/Matrix.json row of the trigger branch, then cut the GitHub release on main.
-  # build-base is an optional dependency, skipped on a develop publish, so its result is allowlisted as success or skipped explicitly.
-  # The !cancelled() replaces the implicit success() that would otherwise skip this job whenever build-base is skipped.
   publish:
     name: Publish project release job
-    needs: [plan, validate, build-base]
-    if: >-
-      ${{ !cancelled()
-      && needs.plan.outputs.publish == 'true'
-      && needs.validate.result == 'success'
-      && (needs.build-base.result == 'success' || needs.build-base.result == 'skipped') }}
+    needs: [plan, validate]
+    if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
     uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
     permissions:
       contents: write
@@ -115,8 +81,7 @@ jobs:
       enable_pypi: false
       # The images are the published artifact, so the release carries only the tag, the source zip, README, and LICENSE.
       expect_release_assets: false
-      # The build-base job above already built the shared base, or a develop publish reuses main's.
-      docker_build_base: false
+      docker_build_base: ${{ needs.plan.outputs.stable == 'true' }}
 
   # Docker Hub does not read the GitHub README, so the overview is pushed to every product repository and both base repositories.
   # The hub task pushes only on main, and publishes Docker/README.md, the Docker Hub overview.
