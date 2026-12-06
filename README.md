@@ -13,7 +13,8 @@ This is a project to build and publish Docker images for various [Network Optix]
 ### Build Status <!-- omit from toc -->
 
 [![Release Status][releasebuildstatus-shield]][actions-link]\
-[![Last Commit][lastcommit-shield]][github-link]
+[![Last Commit][lastcommit-shield]][github-link]\
+[![Coverage][coverage-shield]][coverage-link]
 
 ### Releases <!-- omit from toc -->
 
@@ -682,6 +683,7 @@ Licensed under the [MIT License][license]\
 
 <!-- Shields -->
 
+[coverage-shield]: https://img.shields.io/codecov/c/github/ptr727/NxWitness/main?logo=codecov&label=Coverage
 [github-pre-release-shield]: https://img.shields.io/github/v/release/ptr727/NxWitness?include_prereleases&filter=*-g*&logo=github&label=GitHub%20Pre-Release
 [github-release-shield]: https://img.shields.io/github/v/release/ptr727/NxWitness?logo=github&label=GitHub%20Release
 [hubdwspectrumbeta-shield]: https://img.shields.io/docker/v/ptr727/dwspectrum/beta?label=beta&logo=docker
@@ -731,6 +733,7 @@ Licensed under the [MIT License][license]\
 <!-- Distribution -->
 
 [actions-link]: https://github.com/ptr727/NxWitness/actions
+[coverage-link]: https://app.codecov.io/gh/ptr727/NxWitness/tree/main
 [dwspectrum-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum
 [dwspectrum-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum-lsio
 [github-link]: https://github.com/ptr727/NxWitness
