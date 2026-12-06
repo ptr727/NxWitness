@@ -27,9 +27,9 @@ public sealed class CommandLineTests
             CommandLine.Options options = CommandLine.CreateOptions(commandLine.Result);
 
             options.VersionLabel.Should().Be(VersionInfo.LabelType.Latest);
-            options.VersionPath?.FullName.Should().Be(versionFile.FullName);
-            options.MakeDirectory?.FullName.Should().Be(makeDirectory.FullName);
-            options.DockerDirectory?.FullName.Should().Be(dockerDirectory.FullName);
+            (options.VersionPath?.FullName).Should().Be(versionFile.FullName);
+            (options.MakeDirectory?.FullName).Should().Be(makeDirectory.FullName);
+            (options.DockerDirectory?.FullName).Should().Be(dockerDirectory.FullName);
         }
         finally
         {
@@ -80,9 +80,8 @@ public sealed class CommandLineTests
 
             commandLine.Result.Errors.Should().BeEmpty();
             CommandLine.BypassStartup(commandLine.Result).Should().BeFalse();
-            CommandLine
-                .CreateOptions(commandLine.Result)
-                .VersionPath?.FullName.Should()
+            (CommandLine.CreateOptions(commandLine.Result).VersionPath?.FullName)
+                .Should()
                 .Be(versionFile.FullName);
             versionFile.Exists.Should().BeFalse();
         }
