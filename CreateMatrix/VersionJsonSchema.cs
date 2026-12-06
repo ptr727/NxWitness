@@ -16,10 +16,14 @@ internal class VersionJsonSchema : VersionJsonSchemaBase
 
     public static VersionJsonSchema FromFile(string path) => FromJson(File.ReadAllText(path));
 
-    public static void ToFile(string path, VersionJsonSchema json)
+    public static Task ToFileAsync(
+        string path,
+        VersionJsonSchema json,
+        CancellationToken cancellationToken
+    )
     {
         json.SchemaVersion = Version;
-        File.WriteAllText(path, ToJson(json));
+        return AtomicFile.WriteAllTextAsync(path, ToJson(json), cancellationToken);
     }
 
     private static string ToJson(VersionJsonSchema json) =>

@@ -2,7 +2,10 @@ namespace CreateMatrix;
 
 internal static class ComposeFile
 {
-    public static void Create(DirectoryInfo makeDirectory)
+    public static async Task CreateAsync(
+        DirectoryInfo makeDirectory,
+        CancellationToken cancellationToken
+    )
     {
         string makePath = makeDirectory.FullName;
 
@@ -10,19 +13,37 @@ internal static class ComposeFile
         string composeFile = CreateComposefile(null);
         string filePath = Path.Combine(makePath, "Test.yml");
         Log.Logger.Information("Writing Compose file to {Path}", filePath);
-        File.WriteAllText(filePath, composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n");
+        await AtomicFile
+            .WriteAllTextAsync(
+                filePath,
+                composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n",
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
         // Create develop Compose file
         composeFile = CreateComposefile("develop");
         filePath = Path.Combine(makePath, "Test-develop.yml");
         Log.Logger.Information("Writing Compose file to {Path}", filePath);
-        File.WriteAllText(filePath, composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n");
+        await AtomicFile
+            .WriteAllTextAsync(
+                filePath,
+                composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n",
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
         // Create latest Compose file
         composeFile = CreateComposefile("latest");
         filePath = Path.Combine(makePath, "Test-latest.yml");
         Log.Logger.Information("Writing Compose file to {Path}", filePath);
-        File.WriteAllText(filePath, composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n");
+        await AtomicFile
+            .WriteAllTextAsync(
+                filePath,
+                composeFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n",
+                cancellationToken
+            )
+            .ConfigureAwait(false);
     }
 
     private static string CreateComposefile(string? label)

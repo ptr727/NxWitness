@@ -6,13 +6,14 @@ internal static class DockerFile
     private const string BaseImage = "docker.io/ptr727/nx-base:ubuntu-" + UbuntuBaseTag;
     private const string BaseImageLsio = "docker.io/ptr727/nx-base-lsio:ubuntu-" + UbuntuBaseTag;
 
-    public static void Create(
+    public static async Task CreateAsync(
         List<ProductInfo> productList,
         string dockerPath,
-        VersionInfo.LabelType label
+        VersionInfo.LabelType label,
+        CancellationToken cancellationToken
     )
     {
-        CreateBaseDockerfiles(dockerPath);
+        await CreateBaseDockerfilesAsync(dockerPath, cancellationToken).ConfigureAwait(false);
 
         // Create a Docker file for each product type
         foreach (ProductInfo.ProductType productType in ProductInfo.GetProductTypes())
@@ -51,7 +52,8 @@ internal static class DockerFile
                 dockerPath,
                 $"{ProductInfo.GetDocker(productType, false)}.Dockerfile"
             );
-            WriteDockerfile(filePath, dockerFile);
+            await WriteDockerfileAsync(filePath, dockerFile, cancellationToken)
+                .ConfigureAwait(false);
 
             // Create the LSIO Docker file
             dockerFile = CreateDockerfile(productType, versionInfo, true);
@@ -59,14 +61,25 @@ internal static class DockerFile
                 dockerPath,
                 $"{ProductInfo.GetDocker(productType, true)}.Dockerfile"
             );
-            WriteDockerfile(filePath, dockerFile);
+            await WriteDockerfileAsync(filePath, dockerFile, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
-    private static void WriteDockerfile(string filePath, string dockerFile)
+    private static async Task WriteDockerfileAsync(
+        string filePath,
+        string dockerFile,
+        CancellationToken cancellationToken
+    )
     {
         Log.Logger.Information("Writing Dockerfile to {Path}", filePath);
-        File.WriteAllText(filePath, dockerFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n");
+        await AtomicFile
+            .WriteAllTextAsync(
+                filePath,
+                dockerFile.ReplaceLineEndings("\n").TrimEnd('\n') + "\n",
+                cancellationToken
+            )
+            .ConfigureAwait(false);
     }
 
     private static string CreateDockerfile(
@@ -122,7 +135,10 @@ internal static class DockerFile
         return from;
     }
 
-    private static void CreateBaseDockerfiles(string dockerPath)
+    private static async Task CreateBaseDockerfilesAsync(
+        string dockerPath,
+        CancellationToken cancellationToken
+    )
     {
         string baseDockerfile = $$"""
             # Base Dockerfile for Nx Witness images
@@ -149,7 +165,8 @@ internal static class DockerFile
             """;
 
         string baseFilePath = Path.Combine(dockerPath, "NxBase.Dockerfile");
-        WriteDockerfile(baseFilePath, baseDockerfile);
+        await WriteDockerfileAsync(baseFilePath, baseDockerfile, cancellationToken)
+            .ConfigureAwait(false);
 
         string baseLsioDockerfile = $$"""
             # Base Dockerfile for Nx Witness LSIO images
@@ -175,7 +192,8 @@ internal static class DockerFile
             """;
 
         string baseLsioFilePath = Path.Combine(dockerPath, "NxBase-LSIO.Dockerfile");
-        WriteDockerfile(baseLsioFilePath, baseLsioDockerfile);
+        await WriteDockerfileAsync(baseLsioFilePath, baseLsioDockerfile, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private static string CreateArgs(

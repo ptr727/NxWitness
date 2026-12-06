@@ -172,7 +172,7 @@ internal sealed class ProductInfo
             // Make sure all labels are correct
             VerifyLabels();
         }
-        catch (Exception e) when (Log.Logger.LogAndHandle(e))
+        catch (Exception e) when (e is not OperationCanceledException && Log.Logger.LogAndHandle(e))
         {
             // Log and rethrow
             throw;
@@ -378,7 +378,7 @@ internal sealed class ProductInfo
                     .ConfigureAwait(false);
             }
         }
-        catch (Exception e) when (Log.Logger.LogAndHandle(e))
+        catch (Exception e) when (e is not OperationCanceledException && Log.Logger.LogAndHandle(e))
         {
             // Log and rethrow
             throw;
