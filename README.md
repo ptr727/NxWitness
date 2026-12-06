@@ -733,7 +733,6 @@ Licensed under the [MIT License][license]\
 <!-- Distribution -->
 
 [actions-link]: https://github.com/ptr727/NxWitness/actions
-[coverage-link]: https://app.codecov.io/gh/ptr727/NxWitness/tree/main
 [dwspectrum-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum
 [dwspectrum-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum-lsio
 [github-link]: https://github.com/ptr727/NxWitness
@@ -775,6 +774,7 @@ Licensed under the [MIT License][license]\
 [codecov-link]: https://about.codecov.io/
 [coderabbit-link]: https://www.coderabbit.ai/
 [configoptions-link]: https://support.networkoptix.com/hc/en-us/articles/360036389693-How-to-access-Nx-Server-configuration-options
+[coverage-link]: https://app.codecov.io/gh/ptr727/NxWitness/tree/main
 [csharpier-link]: https://csharpier.com/
 [cspell-link]: https://cspell.org
 [dependabot-link]: https://github.com/dependabot
