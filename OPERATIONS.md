@@ -8,6 +8,8 @@ Verifying a change here is two things: running the gates, and then running by ha
 
 The gates are the .NET clean-compile (the `.NET Format` VS Code task, per [CODESTYLE.md](./CODESTYLE.md)), the unit tests, and the document linters. `GOVERNANCE.md` "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried here, carries the known-working invocation of each linter, and CI runs the same set in the hub's `validate-task.yml`, so a local lint run buys an earlier failure rather than a different one. **Linting is not editor-only here**: `validate-task.yml` runs markdownlint, CSpell, `actionlint`, `editorconfig-checker`, `shellcheck`, `shfmt`, the composite-action schema check, and the hub's repo gates alongside `dotnet csharpier check`, `dotnet format style`, and `dotnet test`, all inside the required check.
 
+The unit test invocation is the one "Tool Usage" below names, run over the whole solution. That section also gives the direct run that checks a zero-test result.
+
 **What CI structurally cannot exercise is the product image matrix.** The pull-request pipeline builds a deliberate smoke subset. That is NxMeta and NxMeta-LSIO, amd64 only and never pushed. It runs only when `Docker/**`, `Make/Matrix.json`, `Make/Version.json`, a Docker hook, or a workflow changed. Several things go unbuilt at merge time. Those are eight of the ten product images, the arm64 leg of every image, and the base image push path. Nor does anything at merge time start a container that serves its web UI. The publish run is the first thing that builds them, and a workflow edit reaches only the same smoke subset. So verify a change to a Dockerfile, a build arg, a base image, or the generated matrix locally. Run `./create.sh` and `./build.sh` from inside `Make/`, which build every product image for both `linux/amd64` and `linux/arm64`. Where the change can affect a running server, also run `./test.sh` there, then `./instructions.sh` to reach each product's web UI. Reading a green pipeline as coverage of the full matrix is the mistake this section exists to name.
 
 ## Runbooks
@@ -43,9 +45,9 @@ There is no state to back up. The repository is the record and GitHub holds it. 
 
 ## Logs and Debugging
 
-Workflow runs are the log for anything that happened in CI or in a publish. `gh run list --branch <branch>` and `gh run view <id> --log-failed` reach them. A gate failure reproduces locally, because CI runs the same commands against the same committed configuration, so reproduce it locally before reading workflow logs.
+Workflow runs are the log for anything that happened in CI or in a publish. `gh run list --branch "<branch>"` and `gh run view "<id>" --log-failed` reach them. A gate failure reproduces locally, because CI runs the same commands against the same committed configuration, so reproduce it locally before reading workflow logs.
 
-A failure that appears only in a built image needs a running container instead. Bring the stack up with `./up.sh` from inside `Make/`, and find the product's web UI with `./instructions.sh` there. Then read `docker logs <container>`, and attach a shell with `docker exec --interactive --tty <container> /bin/bash`. The mediaserver's own logging is a product setting rather than a container one. Set `logLevel=verbose` in `mediaserver.conf`, restart the server, and read `/config/var/log/log_file.log` inside the container.
+A failure that appears only in a built image needs a running container instead. Bring the stack up with `./up.sh` from inside `Make/`, and find the product's web UI with `./instructions.sh` there. Then read `docker logs "<container>"`, and attach a shell with `docker exec --interactive --tty "<container>" /bin/bash`. The mediaserver's own logging is a product setting rather than a container one. Set `logLevel=verbose` in `mediaserver.conf`, restart the server, and read `/config/var/log/log_file.log` inside the container.
 
 ## Tool Usage
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -euo pipefail
+set -Eeuo pipefail
 
 ## Dependencies:
 # sudo apt update && sudo apt upgrade --yes
@@ -36,12 +36,84 @@ set -euo pipefail
 # ./test.sh : Create and build and launch compose Test.yml compose stack.
 # ./clean.sh : Shutdown compose stack and delete images.
 
+function Usage {
+    echo "Usage: build.sh [--help | -h]"
+    echo "Builds the base images and every product image for linux/amd64 and linux/arm64, and loads the amd64 targets."
+    echo "Set PUSH_BASE_IMAGES=true to push the base images, which needs a Docker Hub login."
+    echo "Exits 64 when it refuses an argument."
+}
+
+function Refuse {
+    refused="true"
+    echo "build.sh: unknown argument: $1" >&2
+    echo "Run build.sh --help for usage." >&2
+    exit 64
+}
+
+function OnExit {
+    local status=$?
+    if [[ ${status} -eq 64 && ${refused} != "true" ]]; then
+        exit 1
+    fi
+}
+
+function OnSignal {
+    local signal="$1"
+    local status="$2"
+    local waited=0
+    if [[ ${#pids[@]} -ne 0 ]]; then
+        kill "${pids[@]}" 2>/dev/null || :
+        while kill -0 "${pids[@]}" 2>/dev/null && [[ ${waited} -lt 100 ]]; do
+            sleep 0.1 || :
+            waited=$((waited + 1))
+        done
+        if kill -0 "${pids[@]}" 2>/dev/null; then
+            kill -s KILL "${pids[@]}" 2>/dev/null || :
+        fi
+        wait "${pids[@]}" || :
+    fi
+    echo "build.sh: interrupted by SIG${signal}" >&2
+    trap - "${signal}"
+    kill -s "${signal}" "$$" || :
+    exit "${status}"
+}
+
+function RunChild {
+    local i=${n}
+    "$@" &
+    pids[i]=$!
+    n=$((n + 1))
+    wait "${pids[i]}"
+    unset 'pids[i]'
+}
+
+refused="false"
+pids=()
+n=0
+trap OnExit EXIT
+trap 'OnSignal INT 130' INT
+trap 'OnSignal TERM 143' TERM
+
+ShowUsage="false"
+for Argument in "$@"; do
+    case "${Argument}" in
+    --help | -h) ShowUsage="true" ;;
+    *) Refuse "${Argument}" ;;
+    esac
+done
+if [[ "${ShowUsage}" == "true" ]]; then
+    Usage
+    exit 0
+fi
+
+DockerDirectory="$(cd "$(dirname "${BASH_SOURCE[0]}")/../Docker" && pwd)"
+
 # Build Dockerfile
 function BuildDockerfile {
     # Build x64 and ARM64 targets
-    docker buildx build --platform linux/amd64,linux/arm64 --tag "test_${1,,}" --file "../Docker/$1.Dockerfile" ../Docker
+    RunChild docker buildx build --platform linux/amd64,linux/arm64 --tag "test_${1,,}" --file "${DockerDirectory}/$1.Dockerfile" "${DockerDirectory}"
     # Build and load x64 target
-    docker buildx build --platform linux/amd64 --load --tag "test_${1,,}" --file "../Docker/$1.Dockerfile" ../Docker
+    RunChild docker buildx build --platform linux/amd64 --load --tag "test_${1,,}" --file "${DockerDirectory}/$1.Dockerfile" "${DockerDirectory}"
 }
 
 # Build base Dockerfile
@@ -52,20 +124,19 @@ function BuildBaseDockerfile {
     RegistryCacheFrom="--cache-from=type=registry,ref=$2"
     # Build x64 and ARM64 targets
     if [[ "${PushBaseImages}" == "true" ]]; then
-        docker buildx build --platform linux/amd64,linux/arm64 --push --cache-to=type=inline "${RegistryCacheFrom}" --tag "$2" --file "../Docker/$1.Dockerfile" ../Docker
+        RunChild docker buildx build --platform linux/amd64,linux/arm64 --push --cache-to=type=inline "${RegistryCacheFrom}" --tag "$2" --file "${DockerDirectory}/$1.Dockerfile" "${DockerDirectory}"
     else
-        docker buildx build --platform linux/amd64,linux/arm64 "${RegistryCacheFrom}" --tag "$2" --file "../Docker/$1.Dockerfile" ../Docker
+        RunChild docker buildx build --platform linux/amd64,linux/arm64 "${RegistryCacheFrom}" --tag "$2" --file "${DockerDirectory}/$1.Dockerfile" "${DockerDirectory}"
     fi
     # Build and load x64 target
-    docker buildx build --platform linux/amd64 --load "${RegistryCacheFrom}" --tag "$2" --file "../Docker/$1.Dockerfile" ../Docker
+    RunChild docker buildx build --platform linux/amd64 --load "${RegistryCacheFrom}" --tag "$2" --file "${DockerDirectory}/$1.Dockerfile" "${DockerDirectory}"
 }
 
 # Create and use multi platform build environment
-if docker buildx inspect "nxwitness" >/dev/null 2>&1; then
-    docker buildx use "nxwitness"
-else
-    docker buildx create --name "nxwitness" --use
+if ! docker buildx inspect "nxwitness" >/dev/null 2>&1; then
+    docker buildx create --name "nxwitness"
 fi
+export BUILDX_BUILDER="nxwitness"
 
 # Login to docker Hub if pushing base images
 if [[ "${PUSH_BASE_IMAGES:-false}" == "true" ]]; then
