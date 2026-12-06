@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CreateMatrix;
 
 namespace CreateMatrixTests;
@@ -5,14 +6,21 @@ namespace CreateMatrixTests;
 public sealed class DockerFileTests
 {
     [Fact]
-    public void Create_WritesDockerfilesForAllProducts()
+    public async Task Create_WritesDockerfilesForAllProducts()
     {
         DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             List<ProductInfo> products = CreateProducts();
 
-            DockerFile.Create(products, tempDirectory.FullName, VersionInfo.LabelType.Latest);
+            await DockerFile
+                .CreateAsync(
+                    products,
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
 
             foreach (ProductInfo.ProductType productType in ProductInfo.GetProductTypes())
             {
@@ -38,14 +46,21 @@ public sealed class DockerFileTests
     }
 
     [Fact]
-    public void Create_UsesLatestWhenLabelMissing()
+    public async Task Create_UsesLatestWhenLabelMissing()
     {
         DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             List<ProductInfo> products = CreateProducts();
 
-            DockerFile.Create(products, tempDirectory.FullName, VersionInfo.LabelType.Beta);
+            await DockerFile
+                .CreateAsync(
+                    products,
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Beta,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
 
             string nxGoFile = Path.Combine(
                 tempDirectory.FullName,
@@ -56,8 +71,16 @@ public sealed class DockerFileTests
                 $"{ProductInfo.GetDocker(ProductInfo.ProductType.NxMeta, false)}.Dockerfile"
             );
 
-            string nxGoContents = File.ReadAllText(nxGoFile);
-            string nxMetaContents = File.ReadAllText(nxMetaFile);
+            string nxGoContents = await File.ReadAllTextAsync(
+                    nxGoFile,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+            string nxMetaContents = await File.ReadAllTextAsync(
+                    nxMetaFile,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
 
             nxGoContents.Should().Contain("ARG LABEL_VERSION=\"5.1.0.12345\"");
             nxMetaContents.Should().Contain("ARG LABEL_VERSION=\"5.2.0.23456\"");

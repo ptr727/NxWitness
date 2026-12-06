@@ -52,6 +52,7 @@ internal sealed class CommandLine
         Root = CreateRootCommand();
         Result = Root.Parse(args, new ParserConfiguration { EnablePosixBundling = false });
         Result.InvocationConfiguration.EnableDefaultExceptionHandler = false;
+        Result.InvocationConfiguration.ProcessTerminationTimeout = null;
     }
 
     private static readonly FrozenSet<string> s_cliBypassList = FrozenSet.Create(

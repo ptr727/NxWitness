@@ -14,10 +14,14 @@ internal class MatrixJsonSchema : MatrixJsonSchemaBase
     [JsonRequired]
     public List<ImageInfo> Images { get; set; } = [];
 
-    public static void ToFile(string path, MatrixJsonSchema json)
+    public static Task ToFileAsync(
+        string path,
+        MatrixJsonSchema json,
+        CancellationToken cancellationToken
+    )
     {
         json.SchemaVersion = Version;
-        File.WriteAllText(path, ToJson(json));
+        return AtomicFile.WriteAllTextAsync(path, ToJson(json), cancellationToken);
     }
 
     private static string ToJson(MatrixJsonSchema json) =>

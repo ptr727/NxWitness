@@ -41,7 +41,9 @@ case "${DOWNLOAD_FILENAME}" in
     ;;
 *.deb)
     echo "Downloaded DEB: ${DOWNLOAD_FILENAME}"
-    mv "${DOWNLOAD_FILENAME}" "${DEB_FILE}"
+    if [ "${DOWNLOAD_FILENAME}" != "${DEB_FILE#./}" ]; then
+        mv "${DOWNLOAD_FILENAME}" "${DEB_FILE}"
+    fi
     ;;
 *)
     echo "Unsupported download type: ${DOWNLOAD_FILENAME}" >&2
