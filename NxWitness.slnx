@@ -18,7 +18,6 @@
         <File Path="AGENTS.md" />
         <File Path="ARCHITECTURE.md" />
         <File Path="AUDIT.md" />
-        <File Path="CLAUDE.md" />
         <File Path="CODESTYLE.md" />
         <File Path="Directory.Build.props" />
         <File Path="Directory.Packages.props" />
