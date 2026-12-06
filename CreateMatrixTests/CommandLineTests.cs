@@ -7,7 +7,7 @@ public sealed class CommandLineTests
     [Fact]
     public void CreateOptions_UsesDefaultsForMakeCommand()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             FileInfo versionFile = new(Path.Combine(tempDirectory.FullName, "Version.json"));
@@ -40,7 +40,7 @@ public sealed class CommandLineTests
     [Fact]
     public void CreateOptions_ParsesExplicitVersionLabel()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             FileInfo versionFile = new(Path.Combine(tempDirectory.FullName, "Version.json"));
@@ -90,17 +90,6 @@ public sealed class CommandLineTests
         bool bypass = CommandLine.BypassStartup(commandLine.Result);
 
         bypass.Should().BeTrue();
-    }
-
-    private static DirectoryInfo CreateTempDirectory()
-    {
-        string directoryPath = Path.Combine(
-            Path.GetTempPath(),
-            "CreateMatrixTests",
-            Guid.NewGuid().ToString("N")
-        );
-        DirectoryInfo directoryInfo = Directory.CreateDirectory(directoryPath);
-        return directoryInfo;
     }
 
     private static void DeleteTempDirectory(DirectoryInfo directoryInfo)

@@ -26,7 +26,7 @@ public sealed class BuildScriptTests
         }
 
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-        DirectoryInfo stubDirectory = CreateTempDirectory();
+        DirectoryInfo stubDirectory = TestDirectories.CreateTempDirectory();
         Process? loop = null;
         try
         {
@@ -88,16 +88,31 @@ public sealed class BuildScriptTests
         }
         finally
         {
-            if (loop is { HasExited: false })
+            if (loop is not null)
             {
-                await RunAsync(
-                    "kill",
-                    ["-s", "KILL", "--", "-" + loop.Id.ToString(CultureInfo.InvariantCulture)],
-                    CancellationToken.None
-                );
+                await KillGroupAsync(loop.Id).ConfigureAwait(true);
             }
             loop?.Dispose();
             stubDirectory.Delete(true);
+        }
+    }
+
+    private static async Task KillGroupAsync(int groupId)
+    {
+        ProcessStartInfo startInfo = new("kill")
+        {
+            UseShellExecute = false,
+            RedirectStandardError = true,
+        };
+        startInfo.ArgumentList.Add("-s");
+        startInfo.ArgumentList.Add("KILL");
+        startInfo.ArgumentList.Add("--");
+        startInfo.ArgumentList.Add("-" + groupId.ToString(CultureInfo.InvariantCulture));
+        using Process? process = Process.Start(startInfo);
+        if (process is not null)
+        {
+            _ = await process.StandardError.ReadToEndAsync().ConfigureAwait(false);
+            await process.WaitForExitAsync().ConfigureAwait(false);
         }
     }
 
@@ -155,15 +170,5 @@ public sealed class BuildScriptTests
         throw new FileNotFoundException(
             "The repository root holding NxWitness.slnx was not found."
         );
-    }
-
-    private static DirectoryInfo CreateTempDirectory()
-    {
-        string directoryPath = Path.Combine(
-            Path.GetTempPath(),
-            "CreateMatrixTests",
-            Guid.NewGuid().ToString("N")
-        );
-        return Directory.CreateDirectory(directoryPath);
     }
 }

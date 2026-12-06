@@ -7,7 +7,7 @@ public sealed class ComposeFileTests
     [Fact]
     public void Create_WritesAllComposeFiles()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             ComposeFile.Create(tempDirectory);
@@ -33,7 +33,7 @@ public sealed class ComposeFileTests
     [Fact]
     public void Create_UsesLabelForTaggedImages()
     {
-        DirectoryInfo tempDirectory = CreateTempDirectory();
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
             ComposeFile.Create(tempDirectory);
@@ -51,17 +51,6 @@ public sealed class ComposeFileTests
         {
             DeleteTempDirectory(tempDirectory);
         }
-    }
-
-    private static DirectoryInfo CreateTempDirectory()
-    {
-        string directoryPath = Path.Combine(
-            Path.GetTempPath(),
-            "CreateMatrixTests",
-            Guid.NewGuid().ToString("N")
-        );
-        DirectoryInfo directoryInfo = Directory.CreateDirectory(directoryPath);
-        return directoryInfo;
     }
 
     private static void DeleteTempDirectory(DirectoryInfo directoryInfo)
