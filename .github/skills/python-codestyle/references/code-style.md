@@ -45,8 +45,8 @@
 - **Use modern syntax**: `list[int]` not `List[int]`, `dict[str, X]` not `Dict[str, X]`,
   `X | None` not `Optional[X]`, `from __future__ import annotations` only when needed for forward
   references.
-- **Don't hedge that syntax for an older interpreter.** `pyproject.toml` pins `target-version` /
-  `python_version` to 3.13 for every Python profile in this repo. `spec/host-tools.json`
+- **Don't hedge that syntax for an older interpreter.** In the hub, the lint-only `pyproject.toml` pins
+  `target-version` / `python_version` to 3.13, the line its root `.python-version` selects. `spec/host-tools.json`
   carries that as the host floor `scripts/host_gate.py` enforces. As a result of both, 3.10+-only syntax
   (`X | None`, `match`, etc.) needs no quoting and no `typing.Union` fallback on that account alone. It also needs no
   `from __future__ import annotations` guard on that account alone. Add that import only when a real forward reference
@@ -100,7 +100,11 @@
   rejects non-ASCII output from a child writing UTF-8. No static check in the ruff, pyright, or
   mypy toolchain looks for the omission in a subprocess call. Naming the encoding settles how the
   bytes are translated, not what a byte or character outside that encoding is worth. Each call
-  decides that with its own `errors` argument, and the strict default decides it by raising.
+  decides that with its own `errors` argument, and the strict default decides it by raising. A
+  call whose child is a Python interpreter also owes that child the matching encoder. Below
+  Python 3.15 the child's own streams take the locale encoding too. Pass `PYTHONIOENCODING=utf-8`
+  in the child's environment. A child run with `-I` or `-E` ignores that variable, so give it
+  `-X utf8` on its command line instead.
 
 <!-- External -->
 

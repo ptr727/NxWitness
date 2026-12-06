@@ -37,7 +37,7 @@ jobs:
   # Single source of the release-gate decision (publish or not, stable or not), reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@009d3e5ec0d0e94b308142ab9d61589fcfd57787 # 2.0.1421
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -48,7 +48,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@009d3e5ec0d0e94b308142ab9d61589fcfd57787 # 2.0.1421
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
     permissions:
       contents: read
     secrets:
@@ -69,6 +69,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          persist-credentials: false
 
       - name: Login to Docker Hub step
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -92,7 +93,7 @@ jobs:
       && needs.plan.outputs.publish == 'true'
       && needs.validate.result == 'success'
       && (needs.build-base.result == 'success' || needs.build-base.result == 'skipped') }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@009d3e5ec0d0e94b308142ab9d61589fcfd57787 # 2.0.1421
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
     permissions:
       contents: write
       # Lets the hub github-release job delete its transfer artifacts (D5.1), though a Docker-only release uploads none.
@@ -125,7 +126,7 @@ jobs:
     if: ${{ needs.plan.outputs.stable == 'true' && needs.publish.result == 'success' }}
     permissions:
       contents: read
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-docker-readme-task.yml@009d3e5ec0d0e94b308142ab9d61589fcfd57787 # 2.0.1421
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-docker-readme-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
     with:
       ref: ${{ github.sha }}
       branch: ${{ github.ref_name }}

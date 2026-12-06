@@ -45,10 +45,12 @@ project-path inputs among them.
 Pick by where each artifact *goes*, not by language:
 
 - **Files attached to the GitHub Release** (zips, binaries, packaged libraries): a dotnet-publish
-  hook or a build-nuget hook per output, each uploading `release-asset-<branch>-<target>`. This is where the
-  .NET `dotnet publish` or `dotnet build` lives, though a package push does not. The hub default takes an explicit
-  project path, and a project needing different build behavior replaces the hook. A data-only
-  repo's own output (e.g. a symbol library) is a file target, which the `build-release-asset` hook
+  hook or a build-nuget hook per output, each uploading `release-asset-<branch>-<target>`.
+  The default PyPI leaf uploads one too.
+  The .NET `dotnet publish` lives in the dotnet-publish hook and `dotnet build` in the build-nuget hook, though a package push lives in neither.
+  The hub default takes an explicit project path.
+  A project needing different build behavior replaces the hook.
+  A data-only repo's own output (e.g. a symbol library) is a file target, which the `build-release-asset` hook
   builds when the caller sets `enable_release_asset: true`. The hook has no hub default, so the caller provides
   `.github/actions/build-release-asset/action.yml` and the task fails without it.
 - **Package-registry pushes** (NuGet.org, PyPI): each is split, and the push never sits in the
@@ -61,11 +63,12 @@ Pick by where each artifact *goes*, not by language:
   build-nuget hook uploads a `nuget-build-<branch>` artifact for a separate `publish-nuget` job in
   the caller's own `publish-release.yml`. That job authenticates through `NuGet/login` and therefore
   carries `id-token: write` (plus `actions: write` to delete the artifact it consumed). The hook
-  *also* uploads a `release-asset-*` (.7z) for the GitHub release. PyPI is the same shape: the build-pypi hook only builds and uploads the
-  `pypi-build-<branch>` artifact. The separate `publish-pypi` job in the caller's own
-  `publish-release.yml` does the OIDC Trusted-Publishing upload, behind an `environment: pypi`
-  gate and with `skip-existing: true`. The `id-token: write` permission is granted only at that
-  one entry point. PyPI contributes **no** `release-asset-*`.
+  *also* uploads a `release-asset-*` (.7z) for the GitHub release.
+  PyPI is the same shape.
+  The hub default leaf uploads the `pypi-build-<branch>` artifact and a `release-asset-<branch>-pypi` carrying the wheel and sdist.
+  The separate `publish-pypi` job in the caller's own `publish-release.yml` does the OIDC Trusted-Publishing upload.
+  It runs behind an `environment: pypi` gate and with `skip-existing: true`.
+  The `id-token: write` permission is granted only at that one entry point.
 - **Image-registry pushes** (Docker Hub): `build-docker-task.yml`, hub-hosted like
   `build-release-task.yml`, pushes the default branch multi-arch (amd64+arm64) and any other
   branch `amd64`-only, and contributes **no** `release-asset-*`. The image set comes from a docker-prepare hook (the hub default emits the
@@ -116,9 +119,9 @@ A package publish job is gated like everything else, `needs:` the release-task c
 
 **Re-dispatch, available only while the tip has not moved.** A `workflow_dispatch` takes a ref rather than a commit, and D2.3 admits only `main` or `develop`. So what it builds is that branch's tip at dispatch time. While the tip is still the commit whose push failed, a re-dispatch rebuilds the same version and runs its push again. It refreshes the release the way any dispatch does.
 
-This is a time-of-check-to-time-of-use race rather than a guarded operation, because nothing compares the tip against the failed run. So a push landing between the two mints a new version instead of erroring. The operator then sees a green publish that left the failed version unpublished. Confirm the failed run's own head commit still equals the branch tip immediately before dispatching. Make that comparison with `gh run view <id> --json headSha` against `gh api repos/{owner}/{repo}/branches/<branch>` for the branch that run built rather than whichever branch is to hand. Where the two differ, or where the check is not worth making, prefer the re-run route, which is bound to that commit by construction. In those cases, fall back to re-dispatch only once the re-run window below has closed.
+This is a time-of-check-to-time-of-use race rather than a guarded operation, because nothing compares the tip against the failed run. So a push landing between the two mints a new version instead of erroring. The operator then sees a green publish that left the failed version unpublished. Confirm the failed run's own head commit still equals the branch tip immediately before dispatching. Make that comparison with `gh run view "<id>" --json headSha` against `gh api "repos/{owner}/{repo}/branches/<branch>"` for the branch that run built rather than whichever branch is to hand. Where the two differ, or where the check is not worth making, prefer the re-run route, which is bound to that commit by construction. In those cases, fall back to re-dispatch only once the re-run window below has closed.
 
-**Re-run all jobs, available inside the window whatever the tip has done.** `gh run rerun <id>` replays the run under the original event's `GITHUB_SHA` and `GITHUB_REF` and re-executes every job rather than only the failed ones. The publisher pins the release task to that commit with `ref: ${{ github.sha }}`. So `get-version` recomputes the same version from the same commit and history, and each build leaf checks out the `GitCommitId` that job emits. So the package artifact D5.2 deleted is rebuilt and re-uploaded rather than missing when `publish-<target>` downloads it. That job then retries the push it failed. The release itself needs nothing from the re-run, the failed run having already cut it. However, on a dispatch-triggered run the re-run re-enters `github-release`. That job refreshes the release per D4.4's dispatch leg and runs the `release-asset-*` delete with it per D5.2. A re-dispatch here would build the new tip instead. NBGV derives the version from git height, so that is a further version and the one whose push failed never reaches the registry.
+**Re-run all jobs, available inside the window whatever the tip has done.** `gh run rerun "<id>"` replays the run under the original event's `GITHUB_SHA` and `GITHUB_REF` and re-executes every job rather than only the failed ones. The publisher pins the release task to that commit with `ref: ${{ github.sha }}`. So `get-version` recomputes the same version from the same commit and history, and each build leaf checks out the `GitCommitId` that job emits. So the package artifact D5.2 deleted is rebuilt and re-uploaded rather than missing when `publish-<target>` downloads it. That job then retries the push it failed. The release itself needs nothing from the re-run, the failed run having already cut it. However, on a dispatch-triggered run the re-run re-enters `github-release`. That job refreshes the release per D4.4's dispatch leg and runs the `release-asset-*` delete with it per D5.2. A re-dispatch here would build the new tip instead. NBGV derives the version from git height, so that is a further version and the one whose push failed never reaches the registry.
 
 The qualifications below come with the re-run route.
 
