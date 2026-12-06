@@ -3,10 +3,6 @@
 
 namespace CreateMatrixTests;
 
-// Sequential execution fixture
-[CollectionDefinition("Sequential Test Collection", DisableParallelization = true)]
-public class SequentialCollectionDefinition;
-
 [System.Diagnostics.CodeAnalysis.SuppressMessage(
     "Design",
     "CA1063:Implement IDisposable Correctly",
