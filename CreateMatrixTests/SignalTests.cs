@@ -23,7 +23,7 @@ public sealed partial class SignalTests
 
     private const string RunApp = """
         echo $$ >"$0"
-        exec env --default-signal=INT,QUIT dotnet "$@"
+        exec env --default-signal=INT,QUIT "$@"
         """;
 
     [Theory]
@@ -79,6 +79,9 @@ public sealed partial class SignalTests
             startInfo.ArgumentList.Add("-c");
             startInfo.ArgumentList.Add(RunApp);
             startInfo.ArgumentList.Add(pidPath);
+            startInfo.ArgumentList.Add(
+                Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet"
+            );
             startInfo.ArgumentList.Add(Path.Combine(AppContext.BaseDirectory, "CreateMatrix.dll"));
             startInfo.ArgumentList.Add("version");
             startInfo.ArgumentList.Add("--versionpath");
@@ -135,7 +138,6 @@ public sealed partial class SignalTests
         }
         finally
         {
-            await KillAppAsync(pidPath).ConfigureAwait(true);
             if (runner is not null)
             {
                 if (!runner.HasExited)
@@ -188,32 +190,6 @@ public sealed partial class SignalTests
     {
         string text = await File.ReadAllTextAsync(pidPath, cancellationToken).ConfigureAwait(false);
         return int.Parse(text.Trim(), CultureInfo.InvariantCulture);
-    }
-
-    private static async Task KillAppAsync(string pidPath)
-    {
-        if (!File.Exists(pidPath))
-        {
-            return;
-        }
-        string text = await File.ReadAllTextAsync(pidPath).ConfigureAwait(false);
-        if (int.TryParse(text.Trim(), CultureInfo.InvariantCulture, out int pid))
-        {
-            ProcessStartInfo startInfo = new("kill")
-            {
-                UseShellExecute = false,
-                RedirectStandardError = true,
-            };
-            startInfo.ArgumentList.Add("-s");
-            startInfo.ArgumentList.Add("KILL");
-            startInfo.ArgumentList.Add(pid.ToString(CultureInfo.InvariantCulture));
-            using Process? process = Process.Start(startInfo);
-            if (process is not null)
-            {
-                _ = await process.StandardError.ReadToEndAsync().ConfigureAwait(false);
-                await process.WaitForExitAsync().ConfigureAwait(false);
-            }
-        }
     }
 
     private static async Task RunAsync(
