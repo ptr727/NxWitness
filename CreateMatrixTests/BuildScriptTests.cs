@@ -47,9 +47,11 @@ public sealed class BuildScriptTests
                 RedirectStandardError = true,
                 UseShellExecute = false,
             };
+            startInfo.ArgumentList.Add("timeout");
+            startInfo.ArgumentList.Add("120");
             startInfo.ArgumentList.Add("bash");
             startInfo.ArgumentList.Add("-c");
-            startInfo.ArgumentList.Add("while true; do bash \"$0\"; echo again; done");
+            startInfo.ArgumentList.Add("bash \"$0\"; echo again");
             startInfo.ArgumentList.Add(FindBuildScript().FullName);
             startInfo.Environment["STUB_DIR"] = stubDirectory.FullName;
             startInfo.Environment["PATH"] =
