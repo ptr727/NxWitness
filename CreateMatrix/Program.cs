@@ -13,6 +13,8 @@ internal sealed class Program(
 {
     internal static async Task<int> Main(string[] args)
     {
+        Lifetime lifetime = new();
+        int exitCode;
         try
         {
             // Parse commandline
@@ -21,35 +23,40 @@ internal sealed class Program(
             // Bypass startup for errors or help and version commands
             if (CommandLine.BypassStartup(commandLine.Result))
             {
-                return await commandLine.Result.InvokeAsync().ConfigureAwait(false);
+                exitCode = await commandLine
+                    .Result.InvokeAsync(cancellationToken: lifetime.StopToken)
+                    .ConfigureAwait(false);
             }
+            else
+            {
+                LoggerConfiguration loggerConfiguration = new LoggerConfiguration()
+                    .Enrich.WithThreadId()
+                    .WriteTo.Console(
+                        theme: AnsiConsoleTheme.Code,
+                        formatProvider: CultureInfo.InvariantCulture,
+                        outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] [t:{ThreadId}{ThreadName}] {Message:lj}{NewLine}{Exception}"
+                    );
+                Log.Logger = loggerConfiguration.CreateLogger();
 
-            // Log to the console
-            LoggerConfiguration loggerConfiguration = new LoggerConfiguration()
-                .Enrich.WithThreadId()
-                .WriteTo.Console(
-                    theme: AnsiConsoleTheme.Code,
-                    formatProvider: CultureInfo.InvariantCulture,
-                    outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] [t:{ThreadId}{ThreadName}] {Message:lj}{NewLine}{Exception}"
-                );
-            Log.Logger = loggerConfiguration.CreateLogger();
-
-            // Invoke command
-            return await commandLine.Result.InvokeAsync().ConfigureAwait(false);
+                exitCode = await commandLine
+                    .Result.InvokeAsync(cancellationToken: lifetime.StopToken)
+                    .ConfigureAwait(false);
+            }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (lifetime.StopRequested)
         {
-            Log.Logger.Warning("Operation was cancelled.");
-            return 130; // POSIX standard for SIGINT
+            Log.Logger.Information("Stopped before the run finished");
+            exitCode = Lifetime.ErrorExitCode;
         }
         catch (Exception ex) when (Log.Logger.LogAndHandle(ex))
         {
-            return 1;
+            exitCode = Lifetime.ErrorExitCode;
         }
         finally
         {
             await Log.CloseAndFlushAsync().ConfigureAwait(false);
         }
+        return lifetime.Exit(exitCode);
     }
 
     internal async Task<int> ExecuteVersionAsync()
@@ -72,7 +79,9 @@ internal sealed class Program(
             "Writing version information to {Path}",
             commandLineOptions.VersionPath.FullName
         );
-        VersionJsonSchema.ToFile(commandLineOptions.VersionPath.FullName, versionSchema);
+        await VersionJsonSchema
+            .ToFileAsync(commandLineOptions.VersionPath.FullName, versionSchema, cancellationToken)
+            .ConfigureAwait(false);
 
         return 0;
     }
@@ -128,7 +137,13 @@ internal sealed class Program(
                 "Writing version information to {Path}",
                 commandLineOptions.VersionPath.FullName
             );
-            VersionJsonSchema.ToFile(commandLineOptions.VersionPath.FullName, onlineSchema);
+            await VersionJsonSchema
+                .ToFileAsync(
+                    commandLineOptions.VersionPath.FullName,
+                    onlineSchema,
+                    cancellationToken
+                )
+                .ConfigureAwait(false);
             fileSchema = onlineSchema;
         }
         else
@@ -152,12 +167,14 @@ internal sealed class Program(
             "Writing matrix information to {Path}",
             commandLineOptions.MatrixPath.FullName
         );
-        MatrixJsonSchema.ToFile(commandLineOptions.MatrixPath.FullName, matrixSchema);
+        await MatrixJsonSchema
+            .ToFileAsync(commandLineOptions.MatrixPath.FullName, matrixSchema, cancellationToken)
+            .ConfigureAwait(false);
 
         return 0;
     }
 
-    internal Task<int> ExecuteMakeAsync()
+    internal async Task<int> ExecuteMakeAsync()
     {
         ArgumentNullException.ThrowIfNull(commandLineOptions.VersionPath);
         ArgumentNullException.ThrowIfNull(commandLineOptions.MakeDirectory);
@@ -173,16 +190,21 @@ internal sealed class Program(
         );
 
         // Create Compose files
-        ComposeFile.Create(commandLineOptions.MakeDirectory);
+        await ComposeFile
+            .CreateAsync(commandLineOptions.MakeDirectory, cancellationToken)
+            .ConfigureAwait(false);
 
         // Create Docker files
         List<ProductInfo> products = [.. versionSchema.Products];
-        DockerFile.Create(
-            products,
-            commandLineOptions.DockerDirectory.FullName,
-            commandLineOptions.VersionLabel
-        );
+        await DockerFile
+            .CreateAsync(
+                products,
+                commandLineOptions.DockerDirectory.FullName,
+                commandLineOptions.VersionLabel,
+                cancellationToken
+            )
+            .ConfigureAwait(false);
 
-        return Task.FromResult(0);
+        return 0;
     }
 }

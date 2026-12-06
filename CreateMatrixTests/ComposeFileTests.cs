@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using CreateMatrix;
 
 namespace CreateMatrixTests;
@@ -5,12 +6,14 @@ namespace CreateMatrixTests;
 public sealed class ComposeFileTests
 {
     [Fact]
-    public void Create_WritesAllComposeFiles()
+    public async Task Create_WritesAllComposeFiles()
     {
         DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
-            ComposeFile.Create(tempDirectory);
+            await ComposeFile
+                .CreateAsync(tempDirectory, TestContext.Current.CancellationToken)
+                .ConfigureAwait(true);
 
             string testFile = Path.Combine(tempDirectory.FullName, "Test.yml");
             string developFile = Path.Combine(tempDirectory.FullName, "Test-develop.yml");
@@ -31,18 +34,28 @@ public sealed class ComposeFileTests
     }
 
     [Fact]
-    public void Create_UsesLabelForTaggedImages()
+    public async Task Create_UsesLabelForTaggedImages()
     {
         DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
         try
         {
-            ComposeFile.Create(tempDirectory);
+            await ComposeFile
+                .CreateAsync(tempDirectory, TestContext.Current.CancellationToken)
+                .ConfigureAwait(true);
 
             string testFile = Path.Combine(tempDirectory.FullName, "Test.yml");
             string latestFile = Path.Combine(tempDirectory.FullName, "Test-latest.yml");
 
-            string testContents = File.ReadAllText(testFile);
-            string latestContents = File.ReadAllText(latestFile);
+            string testContents = await File.ReadAllTextAsync(
+                    testFile,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+            string latestContents = await File.ReadAllTextAsync(
+                    latestFile,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
 
             testContents.Should().Contain("image: test_nxwitness");
             latestContents.Should().Contain("image: docker.io/ptr727/nxwitness:latest");
