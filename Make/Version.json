@@ -40,6 +40,14 @@
           "Labels": [
             "Latest"
           ]
+        },
+        {
+          "Version": "6.1.4.43736",
+          "UriX64": "https://updates.networkoptix.com/metavms/43736/metavms-server_update-6.1.4.43736-linux_x64-rc.zip",
+          "UriArm64": "https://updates.networkoptix.com/metavms/43736/metavms-server_update-6.1.4.43736-linux_arm64-rc.zip",
+          "Labels": [
+            "RC"
+          ]
         }
       ]
     },
@@ -60,6 +68,14 @@
           "UriArm64": "https://updates.networkoptix.com/default/43301/nxwitness-server_update-6.1.3.43301-linux_arm64.zip",
           "Labels": [
             "Latest"
+          ]
+        },
+        {
+          "Version": "6.1.4.43736",
+          "UriX64": "https://updates.networkoptix.com/default/43736/nxwitness-server_update-6.1.4.43736-linux_x64-rc.zip",
+          "UriArm64": "https://updates.networkoptix.com/default/43736/nxwitness-server_update-6.1.4.43736-linux_arm64-rc.zip",
+          "Labels": [
+            "RC"
           ]
         }
       ]
@@ -82,6 +98,14 @@
           "Labels": [
             "Latest"
           ]
+        },
+        {
+          "Version": "6.1.4.43736",
+          "UriX64": "https://updates.networkoptix.com/digitalwatchdog/43736/dwspectrum-server_update-6.1.4.43736-linux_x64-rc.zip",
+          "UriArm64": "https://updates.networkoptix.com/digitalwatchdog/43736/dwspectrum-server_update-6.1.4.43736-linux_arm64-rc.zip",
+          "Labels": [
+            "RC"
+          ]
         }
       ]
     },
@@ -102,6 +126,14 @@
           "UriArm64": "https://updates.networkoptix.com/hanwha/43301/wave-server_update-6.1.3.43301-linux_arm64.zip",
           "Labels": [
             "Latest"
+          ]
+        },
+        {
+          "Version": "6.1.4.43736",
+          "UriX64": "https://updates.networkoptix.com/hanwha/43736/wave-server_update-6.1.4.43736-linux_x64-rc.zip",
+          "UriArm64": "https://updates.networkoptix.com/hanwha/43736/wave-server_update-6.1.4.43736-linux_arm64-rc.zip",
+          "Labels": [
+            "RC"
           ]
         }
       ]
