@@ -19,6 +19,14 @@
           "Labels": [
             "Latest"
           ]
+        },
+        {
+          "Version": "6.1.4.43797",
+          "UriX64": "https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip",
+          "UriArm64": "https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
+          "Labels": [
+            "RC"
+          ]
         }
       ]
     },
