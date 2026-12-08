@@ -34,6 +34,21 @@
     {
       "Name": "NxGo",
       "Product": "nxgo",
+      "Branch": "main",
+      "Base": "ubuntu",
+      "Tags": [
+        "docker.io/ptr727/nxgo:6.1.4.43797",
+        "docker.io/ptr727/nxgo:rc"
+      ],
+      "Args": [
+        "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
+        "DOWNLOAD_VERSION=6.1.4.43797",
+        "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip"
+      ]
+    },
+    {
+      "Name": "NxGo",
+      "Product": "nxgo",
       "Branch": "develop",
       "Base": "ubuntu",
       "Tags": [
@@ -59,6 +74,21 @@
         "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_arm64.zip",
         "DOWNLOAD_VERSION=6.1.3.43301",
         "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_x64.zip"
+      ]
+    },
+    {
+      "Name": "NxGo",
+      "Product": "nxgo",
+      "Branch": "develop",
+      "Base": "ubuntu",
+      "Tags": [
+        "docker.io/ptr727/nxgo:develop-6.1.4.43797",
+        "docker.io/ptr727/nxgo:develop-rc"
+      ],
+      "Args": [
+        "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
+        "DOWNLOAD_VERSION=6.1.4.43797",
+        "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip"
       ]
     },
     {
@@ -94,6 +124,21 @@
     {
       "Name": "NxGo-LSIO",
       "Product": "nxgo",
+      "Branch": "main",
+      "Base": "lsio",
+      "Tags": [
+        "docker.io/ptr727/nxgo-lsio:6.1.4.43797",
+        "docker.io/ptr727/nxgo-lsio:rc"
+      ],
+      "Args": [
+        "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
+        "DOWNLOAD_VERSION=6.1.4.43797",
+        "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip"
+      ]
+    },
+    {
+      "Name": "NxGo-LSIO",
+      "Product": "nxgo",
       "Branch": "develop",
       "Base": "lsio",
       "Tags": [
@@ -119,6 +164,21 @@
         "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_arm64.zip",
         "DOWNLOAD_VERSION=6.1.3.43301",
         "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_x64.zip"
+      ]
+    },
+    {
+      "Name": "NxGo-LSIO",
+      "Product": "nxgo",
+      "Branch": "develop",
+      "Base": "lsio",
+      "Tags": [
+        "docker.io/ptr727/nxgo-lsio:develop-6.1.4.43797",
+        "docker.io/ptr727/nxgo-lsio:develop-rc"
+      ],
+      "Args": [
+        "DOWNLOAD_ARM64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
+        "DOWNLOAD_VERSION=6.1.4.43797",
+        "DOWNLOAD_X64_URL=https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip"
       ]
     },
     {
