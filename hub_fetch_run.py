@@ -1,3 +1,4 @@
+# pyright: strict
 """Fetch a ptr727/ProjectTemplate script fresh from `main` and run it through uv.
 
 Never pinned or vendored: a pin nothing keeps current goes stale by construction.
@@ -6,18 +7,22 @@ A fetch failure fails the caller loudly rather than silently skipping the gate i
 The script runs as `uv run --no-project --script`.
 The packages its PEP 723 block declares therefore resolve, beside the data files it reads, which are fetched from the same ref.
 Usage: hub_fetch_run.py <hub-relative-path> [script-args...]
-Example: hub_fetch_run.py .github/actions/prose-gate/prose_lint.py . --diff HEAD
+Example: hub_fetch_run.py .github/actions/prose-gate/prose_lint.py --diff-commit -- <paths>
+On SIGINT or SIGTERM it stops its direct child, the `uv run` that runs the script. It then removes the fetched tree and re-raises the signal.
 """
 
+import contextlib
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
+from types import FrameType
 
 HUB_REPO = "ptr727/ProjectTemplate"
 HUB_RAW_BASE = f"https://raw.githubusercontent.com/{HUB_REPO}"
@@ -27,12 +32,15 @@ PROVENANCE_VAR = "PROSE_GATE_PROVENANCE"
 PROSE_GATE_PATH = ".github/actions/prose-gate/prose_lint.py"
 # The files a script reads or imports from the hub tree, fetched before it runs.
 COMPANIONS = {
-    PROSE_GATE_PATH: (".github/actions/prose-gate/prose-gate.json",),
-    "scripts/docker_lint.py": (),
+    PROSE_GATE_PATH: (
+        ".github/actions/prose-gate/prose-gate.json",
+        ".github/actions/prose-gate/markdown_toc.py",
+    ),
+    "scripts/toc_lint.py": (".github/actions/prose-gate/markdown_toc.py",),
+    "scripts/docker_lint.py": ("scripts/docker-lint-pins/Dockerfile",),
 }
-PROBE_TIMEOUT = 30
 LOOKUP_TIMEOUT = 5
-EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+STOP_TIMEOUT = 10
 
 
 def lookup_via_git() -> tuple[str | None, str]:
@@ -79,10 +87,11 @@ def resolve_main_commit() -> str | None:
         request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(request, timeout=LOOKUP_TIMEOUT) as response:
-            sha = response.read().decode(errors="replace").strip()
+            body: bytes = response.read()
+        sha = body.decode(errors="replace").strip()
     except urllib.error.HTTPError as exc:
         reason = f"HTTP {exc.code}"
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001  # any lookup failure falls back to git ls-remote
         reason = type(exc).__name__
     else:
         if re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -97,56 +106,6 @@ def resolve_main_commit() -> str | None:
         file=sys.stderr,
     )
     return None
-
-
-def head_is_unborn() -> bool:
-    """Whether HEAD is confirmed unborn (a real branch, no commits yet), never guessed.
-
-    `git rev-parse --verify -q HEAD` exits 1 with empty stderr for a confirmed unborn HEAD,
-    verified directly: a fresh `git init` with no commits gives exactly that signature.
-    Any other shape is a probe failure to propagate, never a reason to guess at the scope.
-    Those shapes include:
-    - a non-git directory (exit 128, a `fatal:` message even with `-q`)
-    - a missing or broken git executable (raised as OSError)
-    - a hung probe (a timeout)
-    - a permission error
-    - any other failure
-    """
-    try:
-        probe = subprocess.run(
-            ["git", "rev-parse", "--verify", "-q", "HEAD"],
-            capture_output=True,
-            check=False,
-            timeout=PROBE_TIMEOUT,
-        )
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        print(f"hub_fetch_run: could not run git to probe HEAD: {exc}", file=sys.stderr)
-        sys.exit(1)
-    if probe.returncode == 1 and not probe.stderr:
-        return True
-    if probe.returncode == 0:
-        return False
-    print(
-        f"hub_fetch_run: git rev-parse --verify -q HEAD failed unexpectedly "
-        f"(exit {probe.returncode}): {probe.stderr.decode(errors='replace').strip()}",
-        file=sys.stderr,
-    )
-    sys.exit(1)
-
-
-def resolve_unborn_head(argv: list[str]) -> list[str]:
-    """Replace a `--diff HEAD` pair with git's empty-tree hash when HEAD does not exist yet.
-
-    A brand-new repository's first commit has no HEAD to diff against.
-    The fetched gate scripts refuse to widen to a whole-tree scan rather than report the backlog as new.
-    The empty tree diffs cleanly against everything staged, which is the correct scope for a first commit.
-    Any other `--diff` value passes through unchanged.
-    """
-    out = list(argv)
-    for i, token in enumerate(out[:-1]):
-        if token == "--diff" and out[i + 1] == "HEAD" and head_is_unborn():
-            out[i + 1] = EMPTY_TREE
-    return out
 
 
 class FetchError(Exception):
@@ -169,6 +128,21 @@ def fetch_all(ref: str, paths: tuple[str, ...]) -> dict[str, bytes]:
     return fetched
 
 
+def stop(child: subprocess.Popen[bytes]) -> None:
+    """Stop `child`, killing it if it outlasts SIGTERM, so a stop always ends.
+
+    The handler passes over a second Ctrl-C.
+    So a child ignoring SIGTERM would otherwise hold this process and its fetched tree forever.
+    The kill reaches `child` alone, which is `uv run` rather than the script it started.
+    """
+    child.terminate()
+    try:
+        child.wait(timeout=STOP_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+
+
 USAGE = "usage: hub_fetch_run.py <hub-relative-path> [script-args...]"
 
 
@@ -180,7 +154,7 @@ def main(argv: list[str]) -> int:
         problem = f"unknown option {argv[0]!r}, " if argv else ""
         print(f"hub_fetch_run: {problem}{USAGE}", file=sys.stderr)
         return 2
-    hub_path, script_args = argv[0], resolve_unborn_head(argv[1:])
+    hub_path, script_args = argv[0], argv[1:]
     is_prose_gate = hub_path == PROSE_GATE_PATH
     commit = resolve_main_commit() if hub_path in COMPANIONS else None
     ref = commit or "main"
@@ -219,8 +193,58 @@ def main(argv: list[str]) -> int:
             target.write_bytes(content)
         script = Path(scratch) / hub_path
         cmd = [uv, "run", "--no-project", "--script", str(script), *script_args]
-        return subprocess.run(cmd, env=env, check=False).returncode
+        child = subprocess.Popen(cmd, env=env)
+        try:
+            return child.wait()
+        finally:
+            stop(child)
+
+
+# The first signal the handler took, where one interrupted the run.
+received: list[int] = []
+
+
+def on_signal(signum: int, frame: FrameType | None) -> None:
+    """Record the signal and raise KeyboardInterrupt, so both signals unwind one path.
+
+    A later signal is passed over, since it would cut the unwinding short. One is the SIGTERM that
+    `uv run` forwards to a process group the terminal's SIGINT already reached.
+    A later signal can start inside this handler, so a call from this frame returns too.
+    """
+    if received or (frame is not None and frame.f_code is on_signal.__code__):
+        return
+    received.append(signum)
+    raise KeyboardInterrupt
+
+
+def run(argv: list[str]) -> int | signal.Signals:
+    """Run main, returning its status, or the signal that interrupted it once its cleanup ran."""
+    signal.signal(signal.SIGTERM, on_signal)
+    # A SIGINT inherited as ignored, as a background child's is, stays ignored.
+    if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
+        signal.signal(signal.SIGINT, on_signal)
+    try:
+        return main(argv)
+    except KeyboardInterrupt:
+        signum = signal.Signals(received[-1] if received else signal.SIGINT)
+        print(f"hub_fetch_run: interrupted by {signum.name}.", file=sys.stderr)
+        return signum
+
+
+def reraise(signum: signal.Signals) -> None:
+    """End this process by `signum`, so a caller sees the signal rather than an exit status."""
+    with contextlib.suppress(OSError):
+        sys.stdout.flush()
+        sys.stderr.flush()
+    if sys.platform == "win32":
+        sys.exit(130)
+    signal.signal(signum, signal.SIG_DFL)
+    os.kill(os.getpid(), signum)
+    sys.exit(128 + signum)
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    status = run(sys.argv[1:])
+    if isinstance(status, signal.Signals):
+        reraise(status)
+    sys.exit(status)

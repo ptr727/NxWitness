@@ -33,6 +33,7 @@ else
 fi
 
 # The prose gate reads the paths this commit stages, so an unrelated untracked file cannot refuse it.
+# `--diff-commit` has the gate diff against HEAD, or against both parents on a merge commit, so no line either parent brought reads as added.
 # It reads their working-tree content, so a partially staged file is judged on all of its edits.
 # A path that is no longer a file is dropped, since the gate refuses a submodule or a deleted path.
 # An empty list skips the gate, which given no path would scan the whole tree.
@@ -46,5 +47,5 @@ git diff --cached --name-only --diff-filter=ACMRT -z >/dev/null || exit 1
 git diff --cached --name-only --diff-filter=ACMRT -z |
     xargs -0 sh -c 'fetch=$1; shift; for p do shift; if [ -f "$p" ]; then set -- "$@" "$p"; fi; done
         [ "$#" -eq 0 ] || exec uv run --no-project python "$fetch" .github/actions/prose-gate/prose_lint.py \
-            --skip-generated --diff HEAD -- "$@"' sh "$hub_fetch_run" || exit 1
+            --skip-generated --diff-commit -- "$@"' sh "$hub_fetch_run" || exit 1
 run_py "$hub_fetch_run" .github/actions/repo-gate/repo_gate.py --check eol || exit 1
