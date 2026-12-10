@@ -103,7 +103,6 @@ These rules apply repo-wide, in every directory. Markdown lints clean via `markd
 The conventions below are this repo's own, beyond the carried rules.
 
 - **Encoding is UTF-8 without a BOM**, per the root [`.editorconfig`][root] `charset = utf-8`.
-- **Leave human-authored comments exactly as written.** Do not reword, trim, reflow, or "clean" a comment a person wrote, even where it bends a carried comment rule. Revise only agent-authored comments, and match the surrounding voice when you do. The comment-growth rule that says to rewrite a comment fresh rather than bolt onto it governs agent-authored comments, and it does not license collapsing a maintainer's.
 - **The daemon handovers in `Docker/entrypoint.sh` and the `svc-nx-*` s6 `run` scripts stay as written.** Each script ends by `exec`-ing its daemon, which is the case "Interrupts" exempts for a script ending in an `exec`. `Docker/entrypoint.sh` also starts `root-tool` through `sudo` with `&` ahead of its `exec`. That child is handed across the `exec`, since the container's teardown stops it.
 
 ## .NET
