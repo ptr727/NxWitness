@@ -13,19 +13,11 @@
           ]
         },
         {
-          "Version": "6.1.3.43301",
-          "UriX64": "https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_x64.zip",
-          "UriArm64": "https://updates.networkoptix.com/nxgo/43301/nxgo-server_update-6.1.3.43301-linux_arm64.zip",
+          "Version": "6.1.4.43821",
+          "UriX64": "https://updates.networkoptix.com/nxgo/43821/nxgo-server_update-6.1.4.43821-linux_x64.zip",
+          "UriArm64": "https://updates.networkoptix.com/nxgo/43821/nxgo-server_update-6.1.4.43821-linux_arm64.zip",
           "Labels": [
             "Latest"
-          ]
-        },
-        {
-          "Version": "6.1.4.43797",
-          "UriX64": "https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_x64-rc.zip",
-          "UriArm64": "https://updates.networkoptix.com/nxgo/43797/nxgo-server_update-6.1.4.43797-linux_arm64-rc.zip",
-          "Labels": [
-            "RC"
           ]
         }
       ]
@@ -42,19 +34,11 @@
           ]
         },
         {
-          "Version": "6.1.3.43301",
-          "UriX64": "https://updates.networkoptix.com/metavms/43301/metavms-server_update-6.1.3.43301-linux_x64.zip",
-          "UriArm64": "https://updates.networkoptix.com/metavms/43301/metavms-server_update-6.1.3.43301-linux_arm64.zip",
+          "Version": "6.1.4.43821",
+          "UriX64": "https://updates.networkoptix.com/metavms/43821/metavms-server_update-6.1.4.43821-linux_x64.zip",
+          "UriArm64": "https://updates.networkoptix.com/metavms/43821/metavms-server_update-6.1.4.43821-linux_arm64.zip",
           "Labels": [
             "Latest"
-          ]
-        },
-        {
-          "Version": "6.1.4.43736",
-          "UriX64": "https://updates.networkoptix.com/metavms/43736/metavms-server_update-6.1.4.43736-linux_x64-rc.zip",
-          "UriArm64": "https://updates.networkoptix.com/metavms/43736/metavms-server_update-6.1.4.43736-linux_arm64-rc.zip",
-          "Labels": [
-            "RC"
           ]
         }
       ]
@@ -71,19 +55,11 @@
           ]
         },
         {
-          "Version": "6.1.3.43301",
-          "UriX64": "https://updates.networkoptix.com/default/43301/nxwitness-server_update-6.1.3.43301-linux_x64.zip",
-          "UriArm64": "https://updates.networkoptix.com/default/43301/nxwitness-server_update-6.1.3.43301-linux_arm64.zip",
+          "Version": "6.1.4.43821",
+          "UriX64": "https://updates.networkoptix.com/default/43821/nxwitness-server_update-6.1.4.43821-linux_x64.zip",
+          "UriArm64": "https://updates.networkoptix.com/default/43821/nxwitness-server_update-6.1.4.43821-linux_arm64.zip",
           "Labels": [
             "Latest"
-          ]
-        },
-        {
-          "Version": "6.1.4.43736",
-          "UriX64": "https://updates.networkoptix.com/default/43736/nxwitness-server_update-6.1.4.43736-linux_x64-rc.zip",
-          "UriArm64": "https://updates.networkoptix.com/default/43736/nxwitness-server_update-6.1.4.43736-linux_arm64-rc.zip",
-          "Labels": [
-            "RC"
           ]
         }
       ]
@@ -100,19 +76,11 @@
           ]
         },
         {
-          "Version": "6.1.3.43301",
-          "UriX64": "https://updates.networkoptix.com/digitalwatchdog/43301/dwspectrum-server_update-6.1.3.43301-linux_x64.zip",
-          "UriArm64": "https://updates.networkoptix.com/digitalwatchdog/43301/dwspectrum-server_update-6.1.3.43301-linux_arm64.zip",
+          "Version": "6.1.4.43821",
+          "UriX64": "https://updates.networkoptix.com/digitalwatchdog/43821/dwspectrum-server_update-6.1.4.43821-linux_x64.zip",
+          "UriArm64": "https://updates.networkoptix.com/digitalwatchdog/43821/dwspectrum-server_update-6.1.4.43821-linux_arm64.zip",
           "Labels": [
             "Latest"
-          ]
-        },
-        {
-          "Version": "6.1.4.43736",
-          "UriX64": "https://updates.networkoptix.com/digitalwatchdog/43736/dwspectrum-server_update-6.1.4.43736-linux_x64-rc.zip",
-          "UriArm64": "https://updates.networkoptix.com/digitalwatchdog/43736/dwspectrum-server_update-6.1.4.43736-linux_arm64-rc.zip",
-          "Labels": [
-            "RC"
           ]
         }
       ]
@@ -129,19 +97,11 @@
           ]
         },
         {
-          "Version": "6.1.3.43301",
-          "UriX64": "https://updates.networkoptix.com/hanwha/43301/wave-server_update-6.1.3.43301-linux_x64.zip",
-          "UriArm64": "https://updates.networkoptix.com/hanwha/43301/wave-server_update-6.1.3.43301-linux_arm64.zip",
+          "Version": "6.1.4.43821",
+          "UriX64": "https://updates.networkoptix.com/hanwha/43821/wave-server_update-6.1.4.43821-linux_x64.zip",
+          "UriArm64": "https://updates.networkoptix.com/hanwha/43821/wave-server_update-6.1.4.43821-linux_arm64.zip",
           "Labels": [
             "Latest"
-          ]
-        },
-        {
-          "Version": "6.1.4.43736",
-          "UriX64": "https://updates.networkoptix.com/hanwha/43736/wave-server_update-6.1.4.43736-linux_x64-rc.zip",
-          "UriArm64": "https://updates.networkoptix.com/hanwha/43736/wave-server_update-6.1.4.43736-linux_arm64-rc.zip",
-          "Labels": [
-            "RC"
           ]
         }
       ]
