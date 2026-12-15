@@ -37,7 +37,7 @@ jobs:
   # Single source of the release-gate decision (publish or not, stable or not), reused by every job below.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@011dea7ae12f45474c34a182c5f2d8260a756c7a # 2.0.1713
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -48,7 +48,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@011dea7ae12f45474c34a182c5f2d8260a756c7a # 2.0.1713
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     permissions:
       contents: read
     secrets:
@@ -59,7 +59,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@011dea7ae12f45474c34a182c5f2d8260a756c7a # 2.0.1713
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     permissions:
       contents: write
       # Lets the hub github-release job delete its transfer artifacts (D5.1), though a Docker-only release uploads none.
@@ -91,7 +91,7 @@ jobs:
     if: ${{ needs.plan.outputs.stable == 'true' && needs.publish.result == 'success' }}
     permissions:
       contents: read
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-docker-readme-task.yml@011dea7ae12f45474c34a182c5f2d8260a756c7a # 2.0.1713
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-docker-readme-task.yml@a81ec78396d1678745e20bc205070380c48c6c5e # 2.0.1729
     with:
       ref: ${{ github.sha }}
       branch: ${{ github.ref_name }}
