@@ -233,6 +233,15 @@ It deletes each merged bot head on `closed`.
 A merged dependency bump does not itself publish; a merged matrix pin on `main` does (the pin-push trigger).
 A person steps in only for a breaking change (a red check) or to dispatch a release.
 
+### Release Model
+
+This repository runs the hub's `scheduled-upstream-pin` publishing model. The hub's `WORKFLOW.md` "Release Model" tables each model's triggers and how to choose one.
+
+- The weekly `main` schedule and a manual dispatch publish.
+- A push to `main` publishes only when its paths name the pin file `Make/Matrix.json`, and only when the codegen App or Dependabot pushed it.
+- A human merge never publishes, so a promotion merge changing the pin ships in the next scheduled run.
+- Every other merge ships in the next scheduled run (D4.1, D8.3).
+
 ### Flow diagrams
 
 Four diagrams trace the architecture above: the pull-request gate, the self-publisher, the bot
@@ -345,9 +354,7 @@ flowchart TD
 **Trigger chain - daily codegen to published release.** The recurring path that ships a new upstream Nx
 product version with no human in the loop. Only a `codegen-main` matrix change reaches the publisher's
 pin push. The develop pin update is sync-only. The `:develop` images and the weekly base refresh come from the
-schedule and dispatch (D4.1, D8.3). This is the hub's `scheduled-upstream-pin` publishing model. The weekly
-schedule and dispatch publish. A push to `main` publishes only when its paths name the pin file
-`Make/Matrix.json`.
+schedule and dispatch (D4.1, D8.3).
 
 ```mermaid
 flowchart TD
