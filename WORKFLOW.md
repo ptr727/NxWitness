@@ -233,6 +233,15 @@ It deletes each merged bot head on `closed`.
 A merged dependency bump does not itself publish; a merged matrix pin on `main` does (the pin-push trigger).
 A person steps in only for a breaking change (a red check) or to dispatch a release.
 
+### Release Model
+
+This repository runs the hub's `scheduled-upstream-pin` publishing model. The hub's `WORKFLOW.md` "Release Model" tables each model's triggers and how to choose one.
+
+- The weekly `main` schedule and a manual dispatch publish.
+- A push to `main` publishes only when its paths name the pin file `Make/Matrix.json`, and only when the codegen App or Dependabot pushed it.
+- A human merge never publishes, so a promotion merge changing the pin ships in the next publish.
+- Every other merge to `main` ships in the next publish of `main` (D4.1, D8.3).
+
 ### Flow diagrams
 
 Four diagrams trace the architecture above: the pull-request gate, the self-publisher, the bot
@@ -343,9 +352,9 @@ flowchart TD
 ```
 
 **Trigger chain - daily codegen to published release.** The recurring path that ships a new upstream Nx
-product version with no human in the loop: only a `codegen-main` matrix change reaches the publisher's
-pin push; the develop pin update is sync-only, and `:develop` / the weekly base refresh come from the
-schedule and dispatch (D4.1, D8.3).
+product version with no human in the loop. Only a `codegen-main` matrix change reaches the publisher's
+pin push. The develop pin update is sync-only. The `:develop` images come from a dispatch of `develop`. The weekly base refresh comes from the
+`main` schedule (D4.1, D8.3).
 
 ```mermaid
 flowchart TD
@@ -627,7 +636,7 @@ guarantee with a `file:line` citation:
 | S12 | `version.json` floor bump merged | merges don't publish -> no immediate release; the new floor ships in the next publish | D3.3, D4.1 |
 | S13 | Dependabot semver-major NuGet bump | auto-merges on green like every other tier; a red check blocks it | D8.2 |
 | S14 | branch deletion | a feature or bot branch deletion starts no CI run. A `develop` deletion starts one in which every job and the aggregator skip (`!github.event.deleted`), so nothing fails | D7.4 |
-| S15 | `develop` -> `main` promotion (merge commit) | the merge itself does not publish; if it changed `Matrix.json` the pin push publishes main, else the next schedule does | D4.1, D8.1 |
+| S15 | `develop` -> `main` promotion (merge commit) | a human merge does not publish, even when it changed `Matrix.json`. It ships in the next publish of `main`, including a qualifying bot pin push | D4.1, D8.1 |
 
 ### 5C. Live probe (where warranted, never publishing)
 
