@@ -343,9 +343,11 @@ flowchart TD
 ```
 
 **Trigger chain - daily codegen to published release.** The recurring path that ships a new upstream Nx
-product version with no human in the loop: only a `codegen-main` matrix change reaches the publisher's
-pin push; the develop pin update is sync-only, and `:develop` / the weekly base refresh come from the
-schedule and dispatch (D4.1, D8.3).
+product version with no human in the loop. Only a `codegen-main` matrix change reaches the publisher's
+pin push. The develop pin update is sync-only. The `:develop` images and the weekly base refresh come from the
+schedule and dispatch (D4.1, D8.3). This is the hub's `scheduled-upstream-pin` publishing model. The weekly
+schedule and dispatch publish. A push to `main` publishes only when its paths name the pin file
+`Make/Matrix.json`.
 
 ```mermaid
 flowchart TD
