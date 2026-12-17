@@ -239,8 +239,8 @@ This repository runs the hub's `scheduled-upstream-pin` publishing model. The hu
 
 - The weekly `main` schedule and a manual dispatch publish.
 - A push to `main` publishes only when its paths name the pin file `Make/Matrix.json`, and only when the codegen App or Dependabot pushed it.
-- A human merge never publishes, so a promotion merge changing the pin ships in the next scheduled run.
-- Every other merge ships in the next scheduled run (D4.1, D8.3).
+- A human merge never publishes, so a promotion merge changing the pin ships in the next publish.
+- Every other merge ships in the next publish (D4.1, D8.3).
 
 ### Flow diagrams
 
@@ -636,7 +636,7 @@ guarantee with a `file:line` citation:
 | S12 | `version.json` floor bump merged | merges don't publish -> no immediate release; the new floor ships in the next publish | D3.3, D4.1 |
 | S13 | Dependabot semver-major NuGet bump | auto-merges on green like every other tier; a red check blocks it | D8.2 |
 | S14 | branch deletion | a feature or bot branch deletion starts no CI run. A `develop` deletion starts one in which every job and the aggregator skip (`!github.event.deleted`), so nothing fails | D7.4 |
-| S15 | `develop` -> `main` promotion (merge commit) | the merge itself does not publish; if it changed `Matrix.json` the pin push publishes main, else the next schedule does | D4.1, D8.1 |
+| S15 | `develop` -> `main` promotion (merge commit) | a human merge does not publish, even when it changed `Matrix.json`. It ships in the next scheduled run or dispatch | D4.1, D8.1 |
 
 ### 5C. Live probe (where warranted, never publishing)
 
