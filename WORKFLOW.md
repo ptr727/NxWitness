@@ -20,11 +20,13 @@ NxWitness ships **Docker images only**: a multi-product, multi-base set of multi
 - **CI** runs on **every pull request**, a push to `develop`, and dispatch. It validates (unit tests + lint)
   and smoke-builds a representative image subset, publishing nothing. A pull request merges only when its
   required check is green.
-- **The publisher** is a **triggered-Docker** workflow, one run = one branch. It runs on a **weekly schedule**
-  (rebuilds `main` only - full product matrix, shared base refresh for CVEs, versioned release), on a
-  **path-scoped push to `main`** when codegen commits a new `Make/Matrix.json` pin (publishes the new product
-  versions at once), and on **manual dispatch** (publishes the branch it is started from: `main` ->
-  `latest`/`stable`, `develop` -> `:develop`). It never runs on an ordinary merge.
+- **The publisher** is a **triggered-Docker** workflow, one run = one branch. It never runs on an ordinary merge.
+  - A **weekly schedule** rebuilds `main` only: the full product matrix, a shared base refresh for CVEs, and a
+    versioned release.
+  - A **path-scoped push to `main`** publishes the new product versions at once, when codegen commits a new
+    `Make/Matrix.json` pin.
+  - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop`.
+    A dispatch from any other branch publishes nothing.
 - **Codegen** runs daily, dual-targeting `main` AND `develop`: it regenerates `Make/Version.json` +
   `Make/Matrix.json` from upstream Nx product versions and opens a PR against each base, which the merge-bot
   auto-merges. A merge to `main` whose matrix changed triggers the publisher's path-scoped push.
@@ -230,16 +232,16 @@ semver-major NuGet bump included, since the required checks are the gate (D8.2).
 `merge-bot-task.yml`. Codegen opens a `codegen-main` -> `main` and a
 `codegen-develop` -> `develop` PR daily. The merge-bot auto-merges each one independently.
 It deletes each merged bot head on `closed`.
-A merged dependency bump does not itself publish; a merged matrix pin on `main` does (the pin-push trigger).
+A merged dependency bump does not itself publish. A merged matrix pin on `main` does (the pin-push trigger), since the merge-bot merges it as the codegen App. A person's push of the pin does not.
 A person steps in only for a breaking change (a red check) or to dispatch a release.
 
 ### Release Model
 
 This repository runs the hub's `scheduled-upstream-pin` publishing model. The hub's `WORKFLOW.md` "Release Model" tables each model's triggers and how to choose one.
 
-- The weekly `main` schedule and a manual dispatch publish.
+- The weekly `main` schedule and a manual dispatch from `main` or `develop` publish.
 - A push to `main` publishes only when its paths name the pin file `Make/Matrix.json`, and only when the codegen App or Dependabot pushed it.
-- A human merge never publishes, so a promotion merge changing the pin ships in the next publish.
+- A human merge never publishes, so a promotion merge changing the pin ships in the next publish of `main`.
 - Every other merge to `main` ships in the next publish of `main` (D4.1, D8.3).
 
 ### Flow diagrams
@@ -454,7 +456,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 - **D4.1 Publish only on schedule, the matrix-pin push, or dispatch - never on an ordinary merge.** Output:
   `publish-release` triggers are `schedule` (weekly), `workflow_dispatch`, and a `push` **branch-filtered to
-  `main` and path-filtered to `Make/Matrix.json`**. There is no other `push` trigger and no `PUBLISH_ON_MERGE`
+  `main` and path-filtered to `Make/Matrix.json`**. The plan publishes that push only when the codegen App or
+  Dependabot made it, so a person's push of the pin publishes nothing. There is no other `push` trigger and no `PUBLISH_ON_MERGE`
   variable. The hub's `publish-plan-task.yml` publishes only `main` and `develop`, and fails a dispatch from a
   feature branch with an `::error::`, publishing nothing. *Prevents per-merge release churn while still shipping a new product pin at once.*
 - **D4.2 A publish builds the one trigger branch in full.** Output: the run builds the shared base (main run
@@ -544,8 +547,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   input. Concurrency keyed on PR number. *Prevents a bot PR sitting open and green after GitHub disabled its
   auto-merge, and a merged bot branch left behind.*
 - **D8.2 Dependabot auto-merges on green.** Output: every Dependabot PR, any ecosystem and any tier,
-  auto-merges once the required checks pass. A failing check blocks the merge. A merged dependency bump does **not** itself publish (it ships in the next scheduled run
-  or the next matrix-pin push).
+  auto-merges once the required checks pass. A failing check blocks the merge. A merged dependency bump does **not** itself publish. It ships in the next publish of
+  its branch. On `main` that is the next schedule, qualifying matrix-pin push, or dispatch, and on `develop` only a `develop` dispatch.
 - **D8.3 Codegen dual-targets `main` AND `develop`.** Output: the daily codegen matrix runs the hub's
   `run-codegen-pull-request-task.yml` with the `codegen` hook. It opens a `codegen-main` -> `main` and a
   `codegen-develop` -> `develop` PR, with strict head/base pairing in the merge-bot. Each regenerates
@@ -626,11 +629,11 @@ guarantee with a `file:line` citation:
 | S2 | PR changing only docs | `validate` runs, the `changes` gate sets `image=false`, and `smoke-build` is skipped. The aggregator succeeds, since a skip is allowed | D1, D1.5 |
 | S3 | PR changing only `.github/workflows/**` (a hub pin bump included) | `validate` + `smoke-build` run, with **no push and no release**. The aggregator succeeds | D1.1, D6.1 |
 | S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + stable release + `latest`; `target_commitish` = main's SHA; develop untouched; no dangling artifacts | D4.1, D4.2, D4.9 |
-| S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately | D4.1, D8.3 |
+| S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately when the codegen App or Dependabot pushed it. The same push by a person publishes nothing | D4.1, D8.3 |
 | S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
 | S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch (skipped on schedule if the tag exists); Docker re-pushed (base refresh); no duplicate release | D4.5 |
 | S8 | `workflow_dispatch` from a feature branch | the plan job fails with an `::error::` and every later job skips -> no publish | D4.1 |
-| S9 | merged dependency bump (any) | not a matrix-pin change; merges don't publish -> **no release**; ships in the next scheduled run | D4.1, D8.2 |
+| S9 | merged dependency bump (any) | not a matrix-pin change, and merges don't publish -> **no release**. It ships in the next publish of its branch. On `main` that is the next schedule, qualifying pin push, or dispatch, and on `develop` only a `develop` dispatch | D4.1, D8.2 |
 | S10 | merged develop codegen PR (`Matrix.json` change on develop) | sync-only; the pin push is main-only -> **no publish** | D8.3 |
 | S11 | PR with a CSharpier / format / unit-test failure | `validate` fails -> aggregator blocks the merge | D1.2, D1.3, D1.5 |
 | S12 | `version.json` floor bump merged | merges don't publish -> no immediate release; the new floor ships in the next publish | D3.3, D4.1 |
