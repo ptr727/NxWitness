@@ -289,8 +289,8 @@ Images are published on [Docker Hub][hub-link]:
 
 Images are tagged as follows:
 
-- `latest`: Latest published version, e.g. `docker pull docker.io/ptr727/nxmeta:latest`.
-- `stable`: Latest released version, e.g. `docker pull docker.io/ptr727/nxmeta:stable`.
+- `latest`: The newest release build, including one Network Optix has not yet published for general delivery, e.g. `docker pull docker.io/ptr727/nxmeta:latest`.
+- `stable`: The newest release build Network Optix has published for general delivery, e.g. `docker pull docker.io/ptr727/nxmeta:stable`.
 - `rc`: Latest RC version, e.g. `docker pull docker.io/ptr727/nxmeta:rc`.
 - `beta`: Latest Beta version, e.g. `docker pull docker.io/ptr727/nxmeta:beta`
 - `develop`: Builds created from the develop branch, e.g. `docker pull docker.io/ptr727/nxmeta:develop`.
@@ -300,7 +300,7 @@ Images are tagged as follows:
 
 Notes:
 
-- `latest` and `stable` may be the same version if all builds are released builds.
+- Where a label has no build of its own, `latest` falls back to `stable`, then `rc`, then `beta`, and `stable` falls back to `latest`. So `latest` and `stable` are the same version when every release build is published for general delivery. With no release build at all, both can point to an RC or a Beta.
 - `rc` and `beta` tags are only built when Nx publishes RC and Beta builds. They may be older than the current `latest` or `stable` builds.
 - One publish run covers one branch. The weekly schedule rebuilds `main` and picks up the latest upstream Ubuntu updates.
 - A push to `main` changing `Make/Matrix.json` publishes at once, so a new Nx version ships without waiting for the schedule. Only a push by the codegen App or Dependabot triggers this. A push by a person does not publish.
