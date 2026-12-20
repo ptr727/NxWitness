@@ -476,7 +476,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   README, and LICENSE - no binary release assets (`expect_release_assets: false`; the images are the
   artifact). The release is `main`-only (`github: true` only when the plan says stable); `prerelease: false`. *Prevents
   publishing a develop build as a stable GitHub release.*
-- **D4.5 No-op republish.** Input: a weekly re-run whose version is unchanged. Output: the release-create step
+- **D4.5 No-op republish.** Input: any `main` run whose version's release already exists. Output: the release-create step
   is skipped when the release already exists, and refreshed instead on `workflow_dispatch`. The Docker push still
   runs, since re-pushing the same tags refreshes the shared base image. *Prevents duplicate releases while still
   refreshing the images.*
@@ -632,7 +632,7 @@ guarantee with a `file:line` citation:
 | S1 | PR touching `Docker/**` | `validate` + `smoke-build` (NxMeta amd64) run, **no push, no release**; aggregator success; no dangling artifacts | D0.1, D1 |
 | S2 | PR changing only docs | `validate` runs, the `changes` gate sets `image=false`, and `smoke-build` is skipped. The aggregator succeeds, since a skip is allowed | D1, D1.5 |
 | S3 | PR changing only `.github/workflows/**` (a hub pin bump included) | `validate` + `smoke-build` run, with **no push and no release**. The aggregator succeeds | D1.1, D6.1 |
-| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + `latest`. It cuts a stable release only when `main` has moved since its last release, Otherwise the version's release already exists and the run skips it. The release's `target_commitish` is main's SHA. `develop` is untouched, and no artifacts are left dangling | D4.1, D4.2, D4.5, D4.9 |
+| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + `latest`. It cuts a stable release only when `main` has moved since its last release. Otherwise the version's release already exists and the run skips it. The release's `target_commitish` is main's SHA. `develop` is untouched, and no artifacts are left dangling | D4.1, D4.2, D4.5, D4.9 |
 | S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately when the codegen App or Dependabot pushed it. The same push by a person publishes nothing | D4.1, D8.3 |
 | S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
 | S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch, and skipped on any other event if the release exists. Docker re-pushed (base refresh), with no duplicate release | D4.5 |
