@@ -370,7 +370,8 @@ flowchart TD
     PUSH --> PUB["publish-release.yml<br/>pin-push: build base + main's product matrix"]
     PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release")]:::pub
     SCHED(["weekly schedule (main)<br/>base refresh for CVEs"]):::trig --> PUB
-    DISP(["workflow_dispatch (main or develop)<br/>force publish that branch"]):::trig --> PUB
+    DISP(["workflow_dispatch (main)<br/>force publish main"]):::trig --> PUB
+    DISPD(["workflow_dispatch (develop)"]):::trig --> DEVSINK[("Docker Hub :develop product images<br/>no base build, no GitHub release")]:::pub
     classDef trig fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef gate fill:#fef9c3,stroke:#ca8a04,color:#713f12
     classDef pub fill:#dcfce7,stroke:#16a34a,color:#14532d
