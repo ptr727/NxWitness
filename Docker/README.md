@@ -12,7 +12,7 @@ Each product is published in two variants. One is built on Ubuntu. The other is 
 - DW Spectrum, the US licensed Digital Watchdog version of Nx Witness: [ptr727/dwspectrum][dwspectrum-docker-hub-link] and [ptr727/dwspectrum-lsio][dwspectrum-lsio-docker-hub-link]
 - Wisenet WAVE, the US licensed Hanwha Vision version of Nx Witness: [ptr727/wisenetwave][wisenetwave-docker-hub-link] and [ptr727/wisenetwave-lsio][wisenetwave-lsio-docker-hub-link]
 
-The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build images, tagged `ubuntu-noble` only. They show this same page, and they are not meant for deployment. The tags and platforms below apply to the product images.
+The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build images, tagged `ubuntu-noble`. They show this same page, and they are not meant for deployment. The tags and platforms below apply to the product images.
 
 ## Tags
 
