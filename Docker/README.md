@@ -12,7 +12,7 @@ Each product is published in two variants. One is built on Ubuntu. The other is 
 - DW Spectrum, the US licensed Digital Watchdog version of Nx Witness: [ptr727/dwspectrum][dwspectrum-docker-hub-link] and [ptr727/dwspectrum-lsio][dwspectrum-lsio-docker-hub-link]
 - Wisenet WAVE, the US licensed Hanwha Vision version of Nx Witness: [ptr727/wisenetwave][wisenetwave-docker-hub-link] and [ptr727/wisenetwave-lsio][wisenetwave-lsio-docker-hub-link]
 
-The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build images. They show this same page, and they are not meant for deployment.
+The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build images, tagged `ubuntu-noble` only. They show this same page, and they are not meant for deployment. The tags and platforms below apply to the product images.
 
 ## Tags
 
@@ -20,15 +20,13 @@ The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build 
 - `stable`: The latest released version.
 - `rc`: The latest RC version, built only when Network Optix publishes one.
 - `beta`: The latest Beta version, built only when Network Optix publishes one.
-- `[version]`: A released version, such as `6.1.2.42921`.
-- `develop`: The latest build from the `develop` branch.
-- `develop-stable`: The stable build from the `develop` branch.
-- `develop-[version]`: A build from the `develop` branch at a specific version.
+- `[version]`: A specific version, such as `6.1.2.42921`. RC and Beta versions get a version tag too.
+- `develop`, `develop-stable`, `develop-rc`, `develop-beta`, and `develop-[version]`: The same tags, built from the `develop` branch.
 
 ## Platforms
 
-- `latest`, `stable`, `rc`, `beta`, and `[version]` support `linux/amd64` and `linux/arm64`.
-- `develop`, `develop-stable`, and `develop-[version]` support `linux/amd64` only.
+- Tags without the `develop` prefix support `linux/amd64` and `linux/arm64`.
+- Tags with the `develop` prefix support `linux/amd64` only.
 
 ## Project
 
