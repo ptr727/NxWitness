@@ -21,8 +21,9 @@ NxWitness ships **Docker images only**: a multi-product, multi-base set of multi
   and smoke-builds a representative image subset, publishing nothing. A pull request merges only when its
   required check is green.
 - **The publisher** is a **triggered-Docker** workflow, one run = one branch. It never publishes on an ordinary merge.
-  - A **weekly schedule** rebuilds `main` only: the full product matrix, a shared base refresh for CVEs, and a
-    versioned release.
+  - A **weekly schedule** rebuilds `main` only: the full product matrix and a shared base refresh for CVEs. It
+    cuts a versioned release only when `main` has moved since its last release. Otherwise the version is
+    unchanged, so its tag already exists and the run re-pushes the images and skips the release (D4.5).
   - A **path-scoped push to `main`** publishes the new product versions at once, when the codegen App or
     Dependabot pushes a new `Make/Matrix.json` pin. A person's push of the pin publishes nothing.
   - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop`.
@@ -287,7 +288,7 @@ flowchart TD
 **Publish - `publish-release.yml`.** A weekly schedule (main), a `Make/Matrix.json` pin push (main), or a
 dispatch plans, validates, then calls the hub release chain. That chain versions once with NBGV and builds
 the shared base on `main` only. It builds the branch's product matrix with the threaded SemVer2, and cuts the
-main-only GitHub release. The Docker Hub overviews refresh last (D0, D2, D3, D4).
+main-only GitHub release. A schedule skips that release when the version's tag already exists (D4.5). The Docker Hub overviews refresh last (D0, D2, D3, D4).
 
 ```mermaid
 flowchart TD
@@ -368,7 +369,7 @@ flowchart TD
     PRD --> SYNC(["develop Matrix.json updated<br/>sync-only, push trigger is main-only<br/>:develop refreshed by dispatch"]):::stop
     PRM --> PUSH(["push to main<br/>paths = Make/Matrix.json"]):::trig
     PUSH --> PUB["publish-release.yml<br/>pin-push: build base + main's product matrix"]
-    PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release")]:::pub
+    PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release<br/>(skipped by a schedule when main is unmoved)")]:::pub
     SCHED(["weekly schedule (main)<br/>base refresh for CVEs"]):::trig --> PUB
     DISP(["workflow_dispatch (main)<br/>force publish main"]):::trig --> PUB
     DISPD(["workflow_dispatch (develop)"]):::trig --> DPUB["publish-release.yml<br/>develop's product matrix, reusing main's base"]
@@ -463,9 +464,10 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   variable. The hub's `publish-plan-task.yml` publishes only `main` and `develop`, and fails a dispatch from a
   feature branch with an `::error::`, publishing nothing. *Prevents per-merge release churn while still shipping a new product pin at once.*
 - **D4.2 A publish builds the one trigger branch in full.** Output: the run builds the shared base (main run
-  only) + the full product matrix and creates the GitHub release for `github.ref_name` - the schedule/pin push
-  rebuilds `main` (stable / `latest`); a dispatch publishes its own branch (`main` stable / `latest`,
-  `develop` prerelease / `:develop`, no GitHub release). *Prevents a half-published image set and cross-branch
+  only) and the full product matrix for `github.ref_name`. On `main` it creates the GitHub release, which a
+  schedule skips when the version's tag already exists (D4.5). The schedule and the pin push rebuild `main`
+  (stable / `latest`). A dispatch publishes its own branch: `main` as stable / `latest`, and `develop` as
+  prerelease / `:develop` with no GitHub release. *Prevents a half-published image set and cross-branch
   ref mixing.*
 - **D4.3 Tag the built commit.** Output: the release `target_commitish` is the run's `GitCommitId` (the tip of
   `main`), and main's images are built from that pinned commit, never the moving ref. *Prevents the tag /
@@ -630,7 +632,7 @@ guarantee with a `file:line` citation:
 | S1 | PR touching `Docker/**` | `validate` + `smoke-build` (NxMeta amd64) run, **no push, no release**; aggregator success; no dangling artifacts | D0.1, D1 |
 | S2 | PR changing only docs | `validate` runs, the `changes` gate sets `image=false`, and `smoke-build` is skipped. The aggregator succeeds, since a skip is allowed | D1, D1.5 |
 | S3 | PR changing only `.github/workflows/**` (a hub pin bump included) | `validate` + `smoke-build` run, with **no push and no release**. The aggregator succeeds | D1.1, D6.1 |
-| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + stable release + `latest`; `target_commitish` = main's SHA; develop untouched; no dangling artifacts | D4.1, D4.2, D4.9 |
+| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + `latest`. It cuts a stable release only when `main` has moved since its last release, and skips it when the tag exists. The release's `target_commitish` is main's SHA. `develop` is untouched, and no artifacts are left dangling | D4.1, D4.2, D4.5, D4.9 |
 | S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately when the codegen App or Dependabot pushed it. The same push by a person publishes nothing | D4.1, D8.3 |
 | S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
 | S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch (skipped on schedule if the tag exists); Docker re-pushed (base refresh); no duplicate release | D4.5 |
@@ -647,10 +649,11 @@ guarantee with a `file:line` citation:
 
 - Open a trivial doc-only PR and confirm S2 (`validate` runs, `smoke-build` skipped, aggregator green, 0
   artifacts left); open an image-touching PR and confirm S1 (smoke-build runs amd64, nothing pushed).
-- After a `main` publish (schedule, pin push, or dispatch) confirm a stable release (`isPrerelease == false`)
-  with multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the shared base
-  tags intact; after a `develop` dispatch confirm `:develop` images, prerelease classification, and that the
-  shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish
+- After a `main` publish (schedule, pin push, or dispatch), confirm a stable release (`isPrerelease == false`)
+  exists for the published version. This run cut it, or a schedule found `main` unmoved and kept the existing
+  one. Confirm multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the
+  shared base tags intact. After a `develop` dispatch, confirm `:develop` images, prerelease classification,
+  and that the shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish
   rights, record indeterminate and rely on 5A/5B.
 - Trigger codegen via dispatch: confirm both `codegen-main` -> `main` and `codegen-develop` -> `develop` PRs
   open and the merge-bot auto-merges with branch deletion.
