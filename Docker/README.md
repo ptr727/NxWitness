@@ -16,12 +16,14 @@ The `ptr727/nx-base` and `ptr727/nx-base-lsio` repositories hold internal build 
 
 ## Tags
 
-- `latest`: The latest published version.
-- `stable`: The latest released version.
+- `latest`: The newest release build, including one Network Optix has not yet published for general delivery.
+- `stable`: The newest release build Network Optix has published for general delivery.
 - `rc`: The latest RC version, built only when Network Optix publishes one.
 - `beta`: The latest Beta version, built only when Network Optix publishes one.
 - `[version]`: A specific version, such as `6.1.2.42921`. RC and Beta versions get a version tag too.
 - `develop`, `develop-stable`, `develop-rc`, `develop-beta`, and `develop-[version]`: The same tags, built from the `develop` branch.
+
+Where a label has no build of its own, `latest` falls back to `stable`, then `rc`, then `beta`, and `stable` falls back to `latest`. So with no release build, both can point to an RC or a Beta.
 
 ## Platforms
 
