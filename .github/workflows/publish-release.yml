@@ -6,7 +6,7 @@ name: Publish project release action
 # Thin caller onto the hub's reusable plan, validate, build-release, and Docker Hub readme tasks, per ptr727/ProjectTemplate docs/reusable-workflows.md "Adopting the Release Chain".
 # One run publishes one branch, the trigger ref, so github.ref stays aligned with the branch NBGV versions.
 # The weekly schedule rebuilds main, refreshing the shared base images for CVEs and cutting a versioned GitHub release.
-# A path-scoped push publishes main as soon as the codegen App commits a new Make/Matrix.json pin, so a new upstream product version ships at once.
+# A path-scoped push publishes main as soon as the codegen App or Dependabot pushes a new Make/Matrix.json pin.
 # A manual dispatch from main or develop publishes that branch, main as the stable channel and develop as the develop tags.
 # The plan fails a dispatch from any other branch, so it publishes nothing.
 #
