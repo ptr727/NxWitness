@@ -144,10 +144,10 @@ hub tasks themselves resolve at the pinned hub commit on every branch.
 ### The publisher's pin-push trigger
 
 The publisher's `push` trigger is branch-filtered to `main` and path-filtered to `Make/Matrix.json`. So an
-ordinary code merge never publishes; only a change to the codegen matrix pin (committed to `main` by the
-auto-merged `codegen-main` PR) does, shipping the new upstream Nx product versions immediately. develop's
-daily codegen pin update is sync-only - the push trigger is main-only - and never publishes; `:develop` is
-refreshed by manual dispatch. The weekly schedule still runs with no matrix change, to refresh the shared
+ordinary code merge never publishes. Only a `Make/Matrix.json` push by the codegen App or Dependabot does,
+and the plan publishes nothing for a person's push. In practice that push is the auto-merged `codegen-main`
+PR, which ships the new upstream Nx product versions immediately. The daily `develop` pin update never
+publishes, since the push trigger is main-only. A manual dispatch refreshes `:develop`. The weekly schedule still runs with no matrix change, to refresh the shared
 base image for CVEs.
 
 ### The multi-image build layer
@@ -354,8 +354,8 @@ flowchart TD
 ```
 
 **Trigger chain - daily codegen to published release.** The recurring path that ships a new upstream Nx
-product version with no human in the loop. Only a `codegen-main` matrix change reaches the publisher's
-pin push. The develop pin update is sync-only. The `:develop` images come from a dispatch of `develop`. The weekly base refresh comes from the
+product version with no human in the loop. Only a `Make/Matrix.json` push to `main` by the codegen App or
+Dependabot publishes, and on this path that is the merged `codegen-main` PR. The develop pin update is sync-only. The `:develop` images come from a dispatch of `develop`. The weekly base refresh comes from the
 `main` schedule (D4.1, D8.3).
 
 ```mermaid

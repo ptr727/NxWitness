@@ -1,7 +1,8 @@
 name: Publish project release action
 
 # Publishing model: scheduled-upstream-pin.
-# A new upstream version ships at once through the Make/Matrix.json pin push, and every other change ships in the next publish of its branch.
+# A new upstream version ships at once through the Make/Matrix.json pin push.
+# Every other change merged to main or develop ships in that branch's next publish.
 # Thin caller onto the hub's reusable plan, validate, build-release, and Docker Hub readme tasks, per ptr727/ProjectTemplate docs/reusable-workflows.md "Adopting the Release Chain".
 # One run publishes one branch, the trigger ref, so github.ref stays aligned with the branch NBGV versions.
 # The weekly schedule rebuilds main, refreshing the shared base images for CVEs and cutting a versioned GitHub release.
