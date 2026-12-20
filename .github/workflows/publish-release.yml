@@ -7,7 +7,7 @@ name: Publish project release action
 # One run publishes one branch, the trigger ref, so github.ref stays aligned with the branch NBGV versions.
 # The weekly schedule rebuilds main, refreshing the shared base images for CVEs.
 # It cuts a versioned GitHub release only when main has moved since its last release.
-# Otherwise the version's tag exists, so the run re-pushes the images and skips the release.
+# Otherwise the version's release already exists, so the run re-pushes the images and skips the release.
 # A path-scoped push publishes main as soon as the codegen App or Dependabot pushes a new Make/Matrix.json pin.
 # A manual dispatch from main or develop publishes that branch, main as the stable channel and develop as the develop tags.
 # The plan fails a dispatch from any other branch, so it publishes nothing.
@@ -62,7 +62,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # Version, build, and push every Make/Matrix.json row of the trigger branch.
-  # Then cut the GitHub release on main, unless a schedule finds its tag already exists.
+  # Then cut the GitHub release on main, unless it already exists and the run is not a dispatch.
   publish:
     name: Publish project release job
     needs: [plan, validate]
