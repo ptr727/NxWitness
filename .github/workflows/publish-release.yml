@@ -1,7 +1,7 @@
 name: Publish project release action
 
 # Publishing model: scheduled-upstream-pin.
-# A new upstream version pinned on main ships at once through the Make/Matrix.json pin push.
+# A new upstream version ships at once when the codegen App or Dependabot pushes its Make/Matrix.json pin to main.
 # Every other change merged to main or develop ships in that branch's next publish.
 # Thin caller onto the hub's reusable plan, validate, build-release, and Docker Hub readme tasks, per ptr727/ProjectTemplate docs/reusable-workflows.md "Adopting the Release Chain".
 # One run publishes one branch, the trigger ref, so github.ref stays aligned with the branch NBGV versions.
