@@ -23,8 +23,8 @@ NxWitness ships **Docker images only**: a multi-product, multi-base set of multi
 - **The publisher** is a **triggered-Docker** workflow, one run = one branch. It never publishes on an ordinary merge.
   - A **weekly schedule** rebuilds `main` only: the full product matrix, a shared base refresh for CVEs, and a
     versioned release.
-  - A **path-scoped push to `main`** publishes the new product versions at once, when codegen commits a new
-    `Make/Matrix.json` pin.
+  - A **path-scoped push to `main`** publishes the new product versions at once, when the codegen App or
+    Dependabot pushes a new `Make/Matrix.json` pin. A person's push of the pin publishes nothing.
   - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop`.
     A dispatch from any other branch publishes nothing.
 - **Codegen** runs daily, dual-targeting `main` AND `develop`: it regenerates `Make/Version.json` +
@@ -370,7 +370,9 @@ flowchart TD
     PUSH --> PUB["publish-release.yml<br/>pin-push: build base + main's product matrix"]
     PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release")]:::pub
     SCHED(["weekly schedule (main)<br/>base refresh for CVEs"]):::trig --> PUB
-    DISP(["workflow_dispatch (main or develop)<br/>force publish that branch"]):::trig --> PUB
+    DISP(["workflow_dispatch (main)<br/>force publish main"]):::trig --> PUB
+    DISPD(["workflow_dispatch (develop)"]):::trig --> DPUB["publish-release.yml<br/>develop's product matrix, reusing main's base"]
+    DPUB --> DEVSINK[("Docker Hub :develop product images<br/>no base build, no GitHub release")]:::pub
     classDef trig fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef gate fill:#fef9c3,stroke:#ca8a04,color:#713f12
     classDef pub fill:#dcfce7,stroke:#16a34a,color:#14532d
