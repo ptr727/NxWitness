@@ -6,7 +6,8 @@ name: Publish project release action
 # One run publishes one branch, the trigger ref, so github.ref stays aligned with the branch NBGV versions.
 # The weekly schedule rebuilds main, refreshing the shared base images for CVEs and cutting a versioned GitHub release.
 # A path-scoped push publishes main as soon as the codegen App commits a new Make/Matrix.json pin, so a new upstream product version ships at once.
-# A manual dispatch publishes the branch it is started from, main as the stable channel and develop as the develop tags.
+# A manual dispatch from main or develop publishes that branch, main as the stable channel and develop as the develop tags.
+# The plan fails a dispatch from any other branch, so it publishes nothing.
 #
 # Ordinary code merges do not publish: the plan task publishes a push only when a bot made it, so a human pin edit does not.
 # The daily develop codegen pin update is sync-only, since the push trigger is main-only.
