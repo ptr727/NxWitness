@@ -12,56 +12,29 @@ assumes. Each guarantee names the **failure it prevents**, so the reason survive
 
 ## 0. The model at a glance
 
-NxWitness ships **Docker images only**: a multi-product, multi-base set of multi-arch images on Docker Hub
-(five Nx VMS products x {plain, LSIO} = ten product images, plus two shared base images `nx-base` /
-`nx-base-lsio`, across 12 Docker Hub repositories). There is **no NuGet publish**: the .NET project
-(`CreateMatrix`) is a build-time **matrix generator** only, not a shipped package. Three things do the work:
+NxWitness ships **Docker images only**: a multi-product, multi-base set of multi-arch images on Docker Hub. Five Nx VMS products, each in a plain and an LSIO variant, make ten product images. Two shared base images, `nx-base` and `nx-base-lsio`, bring the set to 12 Docker Hub repositories. There is **no NuGet publish**: the .NET project (`CreateMatrix`) is a build-time **matrix generator** only, not a shipped package. Three things do the work:
 
-- **CI** runs on **every pull request**, a push to `develop`, and dispatch. It validates (unit tests + lint)
-  and smoke-builds a representative image subset, publishing nothing. A pull request merges only when its
-  required check is green.
+- **CI** runs on **every pull request**, a push to `develop`, and dispatch. It validates (unit tests + lint) and smoke-builds a representative image subset, publishing nothing. A pull request merges only when its required check is green.
 - **The publisher** is a **triggered-Docker** workflow, one run = one branch. It never publishes on an ordinary merge.
-  - A **weekly schedule** rebuilds `main` only: the full product matrix, a shared base refresh for CVEs, and a
-    versioned release.
-  - A **path-scoped push to `main`** publishes the new product versions at once, when the codegen App or
-    Dependabot pushes a new `Make/Matrix.json` pin. A person's push of the pin publishes nothing.
-  - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop`.
-    A dispatch from any other branch publishes nothing.
-- **Codegen** runs daily, dual-targeting `main` AND `develop`: it regenerates `Make/Version.json` +
-  `Make/Matrix.json` from upstream Nx product versions and opens a PR against each base, which the merge-bot
-  auto-merges. A merge to `main` whose matrix changed triggers the publisher's path-scoped push.
+  - A **weekly schedule** rebuilds `main` only: the full product matrix and a shared base refresh for CVEs. It cuts a versioned release only when the version has none yet, normally because `main` has moved since its last release. Otherwise the run re-pushes the images and skips the release (D4.5).
+  - A **path-scoped push to `main`** publishes the new product versions at once, when the codegen App or Dependabot pushes a new `Make/Matrix.json` pin. A person's push of the pin publishes nothing.
+  - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop`. A dispatch from any other branch publishes nothing.
+- **Codegen** runs daily, dual-targeting `main` AND `develop`. It regenerates `Make/Version.json` + `Make/Matrix.json` from upstream Nx product versions and opens a PR against each base, which the merge-bot auto-merges. A merge to `main` whose matrix changed triggers the publisher's path-scoped push.
 
-There is no publish-on-merge for code and no two-branch matrix in the publisher - building only the trigger
-branch keeps `github.ref` aligned with the branch being versioned. Dependabot pull requests merge themselves
-once their checks pass.
+There is no publish-on-merge for code and no two-branch matrix in the publisher. Building only the trigger branch keeps `github.ref` aligned with the branch being versioned. Dependabot pull requests merge themselves once their checks pass.
 
 ### Glossary
 
-- **Entry workflow** - has `push` / `schedule` / `workflow_dispatch` triggers. The orchestrator that an event
-  or a person starts.
-- **Reusable workflow (task)** - a `workflow_call` workflow invoked through a `uses:` reference, never
-  triggered directly. File ends in `-task.yml`. Every task this repo runs is **hub-hosted** in
-  `ptr727/ProjectTemplate` and reached by a SHA-pinned `uses:`, so this repo carries entry workflows only.
-- **Hook** - a composite action under [`.github/actions/`][actions] that a hub task runs from this
-  repo's checkout for the repo-specific step: `docker-prepare` (the image matrix), `docker-build-base` (the
-  shared bases), and `codegen` (the generator invocation).
-- **Product image** - one shipped image built from a `Make/Matrix.json` row's Dockerfile (e.g. `NxMeta`,
-  `NxMeta-LSIO`), pushed to its own Docker Hub repo (`docker.io/ptr727/<image>`).
-- **Shared base image** - `nx-base` / `nx-base-lsio`, built once and reused as the `FROM` for the product
-  images. Its tag (`:ubuntu-noble`) is **branch-agnostic** (one shared tag, not per-branch).
-- **Matrix / version inputs** - `Make/Matrix.json` (the per-product image build rows: name, Dockerfile tags,
-  build args, branch) and `Make/Version.json` (the upstream Nx version pins), both regenerated by codegen.
-- **Smoke build** - a CI build that compiles a representative image subset (NxMeta + NxMeta-LSIO, amd64) to
-  prove the Dockerfiles still build, publishing and pushing nothing. Driven by a `smoke: true` input.
-- **Transfer artifact** - a workflow artifact handing data between jobs of one run. The durable copy lives on
-  the GitHub release / Docker Hub.
-- **Threaded version** - the single NBGV `SemVer2` (plus `GitCommitId`) computed once in the hub's
-  `get-version-task.yml`, which `build-release-task.yml` calls, and passed down as `semver2` / `ref` inputs to
-  every consumer, never recomputed in a build task.
-- **GitHub App token** - a short-lived installation token from `actions/create-github-app-token`, minted from
-  the App credentials (`CODEGEN_APP_CLIENT_ID` / `CODEGEN_APP_PRIVATE_KEY`). The merge-bot and the codegen
-  PR-opener use it, not `GITHUB_TOKEN`: a `GITHUB_TOKEN` push does not trigger downstream workflows, and that
-  token is read-only on Dependabot pull requests.
+- **Entry workflow** - has `push` / `schedule` / `workflow_dispatch` triggers. The orchestrator that an event or a person starts.
+- **Reusable workflow (task)** - a `workflow_call` workflow invoked through a `uses:` reference, never triggered directly. File ends in `-task.yml`. Every task this repo runs is **hub-hosted** in `ptr727/ProjectTemplate` and reached by a SHA-pinned `uses:`, so this repo carries entry workflows only.
+- **Hook** - a composite action under [`.github/actions/`][actions] that a hub task runs from this repo's checkout. Each runs one repo-specific step: `docker-prepare` (the image matrix), `docker-build-base` (the shared bases), and `codegen` (the generator invocation).
+- **Product image** - one shipped image built from a `Make/Matrix.json` row's Dockerfile (e.g. `NxMeta`, `NxMeta-LSIO`), pushed to its own Docker Hub repo (`docker.io/ptr727/<image>`).
+- **Shared base image** - `nx-base` / `nx-base-lsio`, built once and reused as the `FROM` for the product images. Its tag (`:ubuntu-noble`) is **branch-agnostic** (one shared tag, not per-branch).
+- **Matrix / version inputs** - `Make/Matrix.json` holds the per-product image build rows (name, Dockerfile tags, build args, branch). `Make/Version.json` holds the upstream Nx version pins. Codegen regenerates both.
+- **Smoke build** - a CI build that compiles a representative image subset (NxMeta + NxMeta-LSIO, amd64) to prove the Dockerfiles still build. It publishes and pushes nothing, and a `smoke: true` input drives it.
+- **Transfer artifact** - a workflow artifact handing data between jobs of one run. The durable copy lives on the GitHub release / Docker Hub.
+- **Threaded version** - the single NBGV `SemVer2` (plus `GitCommitId`), computed once in the hub's `get-version-task.yml`, which `build-release-task.yml` calls. It is passed down as `semver2` / `ref` inputs to every consumer, and never recomputed in a build task.
+- **GitHub App token** - a short-lived installation token from `actions/create-github-app-token`, minted from the App credentials (`CODEGEN_APP_CLIENT_ID` / `CODEGEN_APP_PRIVATE_KEY`). The merge-bot and the codegen PR-opener use it, not `GITHUB_TOKEN`. A `GITHUB_TOKEN` push does not trigger downstream workflows, and that token is read-only on Dependabot pull requests.
 
 ## 1. Purpose and how to use this document
 
@@ -287,7 +260,7 @@ flowchart TD
 **Publish - `publish-release.yml`.** A weekly schedule (main), a `Make/Matrix.json` pin push (main), or a
 dispatch plans, validates, then calls the hub release chain. That chain versions once with NBGV and builds
 the shared base on `main` only. It builds the branch's product matrix with the threaded SemVer2, and cuts the
-main-only GitHub release. The Docker Hub overviews refresh last (D0, D2, D3, D4).
+main-only GitHub release. When the version's release already exists, a dispatch refreshes it and any other run leaves it alone (D4.5). The Docker Hub overviews refresh last (D0, D2, D3, D4).
 
 ```mermaid
 flowchart TD
@@ -311,7 +284,7 @@ flowchart TD
     BD --> DH[("Docker Hub<br/>10 product repos (branch tags)")]:::pub
     BBJ --> DHB[("Docker Hub<br/>2 shared base repos")]:::pub
     RG -- "develop" --> RGS(["no GitHub release<br/>(:develop images only)"]):::stop
-    RG -- "main" --> EX{"tag exists AND not dispatch?"}:::gate
+    RG -- "main" --> EX{"release exists AND not dispatch?"}:::gate
     EX -- "yes" --> EXS(["skip release create<br/>(no-op republish)"]):::stop
     EX -- "no" --> REL[("GitHub release<br/>tag = SemVer2 at GitCommitId<br/>prerelease: false, source zip + README + LICENSE")]:::pub
     PUB --> DRM["publish-docker-readme job (main)<br/>hub publish-docker-readme-task.yml<br/>repo list from Make/Matrix.json"]
@@ -368,7 +341,7 @@ flowchart TD
     PRD --> SYNC(["develop Matrix.json updated<br/>sync-only, push trigger is main-only<br/>:develop refreshed by dispatch"]):::stop
     PRM --> PUSH(["push to main<br/>paths = Make/Matrix.json"]):::trig
     PUSH --> PUB["publish-release.yml<br/>pin-push: build base + main's product matrix"]
-    PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release")]:::pub
+    PUB --> SINK[("Docker Hub product + base images<br/>+ main GitHub release<br/>(none new while the version's release exists)")]:::pub
     SCHED(["weekly schedule (main)<br/>base refresh for CVEs"]):::trig --> PUB
     DISP(["workflow_dispatch (main)<br/>force publish main"]):::trig --> PUB
     DISPD(["workflow_dispatch (develop)"]):::trig --> DPUB["publish-release.yml<br/>develop's product matrix, reusing main's base"]
@@ -456,48 +429,15 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 ### D4 - Release / publish
 
-- **D4.1 Publish only on schedule, the matrix-pin push, or dispatch - never on an ordinary merge.** Output:
-  `publish-release` triggers are `schedule` (weekly), `workflow_dispatch`, and a `push` **branch-filtered to
-  `main` and path-filtered to `Make/Matrix.json`**. The plan publishes that push only when the codegen App or
-  Dependabot made it, so a person's push of the pin publishes nothing. There is no other `push` trigger and no `PUBLISH_ON_MERGE`
-  variable. The hub's `publish-plan-task.yml` publishes only `main` and `develop`, and fails a dispatch from a
-  feature branch with an `::error::`, publishing nothing. *Prevents per-merge release churn while still shipping a new product pin at once.*
-- **D4.2 A publish builds the one trigger branch in full.** Output: the run builds the shared base (main run
-  only) + the full product matrix and creates the GitHub release for `github.ref_name` - the schedule/pin push
-  rebuilds `main` (stable / `latest`); a dispatch publishes its own branch (`main` stable / `latest`,
-  `develop` prerelease / `:develop`, no GitHub release). *Prevents a half-published image set and cross-branch
-  ref mixing.*
-- **D4.3 Tag the built commit.** Output: the release `target_commitish` is the run's `GitCommitId` (the tip of
-  `main`), and main's images are built from that pinned commit, never the moving ref. *Prevents the tag /
-  embedded version landing on the wrong commit.*
-- **D4.4 Release contents and gate.** Output: a release is a tag on the built commit plus the auto source zip,
-  README, and LICENSE - no binary release assets (`expect_release_assets: false`; the images are the
-  artifact). The release is `main`-only (`github: true` only when the plan says stable); `prerelease: false`. *Prevents
-  publishing a develop build as a stable GitHub release.*
-- **D4.5 No-op republish.** Input: a weekly re-run whose version is unchanged. Output: the release-create step
-  is skipped when the tag already exists (refreshed only on `workflow_dispatch`), while the Docker push still
-  runs - re-pushing the same tags refreshes the shared base image. *Prevents duplicate releases while still
-  refreshing the images.*
-- **D4.6 Publish is built from the branch CI gated.** Output: the run's ref **is** the published branch, so
-  the hooks and the built tree resolve from that branch. The required check gates every merge to it, and the
-  hub tasks resolve at the same pinned commit CI used. CI does not run on a `main` push, so the merged tree
-  can differ from every merge ref a pull request run tested. The publish run therefore re-runs the hub's
-  `validate-task.yml` on that commit (the `validate` job gates `publish`). The version
-  backstop (D2.2) is the additional in-publisher gate.
-- **D4.7 Docker publishing authenticates with Docker Hub credentials.** Output: the hub's base build and
-  product build each log in via `docker/login-action` with `DOCKER_HUB_USERNAME` +
-  `DOCKER_HUB_ACCESS_TOKEN`. Each pushes with `docker/build-push-action`. The hub's readme task pushes the Docker
-  Hub overview with the same token, mapped by name to each hub task. There is **no NuGet/OIDC
-  publishing** in this repo. *Prevents a missing-credential publish failure.*
-- **D4.8 Branch-scoped Docker buildcache.** Output: the product build reads both branches' registry caches
-  (`buildcache-main`, `buildcache-develop`) and writes only its own branch's cache, only when pushing, so a
-  `main` and a `develop` publish never overwrite each other's cache. The shared base, pushed only by a `main`
-  publish, reads and writes `buildcache-main` alone. *Prevents one branch's publish
-  destroying the other's cache hit-rate.*
-- **D4.9 Multi-arch, multi-product, shared-base fan-out.** Output: the publish builds every product image from
-  `Make/Matrix.json` for `linux/amd64` + `linux/arm64`, on the shared base built once and reused; each product
-  image pushes to its own Docker Hub repo. *Prevents a per-arch or per-product gap, and a redundant per-branch
-  base rebuild overwriting the shared tag.*
+- **D4.1 Publish only on schedule, the matrix-pin push, or dispatch, never on an ordinary merge.** Output: `publish-release` triggers are `schedule` (weekly), `workflow_dispatch`, and a `push` **branch-filtered to `main` and path-filtered to `Make/Matrix.json`**. The plan publishes that push only when the codegen App or Dependabot made it, so a person's push of the pin publishes nothing. There is no other `push` trigger and no `PUBLISH_ON_MERGE` variable. The hub's `publish-plan-task.yml` publishes only `main` and `develop`, and fails a dispatch from a feature branch with an `::error::`, publishing nothing. *Prevents per-merge release churn while still shipping a new product pin at once.*
+- **D4.2 A publish builds the one trigger branch in full.** Output: the run builds the shared base (main run only) and the full product matrix for `github.ref_name`. On `main` it creates the GitHub release. Where the version's release already exists, a dispatch refreshes it and any other run skips it (D4.5). The schedule and the pin push rebuild `main` (stable / `latest`). A dispatch publishes its own branch: `main` as stable / `latest`, and `develop` as prerelease / `:develop` with no GitHub release. *Prevents a half-published image set and cross-branch ref mixing.*
+- **D4.3 Tag the built commit.** Output: the release `target_commitish` is the run's `GitCommitId` (the tip of `main`), and main's images are built from that pinned commit, never the moving ref. *Prevents the tag / embedded version landing on the wrong commit.*
+- **D4.4 Release contents and gate.** Output: a release is a tag on the built commit plus the auto source zip, README, and LICENSE. It carries no binary release assets (`expect_release_assets: false`), since the images are the artifact. The release is `main`-only, with `github: true` only when the plan says stable, and `prerelease: false`. *Prevents publishing a develop build as a stable GitHub release.*
+- **D4.5 No-op republish.** Input: any `main` run whose version's release already exists. Output: the release-create step is skipped when the release already exists, and refreshed instead on `workflow_dispatch`. The Docker push still runs, since re-pushing the same tags refreshes the shared base image. *Prevents duplicate releases while still refreshing the images.*
+- **D4.6 Publish is built from the branch CI gated.** Output: the run's ref **is** the published branch, so the hooks and the built tree resolve from that branch. The required check gates every merge to it, and the hub tasks resolve at the same pinned commit CI used. CI does not run on a `main` push, so the merged tree can differ from every merge ref a pull request run tested. The publish run therefore re-runs the hub's `validate-task.yml` on that commit (the `validate` job gates `publish`). The version backstop (D2.2) is the additional in-publisher gate.
+- **D4.7 Docker publishing authenticates with Docker Hub credentials.** Output: the hub's base build and product build each log in via `docker/login-action` with `DOCKER_HUB_USERNAME` + `DOCKER_HUB_ACCESS_TOKEN`. Each pushes with `docker/build-push-action`. The hub's readme task pushes the Docker Hub overview with the same token, mapped by name to each hub task. There is **no NuGet/OIDC publishing** in this repo. *Prevents a missing-credential publish failure.*
+- **D4.8 Branch-scoped Docker buildcache.** Output: the product build reads both branches' registry caches (`buildcache-main`, `buildcache-develop`). It writes only its own branch's cache, and only when pushing, so a `main` and a `develop` publish never overwrite each other's cache. The shared base, pushed only by a `main` publish, reads and writes `buildcache-main` alone. *Prevents one branch's publish destroying the other's cache hit-rate.*
+- **D4.9 Multi-arch, multi-product, shared-base fan-out.** Output: the publish builds every product image from `Make/Matrix.json` for `linux/amd64` + `linux/arm64`, on the shared base built once and reused. Each product image pushes to its own Docker Hub repo. *Prevents a per-arch or per-product gap, and a redundant per-branch base rebuild overwriting the shared tag.*
 
 ### D5 - Resource cleanup
 
@@ -630,10 +570,10 @@ guarantee with a `file:line` citation:
 | S1 | PR touching `Docker/**` | `validate` + `smoke-build` (NxMeta amd64) run, **no push, no release**; aggregator success; no dangling artifacts | D0.1, D1 |
 | S2 | PR changing only docs | `validate` runs, the `changes` gate sets `image=false`, and `smoke-build` is skipped. The aggregator succeeds, since a skip is allowed | D1, D1.5 |
 | S3 | PR changing only `.github/workflows/**` (a hub pin bump included) | `validate` + `smoke-build` run, with **no push and no release**. The aggregator succeeds | D1.1, D6.1 |
-| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + stable release + `latest`; `target_commitish` = main's SHA; develop untouched; no dangling artifacts | D4.1, D4.2, D4.9 |
+| S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + `latest`. It cuts a stable release only when the version has none yet, normally because `main` has moved since its last release. Otherwise the run skips it. The release's `target_commitish` is main's SHA. `develop` is untouched, and no artifacts are left dangling | D4.1, D4.2, D4.5, D4.9 |
 | S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately when the codegen App or Dependabot pushed it. The same push by a person publishes nothing | D4.1, D8.3 |
 | S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base), **no GitHub release** | D4.1, D4.2, D3.2 |
-| S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch (skipped on schedule if the tag exists); Docker re-pushed (base refresh); no duplicate release | D4.5 |
+| S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch, and skipped on any other event if the release exists. Docker re-pushed (base refresh), with no duplicate release | D4.5 |
 | S8 | `workflow_dispatch` from a feature branch | the plan job fails with an `::error::` and every later job skips -> no publish | D4.1 |
 | S9 | merged dependency bump (any) | not a matrix-pin change, and merges don't publish -> **no release**. It ships in the next publish of its branch. On `main` that is the next schedule, qualifying pin push, or dispatch, and on `develop` only a `develop` dispatch | D4.1, D8.2 |
 | S10 | merged develop codegen PR (`Matrix.json` change on develop) | sync-only; the pin push is main-only -> **no publish** | D8.3 |
@@ -647,10 +587,11 @@ guarantee with a `file:line` citation:
 
 - Open a trivial doc-only PR and confirm S2 (`validate` runs, `smoke-build` skipped, aggregator green, 0
   artifacts left); open an image-touching PR and confirm S1 (smoke-build runs amd64, nothing pushed).
-- After a `main` publish (schedule, pin push, or dispatch) confirm a stable release (`isPrerelease == false`)
-  with multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the shared base
-  tags intact; after a `develop` dispatch confirm `:develop` images, prerelease classification, and that the
-  shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish
+- After a `main` publish (schedule, pin push, or dispatch), confirm a stable release (`isPrerelease == false`)
+  exists for the published version. This run cut or refreshed it, or found it already there.
+  Confirm multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the
+  shared base tags intact. After a `develop` dispatch, confirm `:develop` images, prerelease classification,
+  and that the shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish
   rights, record indeterminate and rely on 5A/5B.
 - Trigger codegen via dispatch: confirm both `codegen-main` -> `main` and `codegen-develop` -> `develop` PRs
   open and the merge-bot auto-merges with branch deletion.
