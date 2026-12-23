@@ -86,7 +86,7 @@ jobs:
   validate:
     name: Validate job
     if: ${{ !github.event.deleted }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
     permissions:
       contents: read
       pull-requests: read
@@ -102,7 +102,7 @@ jobs:
     name: Smoke build job
     needs: [changes, validate]
     if: ${{ !github.event.deleted && needs.changes.outputs.image == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
     permissions:
       contents: read
     secrets:
