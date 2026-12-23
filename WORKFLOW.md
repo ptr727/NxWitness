@@ -454,9 +454,9 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D6.2 Head-resolution, single producer, fork exception.** Output: CI runs on `pull_request`, so the
   `./.github/actions/` hooks resolve from the head (the hub tasks resolve at their pin). Only that run yields
   the aggregator's ruleset-bound `context:`, so it is the sole producer of that name. Dependabot and codegen
-  PRs are in-repo branches, validated the same way. A fork pull request runs without secrets. Where it
-  changes an image file its smoke build fails, and it is landed through an in-repo branch by maintainer
-  action. That is the one exception.
+  PRs are in-repo branches, validated the same way. A fork pull request runs without secrets, so where it
+  changes an image file its smoke build fails. That is the one exception. Who may open a pull request is in
+  [`GOVERNANCE.md` "PR Review Etiquette"][governance-pr-review-etiquette].
   *Prevents a dual-producer context race and a false self-test claim for forks.*
 
 ### D7 - Concurrency, permissions, safety
@@ -585,26 +585,13 @@ guarantee with a `file:line` citation:
 
 ### 5C. Live probe (where warranted, never publishing)
 
-- Open a trivial doc-only PR and confirm S2 (`validate` runs, `smoke-build` skipped, aggregator green, 0
-  artifacts left); open an image-touching PR and confirm S1 (smoke-build runs amd64, nothing pushed).
-- After a `main` publish (schedule, pin push, or dispatch), confirm a stable release (`isPrerelease == false`)
-  exists for the published version. This run cut or refreshed it, or found it already there.
-  Confirm multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the
-  shared base tags intact. After a `develop` dispatch, confirm `:develop` images, prerelease classification,
-  and that the shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish
-  rights, record indeterminate and rely on 5A/5B.
-- Trigger codegen via dispatch: confirm both `codegen-main` -> `main` and `codegen-develop` -> `develop` PRs
-  open and the merge-bot auto-merges with branch deletion.
+- Open a trivial doc-only PR and confirm S2: `validate` runs, `smoke-build` is skipped, the aggregator is green, and 0 artifacts are left. Open an image-touching PR and confirm S1: `smoke-build` runs amd64, and nothing is pushed.
+- After a `main` publish (schedule, pin push, or dispatch), confirm a stable release (`isPrerelease == false`) exists for the published version. This run cut or refreshed it, or found it already there. Confirm multi-arch product images (`docker buildx imagetools inspect` shows amd64 + arm64) and the shared base tags intact. After a `develop` dispatch, confirm `:develop` images, prerelease classification, and that the shared `nx-base:ubuntu-noble` tag was not overwritten. A re-run adds no duplicate release. Absent publish rights, record indeterminate and rely on 5A/5B.
+- Trigger codegen via dispatch: confirm both `codegen-main` -> `main` and `codegen-develop` -> `develop` PRs open and the merge-bot auto-merges with branch deletion.
 
 ### 5D. Configuration audit
 
-Run the hub's `repo-config/configure.sh check <owner>/<repo> release` from a hub checkout at `main`. It
-confirms the listed secrets exist (in both
-stores), the `main`/`develop` rulesets enforce the required merge method + status check + signed commits +
-strict-off, and the repository settings are in place, exiting non-zero on drift. Secret *values* cannot be
-read back, so it asserts the names exist (failing if it cannot query them). The GitHub App installation is a
-best-effort check (a precise check needs app-level auth, so it notes rather than fails). The Docker Hub
-token's validity and push scope across the 12 repositories are a manual checklist item.
+Run the hub's `repo-config/configure.sh check "<owner>/<repo>" release` from a hub checkout at `main`. It confirms that the listed secrets exist in both stores. It confirms that the `main` and `develop` rulesets enforce the required merge method, the required status check, and signed commits, with strict status checks off. It also confirms that the repository settings are in place, and it exits non-zero on drift. Secret *values* cannot be read back, so it asserts the names exist (failing if it cannot query them). The GitHub App installation is a best-effort check (a precise check needs app-level auth, so it notes rather than fails). The Docker Hub token's validity and push scope across the 12 repositories are a manual checklist item.
 
 ### Assessment
 
@@ -660,6 +647,7 @@ the names exist (failing if they cannot be queried); the App installation is a b
 [codestyle]: ./CODESTYLE.md
 [docker-readme]: ./Docker/README.md
 [editorconfig]: ./.editorconfig
+[governance-pr-review-etiquette]: ./GOVERNANCE.md#pr-review-etiquette
 [governance-release-model]: ./GOVERNANCE.md#release-model
 [publish-release]: ./.github/workflows/publish-release.yml
 [run-periodic-codegen-pull-request]: ./.github/workflows/run-periodic-codegen-pull-request.yml

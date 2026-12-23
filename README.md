@@ -663,6 +663,8 @@ The third-party tools, libraries, and actions this project depends on.
 - [Qodo][qodo-link]: AI code review service.
 - [s6-overlay][s6overlay-link]: Process supervisor and init system for containers.
 - [Serilog][serilog-link]: Structured logging library for .NET.
+- [ShellCheck][shellcheck-link]: Shell script linter.
+- [shfmt][shfmt-link]: Shell script formatter.
 - [System.CommandLine][system-commandline-link]: Command-line parsing library for .NET.
 - [Ubuntu][ubuntu-link]: Linux distribution.
 - [uv][uv-link]: Python package and project manager.
@@ -844,6 +846,8 @@ Licensed under the [MIT License][license]\
 [resilience-link]: https://learn.microsoft.com/dotnet/core/resilience/http-resilience
 [s6overlay-link]: https://github.com/just-containers/s6-overlay
 [serilog-link]: https://serilog.net/
+[shellcheck-link]: https://www.shellcheck.net/
+[shfmt-link]: https://github.com/mvdan/sh
 [system-commandline-link]: https://github.com/dotnet/command-line-api
 [thehomegithub-link]: https://github.com/thehomerepot/nxwitness
 [ubuntu-link]: https://ubuntu.com/
