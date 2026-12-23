@@ -454,9 +454,9 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D6.2 Head-resolution, single producer, fork exception.** Output: CI runs on `pull_request`, so the
   `./.github/actions/` hooks resolve from the head (the hub tasks resolve at their pin). Only that run yields
   the aggregator's ruleset-bound `context:`, so it is the sole producer of that name. Dependabot and codegen
-  PRs are in-repo branches, validated the same way. A fork pull request runs without secrets. Where it
-  changes an image file its smoke build fails, and it is landed through an in-repo branch by maintainer
-  action. That is the one exception.
+  PRs are in-repo branches, validated the same way. A fork pull request runs without secrets, so where it
+  changes an image file its smoke build fails. That is the one exception. Who may open a pull request is in
+  [`GOVERNANCE.md` "PR Review Etiquette"][governance-pr-review-etiquette].
   *Prevents a dual-producer context race and a false self-test claim for forks.*
 
 ### D7 - Concurrency, permissions, safety
@@ -647,6 +647,7 @@ the names exist (failing if they cannot be queried); the App installation is a b
 [codestyle]: ./CODESTYLE.md
 [docker-readme]: ./Docker/README.md
 [editorconfig]: ./.editorconfig
+[governance-pr-review-etiquette]: ./GOVERNANCE.md#pr-review-etiquette
 [governance-release-model]: ./GOVERNANCE.md#release-model
 [publish-release]: ./.github/workflows/publish-release.yml
 [run-periodic-codegen-pull-request]: ./.github/workflows/run-periodic-codegen-pull-request.yml
