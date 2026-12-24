@@ -9,7 +9,7 @@ name: Publish project release action
 # It cuts a versioned GitHub release only when the version has none yet, normally because main has moved since its last release.
 # Otherwise the run re-pushes the images and skips the release.
 # A path-scoped push publishes main as soon as the codegen App or Dependabot pushes a new Make/Matrix.json pin.
-# A manual dispatch from main or develop publishes that branch, main as the stable channel and develop as the develop tags.
+# A manual dispatch from main or develop publishes that branch, main as the stable channel and develop as the develop tags with a GitHub prerelease.
 # The plan fails a dispatch from any other branch, so it publishes nothing.
 #
 # Ordinary code merges do not publish: the plan task publishes a push only when a bot made it, so a human pin edit does not.
@@ -62,7 +62,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # Version, build, and push every Make/Matrix.json row of the trigger branch.
-  # Then cut the GitHub release on main, unless it already exists and the run is not a dispatch.
+  # Then cut the GitHub release, a prerelease off main, unless it already exists and the run is not a dispatch.
   publish:
     name: Publish project release job
     needs: [plan, validate]
@@ -80,8 +80,7 @@ jobs:
       ref: ${{ github.sha }}
       branch: ${{ github.ref_name }}
       smoke: false
-      # A develop publish pushes images and the develop tags but cuts no GitHub release.
-      github: ${{ needs.plan.outputs.stable == 'true' }}
+      github: true
       dockerhub: true
       enable_docker: true
       enable_dotnet_publish: false
