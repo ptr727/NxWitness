@@ -167,12 +167,12 @@ runs that check in its `validate-release` job, which every build job `needs:`.
 ### Fast CI feedback, head-resolved
 
 CI runs on every pull request, and the hooks resolve from the checked-out head. So a pull request that
-edits a hook tests its own copy. The hub tasks resolve at their pinned commit. A pull request that changes
+edits a Docker hook tests its own copy. The hub tasks resolve at their pinned commit. A pull request that changes
 only workflows, a hub pin bump included, skips the smoke build (D1.4). It runs the validate gate at the new
-pin. A dispatch of the workflow from that branch runs the smoke build, where one is wanted before the merge.
+pin. A dispatch of `test-pull-request.yml` from that branch runs the smoke build, where one is wanted.
 CI validates on every run through the hub's `validate-task.yml`. That covers the document linters, CSharpier
 and `dotnet format style`, the repo gates, and `dotnet test`. It smoke-builds a representative image subset
-only when a file the images are built from changed (D1.1). The check is an inline `git diff`
+when a file the images are built from changed, and on every dispatch (D1.1). The check is an inline `git diff`
 change-gate rather than `dorny/paths-filter`. The smoke build runs the hub's `build-release-task.yml` with
 `smoke: true`, uploading and pushing nothing. One aggregator job gates the merge. Only its `pull_request`
 run takes the ruleset-bound required check name. Deleting any branch but `develop` starts no CI run. A
@@ -228,7 +228,7 @@ a guarantee disagree, one of them is a defect. Triggers are blue, gates yellow, 
 outputs green, and stop/skip outcomes red.
 
 **Pull request (CI), `test-pull-request.yml`.** Every run executes the hub's validate gate. It smoke-builds a
-representative image subset only when image files changed. A single aggregator gates the merge, and only its
+representative image subset when image files changed, and on every dispatch. A single aggregator gates the merge, and only its
 `pull_request` run produces the ruleset-bound required check (D1, D6).
 
 ```mermaid
@@ -242,7 +242,7 @@ flowchart TD
         VU["doc linters, CSharpier,<br/>dotnet format style, repo gates<br/>+ dotnet test"]
     end
     V --> VT
-    CH --> SG{"image files changed?<br/>(Dockerfiles, Docker/*.sh, Docker/s6-overlay/**,<br/>Make/Matrix.json, Make/Version.json, version.json,<br/>.github/actions/docker-*)"}:::gate
+    CH --> SG{"dispatch, or image files changed?<br/>(Dockerfiles, Docker/*.sh, Docker/s6-overlay/**,<br/>Make/Matrix.json, Make/Version.json, version.json,<br/>.github/actions/docker-*)"}:::gate
     SG -- "no" --> SS(["smoke-build skipped<br/>(aggregator allows skip)"]):::stop
     SG -- "yes" --> S["smoke-build job<br/>hub build-release-task.yml<br/>smoke: true, never pushes<br/>NxMeta + NxMeta-LSIO, amd64"]
     CH --> A
@@ -380,8 +380,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D1.1 Every CI run validates, and image changes smoke-build.** Output: on every pull request, `develop`
   push, and dispatch, the `validate` job (the hub's `validate-task.yml`) runs with no paths filter. A push to
   any other branch starts no CI run, so a branch is validated once it has a pull request. The `smoke-build`
-  job (NxMeta + NxMeta-LSIO, amd64, no push) runs when the inline change-gate detects an image-file change.
-  Those are the Dockerfiles, `Docker/*.sh`, `Docker/s6-overlay/**`, `Make/Matrix.json`, `Make/Version.json`,
+  job (NxMeta + NxMeta-LSIO, amd64, no push) runs when the inline change-gate detects an image-file change, and on every dispatch.
+  The image files are the Dockerfiles, `Docker/*.sh`, `Docker/s6-overlay/**`, `Make/Matrix.json`, `Make/Version.json`,
   the root `version.json`, and `.github/actions/docker-*`. The root `version.json` counts because NBGV turns it
   into the `LABEL_VERSION` every image carries. `Docker/README.md` does not count, since no Dockerfile copies
   it. It is the Docker Hub overview, which a separate job pushes. A new kind of file copied from `Docker/`
@@ -438,7 +438,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D4.2 A publish builds the one trigger branch in full.** Output: the run builds the shared base (main run only) and the full product matrix for `github.ref_name`. It creates the GitHub release, stable on `main` and a prerelease on `develop`. Where the version's release already exists, a dispatch refreshes it and any other run skips it (D4.5). The schedule and the pin push rebuild `main` (stable / `latest`). A dispatch publishes its own branch: `main` as stable / `latest`, and `develop` as prerelease / `:develop`. *Prevents a half-published image set and cross-branch ref mixing.*
 - **D4.3 Tag the built commit.** Output: the release `target_commitish` is the run's `GitCommitId`, the commit that triggered the run. The images are built from that pinned commit, never the moving ref. *Prevents the tag / embedded version landing on the wrong commit.*
 - **D4.4 Release contents and gate.** Output: a release is a tag on the built commit plus the auto source zip, README, and LICENSE. It carries no binary release assets (`expect_release_assets: false`), since the images are the artifact. Both branches cut one, with `github: true`. The hub sets `prerelease` to `false` on `main` and `true` on any other branch, and a prerelease never takes the Latest flag. *Prevents publishing a develop build as a stable GitHub release.*
-- **D4.5 No-op republish.** Input: any `main` run whose version's release already exists. Output: the release-create step is skipped when the release already exists, and refreshed instead on `workflow_dispatch`. The Docker push still runs, since re-pushing the same tags refreshes the shared base image. *Prevents duplicate releases while still refreshing the images.*
+- **D4.5 No-op republish.** Input: a run whose version's release already exists, on either branch. Output: the release-create step is skipped when the release already exists, and refreshed instead on `workflow_dispatch`. The Docker push still runs, to pick up base-image updates. *Prevents duplicate releases while still refreshing the images.*
 - **D4.6 Publish is built from the branch CI gated.** Output: the run's ref **is** the published branch, so the hooks and the built tree resolve from that branch. The required check gates every merge to it, and the hub tasks resolve at the same pinned commit CI used. CI does not run on a `main` push, so the merged tree can differ from every merge ref a pull request run tested. The publish run therefore re-runs the hub's `validate-task.yml` on that commit (the `validate` job gates `publish`). The version backstop (D2.2) is the additional in-publisher gate.
 - **D4.7 Docker publishing authenticates with Docker Hub credentials.** Output: the hub's base build and product build each log in via `docker/login-action` with `DOCKER_HUB_USERNAME` + `DOCKER_HUB_ACCESS_TOKEN`. Each pushes with `docker/build-push-action`. The hub's readme task pushes the Docker Hub overview with the same token, mapped by name to each hub task. There is **no NuGet/OIDC publishing** in this repo. *Prevents a missing-credential publish failure.*
 - **D4.8 Branch-scoped Docker buildcache.** Output: the product build reads both branches' registry caches (`buildcache-main`, `buildcache-develop`). It writes only its own branch's cache, and only when pushing, so a `main` and a `develop` publish never overwrite each other's cache. The shared base, pushed only by a `main` publish, reads and writes `buildcache-main` alone. *Prevents one branch's publish destroying the other's cache hit-rate.*
@@ -454,9 +454,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 ### D6 - Self-testing workflows
 
-- **D6.1 A change is testable on its own branch.** Output: a hook or build change is exercised by CI on
-  the branch that introduces it, no dependency on reaching `main` first. A workflow change is linted there, and
-  a dispatch of CI from the branch smoke-builds it (D1.4).
+- **D6.1 An image change is testable on its own branch.** Output: a change to an image file, the Docker hooks
+  included, is smoke-built on the branch that introduces it (D1.1), before it reaches `main`.
 - **D6.2 Head-resolution, single producer, fork exception.** Output: CI runs on `pull_request`, so the
   `./.github/actions/` hooks resolve from the head (the hub tasks resolve at their pin). Only that run yields
   the aggregator's ruleset-bound `context:`, so it is the sole producer of that name. Dependabot and codegen
@@ -579,7 +578,7 @@ guarantee with a `file:line` citation:
 | S4 | weekly `schedule` | builds + publishes `main` only: shared base refresh + full product matrix (amd64+arm64) + `latest`. It cuts a stable release only when the version has none yet, normally because `main` has moved since its last release. Otherwise the run skips it. The release's `target_commitish` is main's SHA. `develop` is untouched, and no artifacts are left dangling | D4.1, D4.2, D4.5, D4.9 |
 | S5 | push to `main` changing `Make/Matrix.json` (codegen pin) | publishes `main` with the new product versions immediately when the codegen App or Dependabot pushed it. The same push by a person publishes nothing | D4.1, D8.3 |
 | S6 | `workflow_dispatch` from `develop` | builds + publishes `develop`: `:develop` images, prerelease classification, base build skipped (reuses main's base). It cuts a GitHub **prerelease** tagged `X.Y.Z-g<sha>` at develop's SHA, and the Latest flag stays on the `main` release | D4.1, D4.2, D4.3, D4.4, D3.2 |
-| S7 | `workflow_dispatch` re-run on `main`, no new commits | release-create refreshed on dispatch, and skipped on any other event if the release exists. Docker re-pushed (base refresh), with no duplicate release | D4.5 |
+| S7 | `workflow_dispatch` re-run on `main` or `develop`, no new commits | release-create refreshed on dispatch, and skipped on any other event if the release exists. Docker re-pushed, with no duplicate release | D4.5 |
 | S8 | `workflow_dispatch` from a feature branch | the plan job fails with an `::error::` and every later job skips -> no publish | D4.1 |
 | S9 | merged dependency bump (any) | not a matrix-pin change, and merges don't publish -> **no release**. It ships in the next publish of its branch. On `main` that is the next schedule, qualifying pin push, or dispatch, and on `develop` only a `develop` dispatch | D4.1, D8.2 |
 | S10 | merged develop codegen PR (`Matrix.json` change on develop) | sync-only; the pin push is main-only -> **no publish** | D8.3 |
