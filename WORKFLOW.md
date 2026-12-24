@@ -242,7 +242,7 @@ flowchart TD
         VU["doc linters, CSharpier,<br/>dotnet format style, repo gates<br/>+ dotnet test"]
     end
     V --> VT
-    CH --> SG{"dispatch, or image files changed?<br/>(Dockerfiles, Docker/*.sh, Docker/s6-overlay/**,<br/>Make/Matrix.json, Make/Version.json, version.json,<br/>.github/actions/docker-*)"}:::gate
+    CH --> SG{"dispatch, or image files changed?<br/>(Docker/** but its README.md,<br/>Make/Matrix.json, Make/Version.json, version.json,<br/>.github/actions/docker-*)"}:::gate
     SG -- "no" --> SS(["smoke-build skipped<br/>(aggregator allows skip)"]):::stop
     SG -- "yes" --> S["smoke-build job<br/>hub build-release-task.yml<br/>smoke: true, never pushes<br/>NxMeta + NxMeta-LSIO, amd64"]
     CH --> A
@@ -381,11 +381,10 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   push, and dispatch, the `validate` job (the hub's `validate-task.yml`) runs with no paths filter. A push to
   any other branch starts no CI run, so a branch is validated once it has a pull request. The `smoke-build`
   job (NxMeta + NxMeta-LSIO, amd64, no push) runs when the inline change-gate detects an image-file change, and on every dispatch.
-  The image files are the Dockerfiles, `Docker/*.sh`, `Docker/s6-overlay/**`, `Make/Matrix.json`, `Make/Version.json`,
+  The image files are `Docker/**` but its `README.md`, `Make/Matrix.json`, `Make/Version.json`,
   the root `version.json`, and `.github/actions/docker-*`. The root `version.json` counts because NBGV turns it
-  into the `LABEL_VERSION` every image carries. `Docker/README.md` does not count, since no Dockerfile copies
-  it. It is the Docker Hub overview, which a separate job pushes. A new kind of file copied from `Docker/`
-  joins the gate in the change that adds it. *Prevents a break in the NxMeta or
+  into the `LABEL_VERSION` every product image carries. `Docker/README.md` does not count, since no Dockerfile copies
+  it. It is the Docker Hub overview, which a separate job pushes. *Prevents a break in the NxMeta or
   NxMeta-LSIO Dockerfile reaching a publish untested.*
 - **D1.2 Unit tests always run.** Output: the hub's `validate-task.yml` runs one `Unit test job (.NET 10.0)`
   leg, the line `global.json` selects, over each tracked `*Tests*.csproj` declaring that line
