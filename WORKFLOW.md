@@ -31,7 +31,7 @@ There is no publish-on-merge for code and no two-branch matrix in the publisher.
 - **Product image** - one shipped image built from a `Make/Matrix.json` row's Dockerfile (e.g. `NxMeta`, `NxMeta-LSIO`), pushed to its own Docker Hub repo (`docker.io/ptr727/<image>`).
 - **Shared base image** - `nx-base` / `nx-base-lsio`, built once and reused as the `FROM` for the product images. Its tag (`:ubuntu-noble`) is **branch-agnostic** (one shared tag, not per-branch).
 - **Matrix / version inputs** - `Make/Matrix.json` holds the per-product image build rows (name, Dockerfile tags, build args, branch). `Make/Version.json` holds the upstream Nx version pins. Codegen regenerates both.
-- **Smoke build** - a CI build that compiles a representative image subset (NxMeta + NxMeta-LSIO, amd64) to prove the Dockerfiles still build. It publishes and pushes nothing, and a `smoke: true` input drives it.
+- **Smoke build** - a CI build that compiles a representative image subset (NxMeta + NxMeta-LSIO, amd64). It publishes and pushes nothing, and a `smoke: true` input drives it.
 - **Transfer artifact** - a workflow artifact handing data between jobs of one run. The durable copy lives on the GitHub release / Docker Hub.
 - **Threaded version** - the single NBGV `SemVer2` (plus `GitCommitId`), computed once in the hub's `get-version-task.yml`, which `build-release-task.yml` calls. It is passed down as `semver2` / `ref` inputs to every consumer, and never recomputed in a build task.
 - **GitHub App token** - a short-lived installation token from `actions/create-github-app-token`, minted from the App credentials (`CODEGEN_APP_CLIENT_ID` / `CODEGEN_APP_PRIVATE_KEY`). The merge-bot and the codegen PR-opener use it, not `GITHUB_TOKEN`. A `GITHUB_TOKEN` push does not trigger downstream workflows, and that token is read-only on Dependabot pull requests.
@@ -385,7 +385,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   the root `version.json`, and `.github/actions/docker-*`. The root `version.json` counts because NBGV turns it
   into the `LABEL_VERSION` every image carries. `Docker/README.md` does not count, since no Dockerfile copies
   it. It is the Docker Hub overview, which a separate job pushes. A new kind of file copied from `Docker/`
-  joins the gate in the change that adds it. *Prevents a hook or Dockerfile break shipping untested.*
+  joins the gate in the change that adds it. *Prevents a break in the NxMeta or
+  NxMeta-LSIO Dockerfile reaching a publish untested.*
 - **D1.2 Unit tests always run.** Output: the hub's `validate-task.yml` runs one `Unit test job (.NET 10.0)`
   leg, the line `global.json` selects, over each tracked `*Tests*.csproj` declaring that line
   (`CreateMatrixTests`). A leg finding no such project fails.
@@ -454,8 +455,8 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 ### D6 - Self-testing workflows
 
-- **D6.1 An image change is testable on its own branch.** Output: a change to an image file, the Docker hooks
-  included, is smoke-built on the branch that introduces it (D1.1), before it reaches `main`.
+- **D6.1 An image change runs the smoke build on its own branch.** Output: a change to an image file (D1.1) runs
+  the smoke build before it reaches `main`. NxMeta and NxMeta-LSIO are the only product images built there.
 - **D6.2 Head-resolution, single producer, fork exception.** Output: CI runs on `pull_request`, so the
   `./.github/actions/` hooks resolve from the head (the hub tasks resolve at their pin). Only that run yields
   the aggregator's ruleset-bound `context:`, so it is the sole producer of that name. Dependabot and codegen
