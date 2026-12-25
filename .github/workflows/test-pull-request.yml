@@ -2,7 +2,7 @@ name: Test pull request action
 
 # CI for every pull request, plus a push to develop and a manual dispatch.
 # The validate job (unit tests + lint) runs on every run.
-# The image smoke build runs only when image files changed, through the inline git diff change-gate.
+# The image smoke build runs on a dispatch, and otherwise only when image files changed, through the inline git diff change-gate.
 # A full product smoke is heavier than a doc-only change warrants.
 # CI never publishes, since the publisher runs on schedule, on the Make/Matrix.json push, and on dispatch.
 # Only a pull_request run takes the ruleset-bound check name, per WORKFLOW.md D1.5.
@@ -26,8 +26,9 @@ jobs:
 
   # Inline change-gate (no third-party action): diff the change to decide whether the image smoke build is needed.
   # A pull request diffs its head against its merge base with the base branch, and a push diffs against its before-commit.
-  # The image output is set when any Docker/Matrix/Version file, Docker hook, or workflow changed.
-  # The workflows count because a hub pin bump changes tasks a pull request otherwise never exercises.
+  # The image output is set when a file the images are built from changed, per WORKFLOW.md D1.1.
+  # The root version.json counts because NBGV turns it into the LABEL_VERSION every product image carries.
+  # Docker/README.md is in no image, and D1.4 leaves the workflows out, a hub pin bump included.
   # The base output is set when a base Dockerfile or the base hook changed.
   # On a dispatch or a new branch (no before-commit), build everything.
   # The !github.event.deleted guard skips a develop deletion push, whose github.sha reverts to the default branch's tip.
@@ -63,15 +64,16 @@ jobs:
             exit 0
           fi
           # A pull request reads the three-dot range, so a base branch that moved on adds none of its own changes.
+          # Rename detection would list a moved file's new path alone, so a file moved off a listed path would not match.
           RANGE="$BEFORE..$AFTER"
           [[ "$EVENT" == "pull_request" ]] && RANGE="$BEFORE...$AFTER"
-          if ! DIFF=$(git diff --name-only "$RANGE" 2>/dev/null); then
+          if ! DIFF=$(git diff --name-only --no-renames "$RANGE" -- ':(exclude)Docker/README.md' 2>/dev/null); then
             # BEFORE is not in the fetched history (e.g. a force-push that rewrote it). Build everything.
             echo "image=true" >> "$GITHUB_OUTPUT"
             echo "base=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if grep -qE '^(Docker/|Make/Matrix\.json$|Make/Version\.json$|\.github/actions/docker-|\.github/workflows/)' <<<"$DIFF"; then
+          if grep -qE '^(Docker/|Make/Matrix\.json$|Make/Version\.json$|version\.json$|\.github/actions/docker-)' <<<"$DIFF"; then
             echo "image=true" >> "$GITHUB_OUTPUT"
           else
             echo "image=false" >> "$GITHUB_OUTPUT"
@@ -93,9 +95,10 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
-  # Fast smoke build in place of the full matrix, only when image files changed, through the hub's release chain with smoke set, which never pushes.
+  # Fast smoke build in place of the full matrix, when the changes job sets image.
+  # It runs the hub's release chain with smoke set, which never pushes.
   # It builds one NxMeta and one NxMeta-LSIO row on amd64, the image input naming them as the docker-prepare hook's filter.
-  # The base images build first only when a base Dockerfile changed, and otherwise the product smoke pulls the published base from Docker Hub.
+  # The base images build, unpushed, when the changes job sets base, so the product smoke always pulls the published base from Docker Hub.
   # It needs validate with no always() in its if, so an unsuccessful validate skips it through the implicit needs-success rule.
   # The Docker Hub secrets are mapped even on smoke, since the hub task logs in on every build for the higher rate limit.
   smoke-build:
