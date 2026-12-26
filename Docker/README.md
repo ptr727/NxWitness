@@ -27,7 +27,7 @@ Where a label has no build of its own, `latest` falls back to `stable`, then `rc
 
 ## Platforms
 
-- All tags support `linux/amd64` and `linux/arm64`. A `develop` tag published in 2026 or earlier may be `linux/amd64` alone.
+- Tags support `linux/amd64` and `linux/arm64`. A tag published in 2026 or earlier may be `linux/amd64` alone.
 
 ## Project
 
