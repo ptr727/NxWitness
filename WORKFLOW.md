@@ -249,7 +249,7 @@ flowchart TD
     VT --> A
     S --> A
     SS --> A
-    A{"aggregator<br/>changes AND validate AND smoke-build<br/>succeeded or skipped?"}:::gate
+    A{"aggregator<br/>changes AND validate succeeded,<br/>smoke-build succeeded or skipped?"}:::gate
     A -- "yes, pull_request run" --> G(["required check passes<br/>merge unblocked"]):::pub
     A -- "no, pull_request run" --> R(["required check fails<br/>merge blocked"]):::stop
     A -- "push or dispatch run" --> N(["non-required check<br/>gates nothing"]):::stop
@@ -279,7 +279,7 @@ flowchart TD
         BB -- "develop dispatch" --> BBS(["base build skipped<br/>reuse main's nx-base"]):::stop
         BB -- "main" --> BBJ["docker-build-base (hub job)<br/>docker login + docker-build-base hook<br/>nx-base + nx-base-lsio<br/>amd64 + arm64, buildcache-main"]
         BBJ --> BD
-        BBS --> BD["build-docker (hub build-docker-task.yml)<br/>matrix from the docker-prepare hook<br/>= the branch's Make/Matrix.json rows<br/>amd64 + arm64 on main<br/>LABEL_VERSION = threaded SemVer2"]
+        BBS --> BD["build-docker (hub build-docker-task.yml)<br/>matrix from the docker-prepare hook<br/>= the branch's Make/Matrix.json rows<br/>amd64 + arm64<br/>LABEL_VERSION = threaded SemVer2"]
         BD --> EX{"release exists AND not dispatch?"}:::gate
         EX -- "yes" --> EXS(["skip release create<br/>(no-op republish)"]):::stop
         EX -- "no" --> RG{"branch?"}:::gate
@@ -402,7 +402,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   `.github/workflows/**`, a hub pin bump included, runs no smoke build, and actionlint still checks it.
 - **D1.5 One required aggregator gates merge.** Output: a single aggregator job must **succeed**. That is
   success, or skipped for the conditionally-skipped `smoke-build`, and never failure or cancelled. It
-  `needs:` `changes`, `validate`, and `smoke-build`, and treats a `changes` failure as blocking. So an
+  `needs:` `changes`, `validate`, and `smoke-build`, and never accepts a skipped `changes` or `validate`. So an
   image-changing PR cannot merge on a `changes` failure mis-read as skip. Its name is ruleset-bound and must
   not be renamed.
   Only a `pull_request` run yields that name, through an expression `name:`. A push or dispatch run posts
@@ -544,7 +544,7 @@ guarantee with a `file:line` citation:
 - **D1:** CI runs on `pull_request` with no paths filter on `validate`. The inline `changes` gate sets `image`/`base`.
   The `smoke-build` job is `smoke: true`, `github: false`, `dockerhub: false`, with the NxMeta subset named by
   `docker_image`. The aggregator `needs:` `changes` +
-  `validate` + `smoke-build`, blocks on non-success, treats `changes` failure as blocking.
+  `validate` + `smoke-build`, requires `changes` and `validate` to succeed, and passes only a skipped `smoke-build`.
 - **D2:** the hub's `validate-release` checks the prerelease `-`, strips `+buildmetadata`; the hub's
   `validate-task.yml` is the shared gate.
 - **D3:** `main` appears in the backstop and the release `prerelease` expression. `publicReleaseRefSpec` is
@@ -555,7 +555,7 @@ guarantee with a `file:line` citation:
   `docker_build_base` input is set only when stable, so develop reuses the base. The builds log in with
   `DOCKER_HUB_*`. The buildcache is branch-scoped and write-gated on push. Release-create is gated
   `exists == false || workflow_dispatch`. The `github` input is `true` on both branches, and
-  `publish-docker-readme` is gated to stable. The `docker-prepare` hook emits the branch's `Make/Matrix.json` rows, built amd64+arm64 on `main`.
+  `publish-docker-readme` is gated to stable. The `docker-prepare` hook emits the branch's `Make/Matrix.json` rows, built amd64+arm64 from either branch.
 - **D5:** no job uploads a transfer artifact; `expect_release_assets: false`.
 - **D6:** CI is `pull_request`, plus a `develop` push and dispatch. The hooks resolve from the checkout. Only
   the `pull_request` run yields the aggregator context. Every CI job has the `!github.event.deleted` guard.

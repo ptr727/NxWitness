@@ -141,16 +141,17 @@ jobs:
       - name: Check workflow results step
         run: |
           set -Eeuo pipefail
-          exit_on_result() {
-            # Pass on success or skipped (smoke-build is skipped when no image files changed). Fail only on
-            # failure/cancelled.
-            if [[ "$2" == "failure" || "$2" == "cancelled" ]]; then
-              echo "::error::Job '$1' failed or was cancelled."
-              exit 1
-            fi
-          }
           # changes must succeed: if it fails, smoke-build is skipped (not run), and treating that skip as a
           # pass would let an image-changing PR merge without the smoke build.
-          exit_on_result "changes" "${{ needs.changes.result }}"
-          exit_on_result "validate" "${{ needs.validate.result }}"
-          exit_on_result "smoke-build" "${{ needs.smoke-build.result }}"
+          for result in "changes:${{ needs.changes.result }}" "validate:${{ needs.validate.result }}"; do
+            name="${result%%:*}"
+            value="${result#*:}"
+            if [[ "$value" != "success" ]]; then
+              echo "::error::Job '$name' did not succeed ($value)."
+              exit 1
+            fi
+          done
+          if [[ "${{ needs.smoke-build.result }}" != "success" && "${{ needs.smoke-build.result }}" != "skipped" ]]; then
+            echo "::error::Job 'smoke-build' did not succeed (${{ needs.smoke-build.result }})."
+            exit 1
+          fi
