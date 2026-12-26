@@ -35,7 +35,7 @@ Because `Docker/` and the Compose files under `Make/` are generated, a change to
 - The standard images copy `Docker/entrypoint.sh` and set it as the `ENTRYPOINT`. It starts as PID 1, starts `root-tool` in the background, and then execs into `mediaserver`. So `mediaserver` is PID 1 and receives the container's stop signal directly.
 - The `-LSIO` images copy the s6-overlay service tree under `Docker/s6-overlay` instead, and carry no `entrypoint.sh`. There s6 supervises the daemons. The `svc-nx-mediaserver` and `svc-nx-roottool` run scripts each exec their daemon, so the stop signal from s6-supervise reaches the daemon directly.
 - `Docker/download.sh` is the one script both variants share. It stages the installer at build time.
-- A `main` publish builds every image for `linux/amd64` and `linux/arm64`. A `develop` one builds the product images for `linux/amd64` alone.
+- Every publish builds its images for `linux/amd64` and `linux/arm64`. A `develop` one builds the product images alone, on the shared base a `main` publish pushed.
 
 ## CI Pipeline (GitHub Actions)
 
