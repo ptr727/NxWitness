@@ -27,8 +27,7 @@ Where a label has no build of its own, `latest` falls back to `stable`, then `rc
 
 ## Platforms
 
-- Tags without the `develop` prefix support `linux/amd64` and `linux/arm64`.
-- Tags with the `develop` prefix support `linux/amd64` only.
+- All tags support `linux/amd64` and `linux/arm64`.
 
 ## Project
 
