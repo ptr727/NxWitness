@@ -11,14 +11,19 @@ internal sealed partial class Lifetime
 {
     public const int ErrorExitCode = 1;
 
+    // Exit stores this when it finds no fault or signal, so a later signal keeps its default action.
+    private const int ExitDecided = -1;
+
     private readonly CancellationTokenSource _stop = new();
     private readonly CancellationTokenSource _kill = new();
     private readonly ManualResetEventSlim _cleanupDone = new();
+    private readonly ManualResetEventSlim _killDone = new();
     private readonly PosixSignalRegistration[] _registrations;
     private int _stopCount;
     private int _killArmed;
     private int _signalNumber;
     private Exception? _fault;
+    private volatile bool _aborting;
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
         "Reliability",
@@ -27,6 +32,8 @@ internal sealed partial class Lifetime
     )]
     public Lifetime()
     {
+        // Callbacks run last-registered first, so this one runs after every tool's kill.
+        _ = _kill.Token.Register(_killDone.Set);
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         _registrations =
@@ -54,12 +61,17 @@ internal sealed partial class Lifetime
 
     public int Exit(int exitCode)
     {
+        // The runtime aborts once the exception handler returns, and a normal exit would hide that.
+        if (_aborting)
+        {
+            Thread.Sleep(Timeout.Infinite);
+        }
         _cleanupDone.Set();
         if (Volatile.Read(ref _fault) is not null)
         {
             return ErrorExitCode;
         }
-        int number = Volatile.Read(ref _signalNumber);
+        int number = Interlocked.CompareExchange(ref _signalNumber, ExitDecided, 0);
         if (number == 0)
         {
             return exitCode;
@@ -100,6 +112,13 @@ internal sealed partial class Lifetime
                 _ = _cleanupDone.Wait(TimeSpan.FromSeconds(4));
                 return;
             }
+            if (
+                Interlocked.CompareExchange(ref _signalNumber, SignalNumber(context.Signal), 0)
+                == ExitDecided
+            )
+            {
+                return;
+            }
             int count = Interlocked.Increment(ref _stopCount);
             if (count >= 3)
             {
@@ -114,7 +133,6 @@ internal sealed partial class Lifetime
                 _ = _kill.CancelAsync();
                 return;
             }
-            _ = Interlocked.CompareExchange(ref _signalNumber, SignalNumber(context.Signal), 0);
             Log.Warning("{Signal} received, stopping", context.Signal);
             RequestStop();
         }
@@ -140,10 +158,16 @@ internal sealed partial class Lifetime
     )]
     private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
+        _aborting = true;
         Console.Error.WriteLine($"Unhandled exception: {e.ExceptionObject}");
         try
         {
-            _kill.Cancel();
+            // The stopped run can continue on the cancelling thread, and it waits in Exit for this one.
+            Task kill = _kill.CancelAsync();
+            if (_killDone.Wait(TimeSpan.FromSeconds(3)))
+            {
+                _ = kill.Wait(TimeSpan.FromSeconds(3));
+            }
         }
         catch (Exception exception)
         {

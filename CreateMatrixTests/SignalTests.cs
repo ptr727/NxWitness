@@ -21,6 +21,7 @@ public sealed partial class SignalTests
 
     private const string RunApp = """
         echo $$ >"$0"
+        ulimit -c 0
         exec env --default-signal=INT,QUIT "$@"
         """;
 
@@ -38,6 +39,71 @@ public sealed partial class SignalTests
             return;
         }
 
+        (string output, string error) = await RunStalledAppAsync(
+            (_, _) => { },
+            async app =>
+            {
+                await SignalAsync(signalName, app).ConfigureAwait(true);
+                return string.Empty;
+            }
+        );
+
+        output.Should().Contain($"STATUS signal={signalNumber} exit=0");
+        output.Should().Contain("SIG" + signalName + " received");
+        error.Should().NotContain("Unhandled exception");
+    }
+
+    [Fact]
+    public async Task CreateMatrix_StopDuringAnUnhandledException_DiesByAbort()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Skip("The signal test needs env, perl and POSIX signals.");
+            return;
+        }
+
+        const string triggerName = "throw";
+        (string output, string error) = await RunStalledAppAsync(
+            (startInfo, stateDirectory) =>
+            {
+                startInfo.Environment["DOTNET_STARTUP_HOOKS"] = typeof(StartupHook)
+                    .Assembly
+                    .Location;
+                startInfo.Environment[StartupHook.ThrowWhenVariable] = Path.Combine(
+                    stateDirectory.FullName,
+                    triggerName
+                );
+            },
+            async app =>
+            {
+                await File.WriteAllTextAsync(
+                        Path.Combine(app.StateDirectory.FullName, triggerName),
+                        string.Empty,
+                        app.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                string consumed = await ReadThroughAsync(
+                        app.Runner.StandardError,
+                        "Unhandled exception",
+                        app.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                await SignalAsync("INT", app).ConfigureAwait(true);
+                return consumed;
+            }
+        );
+
+        // SIGABRT, although the stop ends the main path while the abort is still held open.
+        output.Should().Contain("STATUS signal=6 exit=0");
+        error.Should().Contain(StartupHook.Message);
+    }
+
+    // Stalls the app on a proxy that never answers, then returns what it printed once it ended.
+    private static async Task<(string Output, string Error)> RunStalledAppAsync(
+        Action<ProcessStartInfo, DirectoryInfo> configure,
+        Func<StalledApp, Task<string>> interrupt
+    )
+    {
         DirectoryInfo workDirectory = TestDirectories.CreateTempDirectory();
         DirectoryInfo stateDirectory = TestDirectories.CreateTempDirectory();
         string pidPath = Path.Combine(stateDirectory.FullName, "app.pid");
@@ -93,41 +159,33 @@ public sealed partial class SignalTests
                 _ = startInfo.Environment.Remove(name);
             }
 
+            configure(startInfo, stateDirectory);
+
             runner = Process.Start(startInfo);
             runner.Should().NotBeNull();
+            string output = await ReadThroughAsync(
+                    runner.StandardOutput,
+                    StartMarker,
+                    cancellationToken
+                )
+                .ConfigureAwait(true);
+
+            int processId = await ReadPidAsync(pidPath, cancellationToken).ConfigureAwait(true);
+            string consumed = await interrupt(
+                    new StalledApp(runner, processId, stateDirectory, cancellationToken)
+                )
+                .ConfigureAwait(true);
             Task<string> error = runner.StandardError.ReadToEndAsync(cancellationToken);
-
-            StringBuilder output = new();
-            while (!output.ToString().Contains(StartMarker, StringComparison.Ordinal))
-            {
-                string? line = await runner
-                    .StandardOutput.ReadLineAsync(cancellationToken)
-                    .ConfigureAwait(true);
-                line.Should().NotBeNull("the app ended before it logged its first fetch");
-                _ = output.AppendLine(line);
-            }
-
-            await RunAsync(
-                "kill",
-                [
-                    "-s",
-                    signalName,
-                    (await ReadPidAsync(pidPath, cancellationToken).ConfigureAwait(true)).ToString(
-                        CultureInfo.InvariantCulture
-                    ),
-                ],
-                cancellationToken
-            );
-            _ = output.Append(
-                await runner.StandardOutput.ReadToEndAsync(cancellationToken).ConfigureAwait(true)
-            );
+            output += await runner
+                .StandardOutput.ReadToEndAsync(cancellationToken)
+                .ConfigureAwait(true);
             await runner.WaitForExitAsync(cancellationToken).ConfigureAwait(true);
 
-            string text = AnsiRegex().Replace(output.ToString(), string.Empty);
-            text.Should().Contain($"STATUS signal={signalNumber} exit=0");
-            text.Should().Contain("SIG" + signalName + " received");
-            (await error.ConfigureAwait(true)).Should().NotContain("Unhandled exception");
             Directory.GetFileSystemEntries(workDirectory.FullName).Should().BeEmpty();
+            return (
+                AnsiRegex().Replace(output, string.Empty),
+                consumed + await error.ConfigureAwait(true)
+            );
         }
         finally
         {
@@ -185,6 +243,29 @@ public sealed partial class SignalTests
         return int.Parse(text.Trim(), CultureInfo.InvariantCulture);
     }
 
+    private static async Task<string> ReadThroughAsync(
+        StreamReader reader,
+        string marker,
+        CancellationToken cancellationToken
+    )
+    {
+        StringBuilder text = new();
+        while (!text.ToString().Contains(marker, StringComparison.Ordinal))
+        {
+            string? line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+            line.Should().NotBeNull($"the app ended before it printed '{marker}'");
+            _ = text.AppendLine(line);
+        }
+        return text.ToString();
+    }
+
+    private static Task SignalAsync(string signalName, StalledApp app) =>
+        RunAsync(
+            "kill",
+            ["-s", signalName, app.ProcessId.ToString(CultureInfo.InvariantCulture)],
+            app.CancellationToken
+        );
+
     private static async Task RunAsync(
         string fileName,
         string[] arguments,
@@ -201,4 +282,11 @@ public sealed partial class SignalTests
         await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
         process.ExitCode.Should().Be(0);
     }
+
+    private sealed record StalledApp(
+        Process Runner,
+        int ProcessId,
+        DirectoryInfo StateDirectory,
+        CancellationToken CancellationToken
+    );
 }
