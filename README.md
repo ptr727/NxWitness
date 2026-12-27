@@ -630,6 +630,8 @@ I am not affiliated with Network Optix, I cannot provide support for their produ
 If there are issues with the Docker build scripts used in this project, please create a [GitHub Issue][issues-link].\
 Note that I only test and run `nxmeta-lsio:stable` in my home lab, other images get very little to no testing, please test accordingly.
 
+For a question or an idea about the images, use [Discussions][discussions-link]. See [`CONTRIBUTING.md`][contributing] for what a report needs.
+
 Read [Troubleshooting][troubleshooting] before filing an issue about missing or ignored storage, as the cause is almost always the mediaserver filesystem and device filtering described there.
 
 ## 3rd Party Tools
@@ -735,6 +737,7 @@ Licensed under the [MIT License][license]\
 <!-- Distribution -->
 
 [actions-link]: https://github.com/ptr727/NxWitness/actions
+[discussions-link]: https://github.com/ptr727/NxWitness/discussions
 [dwspectrum-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum
 [dwspectrum-lsio-docker-hub-link]: https://hub.docker.com/r/ptr727/dwspectrum-lsio
 [github-link]: https://github.com/ptr727/NxWitness
@@ -754,6 +757,7 @@ Licensed under the [MIT License][license]\
 
 [build-sh]: ./Make/build.sh
 [clean-sh]: ./Make/clean.sh
+[contributing]: ./CONTRIBUTING.md
 [create-matrix]: ./CreateMatrix/
 [create-sh]: ./Make/create.sh
 [history]: ./HISTORY.md
