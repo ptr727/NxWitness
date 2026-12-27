@@ -76,19 +76,31 @@ public sealed partial class SignalTests
             },
             async app =>
             {
-                await File.WriteAllTextAsync(
-                        Path.Combine(app.StateDirectory.FullName, triggerName),
-                        string.Empty,
-                        app.CancellationToken
-                    )
+                string triggerPath = Path.Combine(app.StateDirectory.FullName, triggerName);
+                await File.WriteAllTextAsync(triggerPath, string.Empty, app.CancellationToken)
                     .ConfigureAwait(true);
                 string consumed = await ReadThroughAsync(
                         app.Runner.StandardError,
-                        "Unhandled exception",
+                        StartupHook.HoldingMarker,
                         app.CancellationToken
                     )
                     .ConfigureAwait(true);
                 await SignalAsync("INT", app).ConfigureAwait(true);
+                _ = await ReadThroughAsync(
+                        app.Runner.StandardOutput,
+                        "Stopped before the run finished",
+                        app.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                // The main path exits right after that line, so give a wrong exit time to happen.
+                await Task.Delay(TimeSpan.FromSeconds(1), app.CancellationToken)
+                    .ConfigureAwait(true);
+                await File.WriteAllTextAsync(
+                        triggerPath + StartupHook.ReleaseSuffix,
+                        string.Empty,
+                        app.CancellationToken
+                    )
+                    .ConfigureAwait(true);
                 return consumed;
             }
         );
