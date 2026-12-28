@@ -1,9 +1,9 @@
 {
     "version": "2.0.0",
     "tasks": [
-        // .NET language group. A non-.NET repo drops this group and adds its own
-        // language's tasks. The first three tasks are the .NET clean-compile set
-        // (CODESTYLE.md) carried verbatim; the rest are convenience/project-specific.
+        // .NET language group.
+        // The first three tasks are the .NET clean-compile set (CODESTYLE.md), carried verbatim.
+        // The rest are convenience or project-specific.
         {
             "label": ".NET Build",
             "type": "process",
