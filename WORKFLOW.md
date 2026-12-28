@@ -78,7 +78,9 @@ Legibility rules. Necessary but not sufficient: a perfectly styled workflow can 
   cancelled mid-release. A push the plan does not publish appends `github.run_id`, so it never replaces a
   pending publish (D7.1). Codegen keys on the workflow only (it writes fixed `codegen-*` branches).
 - **Shells.** Every multi-line bash `run:` starts with `set -Eeuo pipefail`.
-- **Conditionals.** Multi-line `if:` uses the folded scalar `if: >-`.
+- **Conditionals.** Multi-line `if:` uses the folded scalar `if: >-`, which joins the wrapped source lines back
+  into one line. A literal block (`if: |`) evaluates the same, so this is a legibility rule rather than a
+  correctness one. D9.3 requires it regardless.
 - **Boolean inputs.** A boolean used by both `workflow_call` and `workflow_dispatch` is declared in both
   trigger blocks and compared against `true` and `'true'`.
 - **Reusable-workflow permissions.** Job-level `permissions:` are validated before `if:`, so even a skipped
