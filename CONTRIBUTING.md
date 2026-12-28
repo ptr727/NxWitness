@@ -4,7 +4,7 @@ This file covers how to raise an issue, who writes the changes, and how AI is us
 
 ## Questions, Bugs, and Ideas
 
-Use Discussions for questions and ideas, and issues for bugs. The README's [Questions or Issues][readme-questions] section says which of these this repository takes.
+The README's [Questions or Issues][readme-questions] section says what this repository takes. Use issues for bugs. Where Discussions are on, use them for questions and ideas.
 
 - **Search first.** Read the open and closed issues, and any Discussions, since yours may already have an answer.
 - **Raise one topic per post.** Two unrelated problems are two issues.
