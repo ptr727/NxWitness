@@ -91,6 +91,50 @@ public sealed class DockerFileTests
         }
     }
 
+    [Fact]
+    public async Task Create_SetsIniDirectoryForLsioOnly()
+    {
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
+        try
+        {
+            await DockerFile
+                .CreateAsync(
+                    CreateProducts(),
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            foreach (ProductInfo.ProductType productType in ProductInfo.GetProductTypes())
+            {
+                string standardContents = await File.ReadAllTextAsync(
+                        Path.Combine(
+                            tempDirectory.FullName,
+                            $"{ProductInfo.GetDocker(productType, false)}.Dockerfile"
+                        ),
+                        TestContext.Current.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                string lsioContents = await File.ReadAllTextAsync(
+                        Path.Combine(
+                            tempDirectory.FullName,
+                            $"{ProductInfo.GetDocker(productType, true)}.Dockerfile"
+                        ),
+                        TestContext.Current.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+
+                standardContents.Should().NotContain("NX_INI_DIR");
+                lsioContents.Should().Contain("ENV NX_INI_DIR=/config/ini\n");
+            }
+        }
+        finally
+        {
+            TestDirectories.DeleteTempDirectory(tempDirectory);
+        }
+    }
+
     private static List<ProductInfo> CreateProducts()
     {
         List<ProductInfo> products = [];

@@ -304,6 +304,9 @@ internal static class DockerFile
                 # https://www.linuxserver.io/blog/how-is-container-formed
                 COPY s6-overlay /etc/s6-overlay
 
+                # The default .ini location is below /root, which the mediaserver user cannot access
+                ENV NX_INI_DIR=/config/ini
+
                 # Expose port 7001
                 EXPOSE 7001
 
@@ -311,7 +314,7 @@ internal static class DockerFile
                 # Config links will be created at runtime, see Docker/s6-overlay/s6-rc.d/init-nx-relocate/run
                 # /opt/${COMPANY_NAME}/mediaserver/etc -> /config/etc
                 # /opt/${COMPANY_NAME}/mediaserver/var -> /config/var
-                # /root/.config/nx_ini links -> /config/ini
+                # /config/ini is used directly, see NX_INI_DIR
                 # /config is for configuration
                 # /media is for recordings
                 # /backup is for backups
