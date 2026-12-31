@@ -18,7 +18,7 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 ### Releases <!-- omit from toc -->
 
-Dispatches from `main` or `develop`, Monday rebuilds of `main`, and bot pushes changing `main`'s `Make/Matrix.json` publish images, creating releases only for unreleased versions.
+The images are rebuilt and published weekly on Monday, on demand, or when an automated update of the upstream versions reaches `main`. A GitHub release follows when the version is new.
 
 [![GitHub Release][github-release-shield]][releases-link]\
 [![GitHub Pre-Release][github-pre-release-shield]][releases-link]
