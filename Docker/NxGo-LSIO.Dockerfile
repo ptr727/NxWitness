@@ -13,13 +13,13 @@ FROM docker.io/ptr727/nx-base-lsio:ubuntu-noble
 # Labels
 ARG LABEL_NAME="NxGo-LSIO"
 ARG LABEL_DESCRIPTION="Nx Go VMS"
-ARG LABEL_VERSION="6.1.2.42921"
+ARG LABEL_VERSION="6.1.4.43821"
 
 # Download URL and version
 # Current values are defined by the build pipeline
-ARG DOWNLOAD_X64_URL="https://updates.networkoptix.com/nxgo/42921/nxgo-server_update-6.1.2.42921-linux_x64.zip"
-ARG DOWNLOAD_ARM64_URL="https://updates.networkoptix.com/nxgo/42921/nxgo-server_update-6.1.2.42921-linux_arm64.zip"
-ARG DOWNLOAD_VERSION="6.1.2.42921"
+ARG DOWNLOAD_X64_URL="https://updates.networkoptix.com/nxgo/43821/nxgo-server_update-6.1.4.43821-linux_x64.zip"
+ARG DOWNLOAD_ARM64_URL="https://updates.networkoptix.com/nxgo/43821/nxgo-server_update-6.1.4.43821-linux_arm64.zip"
+ARG DOWNLOAD_VERSION="6.1.4.43821"
 
 # Used for ${COMPANY_NAME} setting the server user and install directory
 ARG RUNTIME_NAME="networkoptix"
@@ -73,6 +73,9 @@ RUN chown --verbose ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediase
 # https://www.linuxserver.io/blog/how-is-container-formed
 COPY s6-overlay /etc/s6-overlay
 
+# The default .ini location is below /root, which the mediaserver user cannot access
+ENV NX_INI_DIR=/config/ini
+
 # Expose port 7001
 EXPOSE 7001
 
@@ -80,7 +83,7 @@ EXPOSE 7001
 # Config links will be created at runtime, see Docker/s6-overlay/s6-rc.d/init-nx-relocate/run
 # /opt/${COMPANY_NAME}/mediaserver/etc -> /config/etc
 # /opt/${COMPANY_NAME}/mediaserver/var -> /config/var
-# /root/.config/nx_ini links -> /config/ini
+# /config/ini is used directly, see NX_INI_DIR
 # /config is for configuration
 # /media is for recordings
 # /backup is for backups

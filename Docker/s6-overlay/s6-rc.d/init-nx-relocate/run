@@ -27,14 +27,6 @@ then
     chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /config/ini
 fi
 
-# Make sure that /root/.config/nx_ini exists
-if [[ ! -d /root/.config/nx_ini ]]
-then
-    echo "/root/.config/nx_ini does not exist, creating"
-    mkdir -p /root/.config/nx_ini
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /root/.config/nx_ini
-fi
-
 # Make sure that ../mediaserver/var links to /config/var
 if [[ ! -h /opt/${COMPANY_NAME}/mediaserver/var ]]
 then
@@ -51,15 +43,6 @@ then
     rm -rf /opt/${COMPANY_NAME}/mediaserver/etc
     ln -s /config/etc /opt/${COMPANY_NAME}/mediaserver/etc
     chown --verbose --no-dereference ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc
-fi
-
-# Make sure that /root/.config/nx_ini links to /config/ini
-if [[ ! -h /root/.config/nx_ini ]]
-then
-    echo "/root/.config/nx_ini is not a link, linking"
-    rm -rf /root/.config/nx_ini
-    ln -s /config/ini /root/.config/nx_ini
-    chown --verbose --no-dereference ${COMPANY_NAME}:${COMPANY_NAME} /root/.config/nx_ini
 fi
 
 # Make sure that ../mediaserver/var/data does not exist else it will be used for storage

@@ -89,7 +89,8 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 **Summary**:
 
-- Build, CI, and repository tooling changes only. No functional change to the published images.
+- Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+- Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
 
@@ -325,7 +326,7 @@ The LSIO images [re-link][init-nx-relocate] various internal paths to `/config`.
 
 - `/config` : Configuration files:
   - `/opt/${COMPANY_NAME}/mediaserver/etc` links to `/config/etc` : Configuration.
-  - `/root/.config/nx_ini` links to `/config/ini` : Additional configuration.
+  - `/config/ini` : Additional configuration, set as the `.ini` file location using `NX_INI_DIR`.
   - `/opt/${COMPANY_NAME}/mediaserver/var` links to `/config/var` : State and logs.
 - `/media` : Recording files.
 
@@ -529,7 +530,7 @@ services:
   - Unwanted `Nx MetaVMS Media` directories are created on any discoverable writable storage.
   - Nx to fix: Eliminate the elaborate filesystem filter logic and use only the admin specified storage locations.
 - Configuration Files:
-  - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files are in a user-account dependent location, e.g. `/home/networkoptix/.config/nx_ini` or `/root/.config/nx_ini`.
+  - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files default to a user-account dependent location, e.g. `/home/${COMPANY_NAME}/.config/nx_ini`. The LSIO images use `/config/ini` instead.
   - There is no value in having a server use per-user configuration directories, and it is inconsistent to mix configuration file locations.
   - Nx to fix: Store all configuration files in `mediaserver/etc`.
 - Lifetime Upgrades:
