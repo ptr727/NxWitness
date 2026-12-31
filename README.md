@@ -18,69 +18,71 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 ### Releases <!-- omit from toc -->
 
+The images are rebuilt and published weekly on Monday, on demand, or when an automated update of the upstream versions reaches `main`. A GitHub release follows when the version is new.
+
 [![GitHub Release][github-release-shield]][releases-link]\
 [![GitHub Pre-Release][github-pre-release-shield]][releases-link]
 
 **Docker releases**:
 
 [NxWitness][nxwitness-docker-hub-link]:\
-[![NxWitness Stable][hubnxwitnessstable-shield]][nxwitness-docker-hub-link]
-[![NxWitness Latest][hubnxwitnesslatest-shield]][nxwitness-docker-hub-link]
-[![NxWitness RC][hubnxwitnessrc-shield]][nxwitness-docker-hub-link]
+[![NxWitness Stable][hubnxwitnessstable-shield]][nxwitness-docker-hub-link]\
+[![NxWitness Latest][hubnxwitnesslatest-shield]][nxwitness-docker-hub-link]\
+[![NxWitness RC][hubnxwitnessrc-shield]][nxwitness-docker-hub-link]\
 [![NxWitness Beta][hubnxwitnessbeta-shield]][nxwitness-docker-hub-link]
 
 [NxWitness-LSIO][nxwitness-lsio-docker-hub-link]:\
-[![NxWitness-LSIO Stable][hubnxwitnesslsiostable-shield]][nxwitness-lsio-docker-hub-link]
-[![NxWitness-LSIO Latest][hubnxwitnesslsiolatest-shield]][nxwitness-lsio-docker-hub-link]
-[![NxWitness-LSIO RC][hubnxwitnesslsiorc-shield]][nxwitness-lsio-docker-hub-link]
+[![NxWitness-LSIO Stable][hubnxwitnesslsiostable-shield]][nxwitness-lsio-docker-hub-link]\
+[![NxWitness-LSIO Latest][hubnxwitnesslsiolatest-shield]][nxwitness-lsio-docker-hub-link]\
+[![NxWitness-LSIO RC][hubnxwitnesslsiorc-shield]][nxwitness-lsio-docker-hub-link]\
 [![NxWitness-LSIO Beta][hubnxwitnesslsiobeta-shield]][nxwitness-lsio-docker-hub-link]
 
 [NxMeta][nxmeta-docker-hub-link]:\
-[![NxMeta Stable][hubnxmetastable-shield]][nxmeta-docker-hub-link]
-[![NxMeta Latest][hubnxmetalatest-shield]][nxmeta-docker-hub-link]
-[![NxMeta RC][hubnxmetarc-shield]][nxmeta-docker-hub-link]
+[![NxMeta Stable][hubnxmetastable-shield]][nxmeta-docker-hub-link]\
+[![NxMeta Latest][hubnxmetalatest-shield]][nxmeta-docker-hub-link]\
+[![NxMeta RC][hubnxmetarc-shield]][nxmeta-docker-hub-link]\
 [![NxMeta Beta][hubnxmetabeta-shield]][nxmeta-docker-hub-link]
 
 [NxMeta-LSIO][nxmeta-lsio-docker-hub-link]:\
-[![NxMeta-LSIO Stable][hubnxmetalsiostable-shield]][nxmeta-lsio-docker-hub-link]
-[![NxMeta-LSIO Latest][hubnxmetalsiolatest-shield]][nxmeta-lsio-docker-hub-link]
-[![NxMeta-LSIO RC][hubnxmetalsiorc-shield]][nxmeta-lsio-docker-hub-link]
+[![NxMeta-LSIO Stable][hubnxmetalsiostable-shield]][nxmeta-lsio-docker-hub-link]\
+[![NxMeta-LSIO Latest][hubnxmetalsiolatest-shield]][nxmeta-lsio-docker-hub-link]\
+[![NxMeta-LSIO RC][hubnxmetalsiorc-shield]][nxmeta-lsio-docker-hub-link]\
 [![NxMeta-LSIO Beta][hubnxmetalsiobeta-shield]][nxmeta-lsio-docker-hub-link]
 
 [NxGo][nxgo-docker-hub-link]:\
-[![NxGo Stable][hubnxgostable-shield]][nxgo-docker-hub-link]
-[![NxGo Latest][hubnxgolatest-shield]][nxgo-docker-hub-link]
-[![NxGo RC][hubnxgorc-shield]][nxgo-docker-hub-link]
+[![NxGo Stable][hubnxgostable-shield]][nxgo-docker-hub-link]\
+[![NxGo Latest][hubnxgolatest-shield]][nxgo-docker-hub-link]\
+[![NxGo RC][hubnxgorc-shield]][nxgo-docker-hub-link]\
 [![NxGo Beta][hubnxgobeta-shield]][nxgo-docker-hub-link]
 
 [NxGo-LSIO][nxgo-lsio-docker-hub-link]:\
-[![NxGo-LSIO Stable][hubnxgolsiostable-shield]][nxgo-lsio-docker-hub-link]
-[![NxGo-LSIO Latest][hubnxgolsiolatest-shield]][nxgo-lsio-docker-hub-link]
-[![NxGo-LSIO RC][hubnxgolsiorc-shield]][nxgo-lsio-docker-hub-link]
+[![NxGo-LSIO Stable][hubnxgolsiostable-shield]][nxgo-lsio-docker-hub-link]\
+[![NxGo-LSIO Latest][hubnxgolsiolatest-shield]][nxgo-lsio-docker-hub-link]\
+[![NxGo-LSIO RC][hubnxgolsiorc-shield]][nxgo-lsio-docker-hub-link]\
 [![NxGo-LSIO Beta][hubnxgolsiobeta-shield]][nxgo-lsio-docker-hub-link]
 
 [DWSpectrum][dwspectrum-docker-hub-link]:\
-[![DWSpectrum Stable][hubdwspectrumstable-shield]][dwspectrum-docker-hub-link]
-[![DWSpectrum Latest][hubdwspectrumlatest-shield]][dwspectrum-docker-hub-link]
-[![DWSpectrum RC][hubdwspectrumrc-shield]][dwspectrum-docker-hub-link]
+[![DWSpectrum Stable][hubdwspectrumstable-shield]][dwspectrum-docker-hub-link]\
+[![DWSpectrum Latest][hubdwspectrumlatest-shield]][dwspectrum-docker-hub-link]\
+[![DWSpectrum RC][hubdwspectrumrc-shield]][dwspectrum-docker-hub-link]\
 [![DWSpectrum Beta][hubdwspectrumbeta-shield]][dwspectrum-docker-hub-link]
 
 [DWSpectrum-LSIO][dwspectrum-lsio-docker-hub-link]:\
-[![DWSpectrum-LSIO Stable][hubdwspectrumlsiostable-shield]][dwspectrum-lsio-docker-hub-link]
-[![DWSpectrum-LSIO Latest][hubdwspectrumlsiolatest-shield]][dwspectrum-lsio-docker-hub-link]
-[![DWSpectrum-LSIO RC][hubdwspectrumlsiorc-shield]][dwspectrum-lsio-docker-hub-link]
+[![DWSpectrum-LSIO Stable][hubdwspectrumlsiostable-shield]][dwspectrum-lsio-docker-hub-link]\
+[![DWSpectrum-LSIO Latest][hubdwspectrumlsiolatest-shield]][dwspectrum-lsio-docker-hub-link]\
+[![DWSpectrum-LSIO RC][hubdwspectrumlsiorc-shield]][dwspectrum-lsio-docker-hub-link]\
 [![DWSpectrum-LSIO Beta][hubdwspectrumlsiobeta-shield]][dwspectrum-lsio-docker-hub-link]
 
 [WisenetWAVE][wisenetwave-docker-hub-link]:\
-[![WisenetWAVE Stable][hubwisenetwavestable-shield]][wisenetwave-docker-hub-link]
-[![WisenetWAVE Latest][hubwisenetwavelatest-shield]][wisenetwave-docker-hub-link]
-[![WisenetWAVE RC][hubwisenetwaverc-shield]][wisenetwave-docker-hub-link]
+[![WisenetWAVE Stable][hubwisenetwavestable-shield]][wisenetwave-docker-hub-link]\
+[![WisenetWAVE Latest][hubwisenetwavelatest-shield]][wisenetwave-docker-hub-link]\
+[![WisenetWAVE RC][hubwisenetwaverc-shield]][wisenetwave-docker-hub-link]\
 [![WisenetWAVE Beta][hubwisenetwavebeta-shield]][wisenetwave-docker-hub-link]
 
 [WisenetWAVE-LSIO][wisenetwave-lsio-docker-hub-link]:\
-[![WisenetWAVE-LSIO Stable][hubwisenetwavelsiostable-shield]][wisenetwave-lsio-docker-hub-link]
-[![WisenetWAVE-LSIO Latest][hubwisenetwavelsiolatest-shield]][wisenetwave-lsio-docker-hub-link]
-[![WisenetWAVE-LSIO RC][hubwisenetwavelsiorc-shield]][wisenetwave-lsio-docker-hub-link]
+[![WisenetWAVE-LSIO Stable][hubwisenetwavelsiostable-shield]][wisenetwave-lsio-docker-hub-link]\
+[![WisenetWAVE-LSIO Latest][hubwisenetwavelsiolatest-shield]][wisenetwave-lsio-docker-hub-link]\
+[![WisenetWAVE-LSIO RC][hubwisenetwavelsiorc-shield]][wisenetwave-lsio-docker-hub-link]\
 [![WisenetWAVE-LSIO Beta][hubwisenetwavelsiobeta-shield]][wisenetwave-lsio-docker-hub-link]
 
 ### Release Notes <!-- omit from toc -->
