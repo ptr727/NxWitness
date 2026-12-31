@@ -1,14 +1,8 @@
 # WORKFLOW.md
 
-The single guide for this repo's CI/CD **workflows** (GitHub Actions): **code style**, **architecture**, a
-**behavioral contract** (expected inputs and outputs), and a **test methodology**. Source code style lives
-in [`CODESTYLE.md`][codestyle]. This file covers everything under
-[`.github/workflows/`][workflows].
+The guide to this repo's CI/CD **workflows** (GitHub Actions), covering everything under [`.github/workflows/`][workflows]. It holds their **architecture**, a **behavioral contract** (expected inputs and outputs), and a **test methodology**. Workflow style lives in [`GOVERNANCE.md` "Workflow YAML Conventions"][governance-workflow-yaml-conventions], and source code style in [`CODESTYLE.md`][codestyle].
 
-It **describes required outcomes, not a required implementation.** A workflow is correct when it satisfies
-the contract (section 4), whatever shape its YAML takes. Section 2 keeps workflows legible. Section 3 is
-the model. Section 4 is what they must *do*. Sections 5 and 6 are how to verify it and the configuration it
-assumes. Each guarantee names the **failure it prevents**, so the reason survives a reimplementation.
+It **describes required outcomes, not a required implementation.** A workflow is correct when it satisfies the contract (section 4), whatever shape its YAML takes. Section 2 points at the style rules. Section 3 is the model. Section 4 is what the workflows must *do*. Sections 5 and 6 are how to verify it and the configuration it assumes. Each guarantee names the **failure it prevents**, so the reason survives a reimplementation.
 
 ## 0. The model at a glance
 
@@ -55,38 +49,11 @@ There is no publish-on-merge for code and no two-branch matrix in the publisher.
 
 ## 2. Workflow style conventions
 
-Legibility rules. Necessary but not sufficient: a perfectly styled workflow can still violate section 4.
+[`GOVERNANCE.md` "Workflow YAML Conventions"][governance-workflow-yaml-conventions] keeps the style rules, and this section points at it rather than restating it. Read those rules before editing a workflow or a hook. Section 4 states several of them as guarantees, and breaking one of those is a defect. They are necessary but not sufficient, since a perfectly styled workflow can still violate section 4.
 
-- **Action pinning.** Pin every action to a commit SHA with a trailing `# vX.Y.Z` comment. Use `# vX` only
-  when the upstream floating major tag has no specific patch SHA. **Sole exception: `dotnet/nbgv@master`** is
-  consumed via the floating `@master` ref, never SHA-pinned - its tag stream lags `master` substantially, so
-  Dependabot tag-tracking would only propose downgrades to stale tags. That `uses:` lives in the hub's
-  `get-version-task.yml`, with its rationale inline. A tool an action *installs* (not a `uses:` ref) is left
-  unpinned to track latest.
-- **Hub task pinning.** A hub task is reached as
-  `ptr727/ProjectTemplate/.github/workflows/<task>.yml@<commit-sha> # <release-tag>`, every call at the same
-  hub release, and Dependabot bumps the pin. A hub-side change reaches this repo only through a pin bump.
-- **Filename.** Reusable workflows end in `-task.yml`; entry workflows end in what they do
-  (`-pull-request.yml`, `-release.yml`). A `-task.yml` is `uses:`-d, never triggered directly, and none is
-  carried here.
-- **Workflow `name:`.** Reusable names end in **"task"**, entry names in **"action"**.
-- **Job and step `name:`.** Every job `name:` ends in **"job"**, every step `name:` in **"step"**, the
-  aggregator included (`Check pull request workflow status job`). A job name also bound as a ruleset
-  required-check `context:` is codified in the hub's repository-configuration payloads and changed only
-  **in lockstep** with the live ruleset.
-- **Concurrency.** Every entry workflow declares a `concurrency` group. CI uses
-  `group: '${{ github.workflow }}-${{ github.ref }}'`, `cancel-in-progress: true`. The publisher uses the same
-  ref-scoped group with `cancel-in-progress: false`, so two publishes on one ref never overlap and none is
-  cancelled mid-release. A push the plan does not publish appends `github.run_id`, so it never replaces a
-  pending publish (D7.1). Codegen keys on the workflow only (it writes fixed `codegen-*` branches).
-- **Shells.** Every multi-line bash `run:` starts with `set -Eeuo pipefail`.
-- **Boolean inputs.** A boolean used by both `workflow_call` and `workflow_dispatch` is declared in both
-  trigger blocks and compared against `true` and `'true'`.
-- **Reusable-workflow permissions.** Job-level `permissions:` are validated before `if:`, so even a skipped
-  job needs valid permissions. Grant least privilege; a callee's extra scope is granted by the caller.
-- **Allowlist `success` and `skipped` explicitly** across an optional dependency: use
-  `(needs.X.result == 'success' || needs.X.result == 'skipped')`, not `!= 'failure'`.
-- **Line endings.** Workflow YAML is LF, per [`.editorconfig`][editorconfig]'s `[*]` default (Actions and Dependabot rewrite it that way). Preserve endings on every edit.
+This repo adds one rule of its own:
+
+- **Hub task pinning.** A hub task is reached as `ptr727/ProjectTemplate/.github/workflows/<task>.yml@<commit-sha> # <release-tag>`. Every call names the same hub release, and Dependabot bumps the pin. A hub-side change reaches this repo only through a pin bump.
 
 ## 3. Architecture
 
@@ -475,7 +442,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
   *Prevents a schedule and a dispatch double-pushing on one ref, and a no-op run replacing a pending publish.*
 - **D7.2 Skipped jobs still need valid permissions.** Output: every reusable job runs under valid least-privilege
   `permissions:`; a callee's extra scope is granted by the caller.
-- **D7.3 Boolean inputs both forms.** Declared in both trigger blocks, compared against `true` and `'true'`.
+- **D7.3 A boolean that arrives as a string is compared as a string.** Output: a job or step output, and a hook's input, is always a string, so one read as a boolean is compared against `'true'`. No workflow here declares an input. One that adds a boolean input follows the "Boolean inputs" rule in [`GOVERNANCE.md` "Workflow YAML Conventions"][governance-workflow-yaml-conventions]. *Prevents the string `'false'` being read as true.*
 - **D7.4 Branch-deletion guard.** Output: every CI job carries `if: !github.event.deleted` and the aggregator
   `always() && !github.event.deleted`. Deleting a feature or bot branch starts no CI run, since only a
   `develop` push triggers one. So the guard matters only for a deletion of `develop` itself. That run's
@@ -518,7 +485,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 - **D9.2** File/workflow/job/step names follow the suffix rules; a ruleset-bound `context:` name moves only in
   lockstep with the live ruleset and the hub payload it is applied from.
 - **D9.3** Multi-line bash `run:` blocks start `set -Eeuo pipefail`. Multi-line `if:` uses `>-`.
-- **D9.4** Line endings follow `.editorconfig`.
+- **D9.4** Line endings follow [`.editorconfig`][editorconfig].
 - **D9.5 No decorative / dropped workflows.** No date-badge (`build-datebadge-*`), no carried `-task.yml`
   (every task is hub-hosted), no `PUBLISH_ON_MERGE` variable, no `dorny/paths-filter` (replaced by the
   inline change-gate). Their presence is a defect to remove.
@@ -535,35 +502,19 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 ### 5A. Static audit (no execution)
 
-Read the workflow files plus `version.json` and `Make/Matrix.json` and assert the fact behind each applicable
-guarantee with a `file:line` citation:
+Read the workflow files, the hooks, `version.json`, and `Make/Matrix.json`. Read each hub task at the commit its `uses:` pins. Assert the fact behind each applicable guarantee, with a `file:line` citation:
 
-- **D0:** CI has no branch matrix; the publisher passes `github.ref_name` as `branch` and `github.sha` as
-  `ref`, and the plan task publishes only `main`/`develop`; NBGV invoked once in the hub's
-  `build-release-task.yml`, whose Docker leg consumes the threaded `semver2`; the run builds the trigger ref so `GITHUB_REF` matches the versioned
-  branch.
-- **D1:** CI runs on `pull_request` with no paths filter on `validate`. The inline `changes` gate sets `image`/`base`.
-  The `smoke-build` job is `smoke: true`, `github: false`, `dockerhub: false`, with the NxMeta subset named by
-  `docker_image`. The aggregator `needs:` `changes` +
-  `validate` + `smoke-build`, requires `changes` and `validate` to succeed, and passes only a skipped `smoke-build`.
-- **D2:** the hub's `validate-release` checks the prerelease `-`, strips `+buildmetadata`; the hub's
-  `validate-task.yml` is the shared gate.
-- **D3:** `main` appears in the backstop and the release `prerelease` expression. `publicReleaseRefSpec` is
-  `^refs/heads/main$`, and `semver2` threads to `LABEL_VERSION`.
-- **D4:** `publish-release` triggers are `schedule` + `workflow_dispatch` + `push` (branches `[main]`, paths
-  `[Make/Matrix.json]`) only, with no other push and no `PUBLISH_ON_MERGE`. Every job gates on the plan
-  outputs. The `ref` is `github.sha`, which the hub versions and tags as `GitCommitId`. The
-  `docker_build_base` input is set only when stable, so develop reuses the base. The builds log in with
-  `DOCKER_HUB_*`. The buildcache is branch-scoped and write-gated on push. Release-create is gated
-  `exists == false || workflow_dispatch`. The `github` input is `true` on both branches, and
-  `publish-docker-readme` is gated to stable. The `docker-prepare` hook emits the branch's `Make/Matrix.json` rows, built amd64+arm64 from either branch.
-- **D5:** no job uploads a transfer artifact; `expect_release_assets: false`.
-- **D6:** CI is `pull_request`, plus a `develop` push and dispatch. The hooks resolve from the checkout. Only
-  the `pull_request` run yields the aggregator context. Every CI job has the `!github.event.deleted` guard.
-- **D7:** the publisher group is ref-scoped with `cancel-in-progress: false`. The merge-bot keys on PR
-  number, and codegen keys on the workflow. CI uses the standard group and the deletion guard. Every entry
-  workflow declares `permissions: {}`, and each calling job grants its task's scope.
-- **D8/D9:** the merge-bot calls the hub's `merge-bot-task.yml` on `pull_request_target`, keyed on PR number, with `delete-branch: true`. Dependabot auto-merges every tier. Codegen dual-targets main+develop, and its hook regenerates only `Version.json`/`Matrix.json`. There is no date-badge, carried `-task.yml`, `PUBLISH_ON_MERGE`, or `dorny/paths-filter`. Actions and hub tasks are SHA-pinned except `nbgv@master`. Names and shells follow section 2, and a multi-line `if:` follows D9.3.
+- **D0:** CI has no branch matrix. The publisher passes `github.ref_name` as `branch` and `github.sha` as `ref`, and the plan task publishes only `main` and `develop`. The run builds the trigger ref, so `GITHUB_REF` matches the versioned branch. NBGV is invoked once, in the hub's `build-release-task.yml`, whose Docker leg consumes the threaded `semver2`.
+- **D1:** CI runs on `pull_request`, with no paths filter on `validate`. The inline `changes` gate sets `image` and `base`. The `smoke-build` job sets `smoke: true`, `github: false`, and `dockerhub: false`, and `docker_image` names the NxMeta subset. The aggregator `needs:` `changes`, `validate`, and `smoke-build`. It requires `changes` and `validate` to succeed, and accepts a skip from `smoke-build` alone.
+- **D2:** the hub's `validate-release` job strips `+buildmetadata`, then checks for the prerelease `-`. The hub's `validate-task.yml` is the gate CI and the publisher share.
+- **D3:** the hub's version backstop and its release `prerelease` expression both name `main`. `publicReleaseRefSpec` is `^refs/heads/main$`, and `semver2` threads to `LABEL_VERSION`.
+- **D4, triggers and gates:** the `publish-release` triggers are `schedule`, `workflow_dispatch`, and one `push` (branches `[main]`, paths `[Make/Matrix.json]`). There is no `PUBLISH_ON_MERGE`. Every job after `plan` gates on the plan outputs. Release creation is gated on `exists == false || workflow_dispatch`. The `github` input is `true` on both branches, and `publish-docker-readme` runs only when stable.
+- **D4, builds:** the `ref` is `github.sha`, which the hub versions and tags as `GitCommitId`. The `docker_build_base` input is true only when stable, so `develop` reuses the base. The `docker-prepare` hook emits the branch's `Make/Matrix.json` rows, built for amd64 and arm64 from either branch. The builds log in with `DOCKER_HUB_*`. The buildcache is branch-scoped, and written only on a push.
+- **D5:** no job uploads a transfer artifact, and `expect_release_assets` is `false`.
+- **D6:** CI runs on `pull_request`, a `develop` push, and dispatch. The hooks resolve from the checkout. Only the `pull_request` run yields the aggregator context.
+- **D7:** the publisher group is ref-scoped with `cancel-in-progress: false`, and a push the plan does not publish appends `github.run_id`. CI uses the same group with `cancel-in-progress: true`. The merge-bot keys on PR number, and codegen keys on the workflow. Every CI job has the `!github.event.deleted` guard. Every entry workflow declares `permissions: {}`, and a calling job grants the scopes its task needs. Every output and hook input read as a boolean is compared against `'true'`.
+- **D8:** the merge-bot calls the hub's `merge-bot-task.yml` on `pull_request_target` with `delete-branch: true`. Dependabot auto-merges every tier. Codegen targets both `main` and `develop`, and its hook regenerates only `Version.json` and `Matrix.json`.
+- **D9:** every action and hub task is SHA-pinned except `nbgv@master`. Names, shells, and a multi-line `if:` follow D9.2 and D9.3. There is no date-badge, carried `-task.yml`, `PUBLISH_ON_MERGE`, or `dorny/paths-filter`.
 
 ### 5B. End-to-end trace scenarios (deterministic from the YAML)
 
@@ -648,6 +599,7 @@ the names exist (failing if they cannot be queried); the App installation is a b
 [editorconfig]: ./.editorconfig
 [governance-pr-review-etiquette]: ./GOVERNANCE.md#pr-review-etiquette
 [governance-release-model]: ./GOVERNANCE.md#release-model
+[governance-workflow-yaml-conventions]: ./GOVERNANCE.md#workflow-yaml-conventions
 [publish-release]: ./.github/workflows/publish-release.yml
 [run-periodic-codegen-pull-request]: ./.github/workflows/run-periodic-codegen-pull-request.yml
 [test-pull-request]: ./.github/workflows/test-pull-request.yml
