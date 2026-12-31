@@ -530,7 +530,7 @@ services:
   - Unwanted `Nx MetaVMS Media` directories are created on any discoverable writable storage.
   - Nx to fix: Eliminate the elaborate filesystem filter logic and use only the admin specified storage locations.
 - Configuration Files:
-  - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files are in a user-account dependent location, e.g. `/home/networkoptix/.config/nx_ini` or `/root/.config/nx_ini`.
+  - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files default to a user-account dependent location, e.g. `/home/${COMPANY_NAME}/.config/nx_ini`. The LSIO images use `/config/ini` instead.
   - There is no value in having a server use per-user configuration directories, and it is inconsistent to mix configuration file locations.
   - Nx to fix: Store all configuration files in `mediaserver/etc`.
 - Lifetime Upgrades:
