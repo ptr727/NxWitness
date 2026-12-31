@@ -354,7 +354,7 @@ E.g. for `libmy_plugin.so` and NxWitness:
 - The directory must be directly below `plugins`. The mediaserver ignores a deeper or differently named directory, and logs no error.
 - Always mount the plugin read-only using `:ro`. The mediaserver uses a writable mount as a storage location, and creates media directories and databases in it.
 - Do not mount over the `plugins` directory itself. That hides the plugins installed by Nx.
-- Plugins load when the mediaserver starts. Enable an analytics plugin per camera in the desktop client.
+- Plugins load when the mediaserver starts. Enable an analytics plugin per camera in the desktop client. The mediaserver sends it video only while that camera is recorded or viewed, so do one of those before deciding that the mount failed.
 
 Verify that the plugin loaded by looking for its `Loaded Server plugin` line in the log. A `Failed loading Server plugin` line gives the reason it did not load. The log keeps lines from earlier starts, so check that the timestamp matches the latest start:
 
