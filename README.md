@@ -212,6 +212,7 @@ services:
 - [Configuration](#configuration)
   - [LSIO Volumes](#lsio-volumes)
   - [Non-LSIO Volumes](#non-lsio-volumes)
+  - [External Plugins](#external-plugins)
   - [Ports](#ports)
   - [Environment Variables](#environment-variables)
   - [Network Mode](#network-mode)
@@ -314,6 +315,7 @@ User accounts and directory names are based on the product variant exposed by th
 
 - NxWitness: `networkoptix`
 - DWSpectrum: `digitalwatchdog`
+- NxGo: `networkoptix`
 - NxMeta: `networkoptix-metavms`
 - WisenetWAVE: `hanwha`
 
@@ -335,6 +337,38 @@ The non-LSIO images must be mapped directly to the installed paths, refer to the
 - `/home/${COMPANY_NAME}/.config/nx_ini` : Additional configuration.
 - `/opt/${COMPANY_NAME}/mediaserver/var` : State and logs.
 - `/media` : Recording files.
+
+### External Plugins
+
+Add a custom or [Marketplace][nxmarketplace-link] plugin by mounting its directory below `/opt/${COMPANY_NAME}/mediaserver/bin/plugins`, one mount per plugin, for LSIO and non-LSIO images alike.
+
+E.g. for `libmy_plugin.so` and NxWitness:
+
+```yaml
+    volumes:
+      - /mnt/nxwitness/plugins/my_plugin:/opt/networkoptix/mediaserver/bin/plugins/my_plugin:ro
+```
+
+- The directory in the container must have the same name as the library, without the `lib` prefix and the `.so` extension.
+- The directory must be directly below `plugins`. The mediaserver ignores a deeper or differently named directory, and logs no error.
+- Always mount the plugin read-only using `:ro`. The mediaserver uses a writable mount as a storage location, and creates media directories and databases in it.
+- Do not mount over the `plugins` directory itself. That hides the plugins installed by Nx.
+- Plugins load when the mediaserver starts. Enable an analytics plugin per camera in the desktop client.
+
+Verify that the plugin loaded by looking for its `Loaded Server plugin` line in the log. A `Failed loading Server plugin` line gives the reason it did not load. The log keeps lines from earlier starts, so check that the timestamp matches the latest start:
+
+```shell
+docker exec "<container>" bash -c 'grep "my_plugin" "/opt/${COMPANY_NAME}/mediaserver/var/log/main.log"'
+```
+
+The images include sample plugins that are not loaded by default, and that can be used to test a mount. Copy the sample analytics plugin to the host, then mount it as `sample_analytics_plugin`:
+
+```shell
+mkdir -p /mnt/nxwitness/plugins/sample_analytics_plugin
+docker run --rm --entrypoint cat docker.io/ptr727/nxwitness-lsio:stable /opt/networkoptix/mediaserver/bin/plugins_optional/libsample_analytics_plugin.so > /mnt/nxwitness/plugins/sample_analytics_plugin/libsample_analytics_plugin.so
+```
+
+Remove the sample plugin after testing. It generates fake objects on any camera it is enabled for.
 
 ### Ports
 
@@ -498,11 +532,6 @@ services:
   - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files are in a user-account dependent location, e.g. `/home/networkoptix/.config/nx_ini` or `/root/.config/nx_ini`.
   - There is no value in having a server use per-user configuration directories, and it is inconsistent to mix configuration file locations.
   - Nx to fix: Store all configuration files in `mediaserver/etc`.
-- External Plugins:
-  - Custom or [Marketplace][nxmarketplace-link] plugins are installed in the `mediaserver/bin/plugins` directory.
-  - The `mediaserver/bin/plugins` directory is already pre-populated with Nx installed plugins.
-  - It is not possible to use external plugins from a mounted volume as the directory is already in-use.
-  - Nx to fix: Load plugins from `mediaserver/var/plugins` or from sub-directories mounted below `mediaserver/bin/plugins`, e.g. `mediaserver/bin/plugins/external`
 - Lifetime Upgrades:
   - Nx is a cloud product, free to view, free upgrades, comes with ongoing costs of hosting, maintenance, and support, it is [unfeasible][nxcrunchbase-link] to sustain a business with ongoing costs using perpetual one-off licenses.
   - My personal experience with [Digital Watchdog][digitalwatchdog-link] and their [Lifetime Upgrades and No Annual Agreements][dwupgrades-link] is an inflexible policy of three activations per license and you have to buy a new license, thus the "license lifetime" is a multiplier of the "hardware lifetime".
@@ -535,7 +564,7 @@ Confirm that all the mounted volumes are listed in the available storage locatio
 
 Enable [debug logging][nxdebuglogging-link] in the mediaserver:\
 Edit `mediaserver.conf`, set `logLevel=verbose`, restart the server.\
-Look for clues in `/config/var/log/log_file.log`.
+Look for clues in `/opt/${COMPANY_NAME}/mediaserver/var/log/main.log`.
 
 E.g.
 
