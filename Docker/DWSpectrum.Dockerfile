@@ -13,13 +13,13 @@ FROM docker.io/ptr727/nx-base:ubuntu-noble
 # Labels
 ARG LABEL_NAME="DWSpectrum"
 ARG LABEL_DESCRIPTION="DW Spectrum IPVMS"
-ARG LABEL_VERSION="6.1.2.42997"
+ARG LABEL_VERSION="6.1.4.43821"
 
 # Download URL and version
 # Current values are defined by the build pipeline
-ARG DOWNLOAD_X64_URL="https://updates.networkoptix.com/digitalwatchdog/42997/dwspectrum-server_update-6.1.2.42997-linux_x64.zip"
-ARG DOWNLOAD_ARM64_URL="https://updates.networkoptix.com/digitalwatchdog/42997/dwspectrum-server_update-6.1.2.42997-linux_arm64.zip"
-ARG DOWNLOAD_VERSION="6.1.2.42997"
+ARG DOWNLOAD_X64_URL="https://updates.networkoptix.com/digitalwatchdog/43821/dwspectrum-server_update-6.1.4.43821-linux_x64.zip"
+ARG DOWNLOAD_ARM64_URL="https://updates.networkoptix.com/digitalwatchdog/43821/dwspectrum-server_update-6.1.4.43821-linux_arm64.zip"
+ARG DOWNLOAD_VERSION="6.1.4.43821"
 
 # Used for ${COMPANY_NAME} setting the server user and install directory
 ARG RUNTIME_NAME="digitalwatchdog"

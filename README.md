@@ -89,7 +89,8 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 **Summary**:
 
-- Build, CI, and repository tooling changes only. No functional change to the published images.
+- Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+- Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
 
@@ -325,7 +326,7 @@ The LSIO images [re-link][init-nx-relocate] various internal paths to `/config`.
 
 - `/config` : Configuration files:
   - `/opt/${COMPANY_NAME}/mediaserver/etc` links to `/config/etc` : Configuration.
-  - `/root/.config/nx_ini` links to `/config/ini` : Additional configuration.
+  - `/config/ini` : Additional configuration, set as the `.ini` file location using `NX_INI_DIR`.
   - `/opt/${COMPANY_NAME}/mediaserver/var` links to `/config/var` : State and logs.
 - `/media` : Recording files.
 
