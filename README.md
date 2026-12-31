@@ -89,7 +89,8 @@ This is a project to build and publish Docker images for various [Network Optix]
 
 **Summary**:
 
-- Build, CI, and repository tooling changes only. No functional change to the published images.
+- Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+- Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
 
