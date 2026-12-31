@@ -2,15 +2,8 @@ namespace CreateMatrixTests;
 
 internal static class TestDirectories
 {
-    public static DirectoryInfo CreateTempDirectory()
-    {
-        string directoryPath = Path.Combine(
-            Path.GetTempPath(),
-            "CreateMatrixTests",
-            Guid.NewGuid().ToString("N")
-        );
-        return Directory.CreateDirectory(directoryPath);
-    }
+    public static DirectoryInfo CreateTempDirectory() =>
+        Directory.CreateTempSubdirectory("CreateMatrixTests-");
 
     public static void DeleteTempDirectory(DirectoryInfo directoryInfo)
     {
