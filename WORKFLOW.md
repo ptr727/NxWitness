@@ -40,10 +40,12 @@ There is no publish-on-merge for code and no two-branch matrix in the publisher.
 
 - **Contract, not implementation.** Conform to the *outcomes* in section 4 and the *architecture* in section
   3. Job names and file layout may vary; the input/output behavior may not.
-- **"Operational" - the one definition.** The repo is **operational** when every applicable section-4
-  guarantee holds, every applicable section-5B scenario's observed output equals its expected output
-  (corroborated by a 5C live probe where a live signal exists), and the section-6 configuration is in place.
-  Anything else is **not operational**.
+- **"Conformant" has one definition.** The repo is **conformant** when each of these holds, and anything
+  else is **not conformant**:
+  - Every applicable section-4 guarantee holds.
+  - Every applicable section-5B scenario's observed output equals its expected output, corroborated by a 5C
+    live probe where a live signal exists.
+  - The section-6 configuration is in place.
 - **Defect vs N/A.** An item is **N/A** only when this repo has no such concern (e.g. a NuGet-publish
   guarantee, since this repo publishes none). A construct
   required by an applicable guarantee but absent is a **defect**.
@@ -602,15 +604,15 @@ Run the hub's `repo-config/configure.sh check "<owner>/<repo>" release` from a h
 
 ### Assessment
 
-Operational when every applicable 5A item passes, every applicable 5B scenario matches (corroborated by 5C
-where a live signal exists), and 5D configuration is in place. Procedure: **Audit** (5A + 5D) -> **Trace**
+The repo is conformant when every applicable 5A item passes and every applicable 5B scenario matches,
+corroborated by 5C where a live signal exists. The 5D configuration must also be in place. Procedure: **Audit** (5A + 5D) -> **Trace**
 (5B) -> **Probe** (5C, without publishing) -> **Verdict** with the failing guarantee(s) and the triggering
 input for each.
 
 ## 6. Repository configuration
 
 The workflows depend on configuration outside the YAML. A misconfiguration surfaces only as a failed run, so
-the configuration is part of "operational" (D10; audit 5D).
+the configuration is part of "conformant" (D10, audit 5D).
 
 **Secrets.**
 
