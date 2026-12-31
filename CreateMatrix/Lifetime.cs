@@ -18,6 +18,7 @@ internal sealed partial class Lifetime
     private readonly CancellationTokenSource _kill = new();
     private readonly ManualResetEventSlim _cleanupDone = new();
     private readonly ManualResetEventSlim _killDone = new();
+    private readonly ManualResetEventSlim _lineDone = new();
     private readonly PosixSignalRegistration[] _registrations;
     private int _stopCount;
     private int _killArmed;
@@ -55,7 +56,7 @@ internal sealed partial class Lifetime
     public void Fault(Exception exception)
     {
         _ = Interlocked.CompareExchange(ref _fault, exception, null);
-        Log.Error(exception, "Stopping on a fault");
+        RunBounded(() => Log.Error(exception, "Stopping on a fault"));
         RequestStop();
     }
 
@@ -97,43 +98,57 @@ internal sealed partial class Lifetime
     {
         try
         {
+            int recorded = Interlocked.CompareExchange(
+                ref _signalNumber,
+                SignalNumber(context.Signal),
+                0
+            );
             if (
                 OperatingSystem.IsWindows()
                 && context.Signal is PosixSignal.SIGHUP or PosixSignal.SIGTERM
             )
             {
-                _ = Interlocked.CompareExchange(ref _signalNumber, SignalNumber(context.Signal), 0);
-                Log.Warning(
-                    "{Signal} received, the process ends when this returns",
-                    context.Signal
+                RunBounded(() =>
+                    Log.Warning(
+                        "{Signal} received, the process ends when this returns",
+                        context.Signal
+                    )
                 );
-                RequestStop();
-                _ = _kill.CancelAsync();
-                _ = _cleanupDone.Wait(TimeSpan.FromSeconds(4));
+                if (recorded == 0)
+                {
+                    _lineDone.Set();
+                }
+                RequestKill();
+                _ = _cleanupDone.Wait(TimeSpan.FromSeconds(3.5));
                 return;
             }
-            if (
-                Interlocked.CompareExchange(ref _signalNumber, SignalNumber(context.Signal), 0)
-                == ExitDecided
-            )
+            if (recorded == ExitDecided)
             {
                 return;
             }
-            int count = Interlocked.Increment(ref _stopCount);
+            // A SIGHUP is not counted, since it can come with another signal and in either order.
+            int count =
+                context.Signal == PosixSignal.SIGHUP ? 0 : Interlocked.Increment(ref _stopCount);
             if (count >= 3)
             {
-                Log.Warning("{Signal} received a third time, ending now", context.Signal);
-                _kill.Cancel();
+                RequestKill();
+                _ = _killDone.Wait(TimeSpan.FromMilliseconds(500));
                 return;
             }
             context.Cancel = true;
+            if (recorded == 0)
+            {
+                RunBounded(() => Log.Warning("{Signal} received, stopping", context.Signal));
+                _lineDone.Set();
+            }
             if (count == 2)
             {
-                Log.Warning("{Signal} received again, killing tools", context.Signal);
-                _ = _kill.CancelAsync();
+                RunBounded(() =>
+                    Log.Warning("{Signal} received again, killing tools", context.Signal)
+                );
+                RequestKill();
                 return;
             }
-            Log.Warning("{Signal} received, stopping", context.Signal);
             RequestStop();
         }
         catch (Exception exception)
@@ -142,13 +157,33 @@ internal sealed partial class Lifetime
         }
     }
 
+    // A reader that stalls the output stalls the log too, and the stop must not wait for it.
+    private static void RunBounded(Action write, int milliseconds = 500)
+    {
+        Thread thread = new(write.Invoke) { IsBackground = true };
+        thread.Start();
+        _ = thread.Join(milliseconds);
+    }
+
     private void RequestStop()
     {
+        // The run can end as soon as it is stopped, so the first signal's line comes before that.
+        if (Volatile.Read(ref _signalNumber) > 0)
+        {
+            _ = _lineDone.Wait(TimeSpan.FromMilliseconds(500));
+        }
         if (Interlocked.Exchange(ref _killArmed, 1) == 0)
         {
             _kill.CancelAfter(KillBound);
         }
         _ = _stop.CancelAsync();
+    }
+
+    // The stop comes first, since a cancellation caught with no stop requested counts as a fault.
+    private void RequestKill()
+    {
+        RequestStop();
+        _ = _kill.CancelAsync();
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -159,11 +194,11 @@ internal sealed partial class Lifetime
     private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         _aborting = true;
+        // The stopped run can continue on the cancelling thread, and it waits in Exit for this one.
+        Task kill = _kill.CancelAsync();
         Console.Error.WriteLine($"Unhandled exception: {e.ExceptionObject}");
         try
         {
-            // The stopped run can continue on the cancelling thread, and it waits in Exit for this one.
-            Task kill = _kill.CancelAsync();
             if (_killDone.Wait(TimeSpan.FromSeconds(3)))
             {
                 _ = kill.Wait(TimeSpan.FromSeconds(3));
@@ -173,9 +208,7 @@ internal sealed partial class Lifetime
         {
             Console.Error.WriteLine($"Killing the tools failed: {exception.Message}");
         }
-        Thread flush = new(Log.CloseAndFlush) { IsBackground = true };
-        flush.Start();
-        _ = flush.Join(TimeSpan.FromSeconds(3));
+        RunBounded(Log.CloseAndFlush, 3000);
     }
 
     private static void OnUnobservedTaskException(

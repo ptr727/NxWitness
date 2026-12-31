@@ -22,10 +22,19 @@ public sealed partial class SignalTests
     private const string RunApp = """
         echo $$ >"$0"
         ulimit -c 0
-        exec env --default-signal=INT,QUIT "$@"
+        exec env --default-signal=INT,QUIT,HUP "$@"
+        """;
+
+    // Fills the app's output pipe through a descriptor of its own, so only the app's writes block.
+    private const string FillOutput = """
+        use Fcntl;
+        sysopen(my $pipe, "/proc/$ARGV[0]/fd/1", O_WRONLY | O_NONBLOCK) or die "open: $!";
+        1 while syswrite($pipe, "\n" x 4096);
+        exit($!{EAGAIN} ? 0 : 1);
         """;
 
     [Theory]
+    [InlineData("HUP", 1)]
     [InlineData("INT", 2)]
     [InlineData("TERM", 15)]
     public async Task CreateMatrix_DiesBySignalAndLeavesNothingBehind(
@@ -51,6 +60,83 @@ public sealed partial class SignalTests
         output.Should().Contain($"STATUS signal={signalNumber} exit=0");
         output.Should().Contain("SIG" + signalName + " received");
         error.Should().NotContain("Unhandled exception");
+    }
+
+    [Fact]
+    public async Task CreateMatrix_HangupWithAnotherSignal_DoesNotEscalate()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Skip("The signal test needs env, perl and POSIX signals.");
+            return;
+        }
+
+        (string output, string error) = await RunStalledAppAsync(
+            (_, _) => { },
+            async app =>
+            {
+                // One shell sends both, so the second lands before the app can finish its stop.
+                await RunAsync(
+                        "sh",
+                        [
+                            "-c",
+                            "kill -s HUP \"$1\" && kill -s INT \"$1\"",
+                            "sh",
+                            app.ProcessId.ToString(CultureInfo.InvariantCulture),
+                        ],
+                        app.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                return string.Empty;
+            }
+        );
+
+        // The runtime can run the two handlers in either order, and the first one recorded decides.
+        output.Should().MatchRegex("STATUS signal=[12] exit=0");
+        output.Should().MatchRegex("SIG(HUP|INT) received, stopping");
+        output.Should().NotContain("received again");
+        error.Should().NotContain("Signal handler failed");
+    }
+
+    [Fact]
+    public async Task CreateMatrix_ThirdStopWithStalledOutput_DiesBySignal()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            Assert.Skip("The signal test needs env, perl and POSIX signals.");
+            return;
+        }
+
+        (string output, _) = await RunStalledAppAsync(
+            (_, _) => { },
+            async app =>
+            {
+                string processId = app.ProcessId.ToString(CultureInfo.InvariantCulture);
+                await RunAsync("perl", ["-e", FillOutput, processId], app.CancellationToken)
+                    .ConfigureAwait(true);
+                for (int stop = 0; stop < 3; stop++)
+                {
+                    await SignalAsync("INT", app).ConfigureAwait(true);
+                    // Two signals sent together can merge into one.
+                    await Task.Delay(TimeSpan.FromSeconds(1), app.CancellationToken)
+                        .ConfigureAwait(true);
+                }
+
+                // Reading the output unblocks the app, so it must be gone before that.
+                for (int wait = 0; wait < 50 && Directory.Exists($"/proc/{processId}"); wait++)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(100), app.CancellationToken)
+                        .ConfigureAwait(true);
+                }
+                Directory
+                    .Exists($"/proc/{processId}")
+                    .Should()
+                    .BeFalse("a third stop ends the app even where its output is stalled");
+                return string.Empty;
+            }
+        );
+
+        output.Should().Contain("STATUS signal=2 exit=0");
     }
 
     [Fact]
