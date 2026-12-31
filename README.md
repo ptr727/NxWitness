@@ -641,11 +641,6 @@ In this example the `/test` volume was accepted, but all other volumes on `/dev/
 Add the required filesystem types in the [advanced configuration][advanced-configuration] menu.
 Edit the `additionalLocalFsTypes` option and add the required filesystem types, e.g. `fuse.shfs,btrfs`, restart the server.
 
-Alternatively call the configuration API directly:\
-`wget --ask-password --user="<username>" --ca-certificate="<server-cert.pem>" "https://<hostname>:<port>/api/systemSettings?additionalLocalFsTypes=fuse.shfs,btrfs"`
-
-The mediaserver presents a self-signed certificate, which a client validating against the system trust store rejects. `--ca-certificate` trusts that one certificate rather than switching validation off, so export the server's certificate once and point at the file. `--ask-password` prompts instead of taking the password as an argument, which keeps it out of the shell history and the process list. Do not reach for `--no-check-certificate` here: it sends the credentials over a connection nobody has authenticated, which an active man-in-the-middle can capture.
-
 To my knowledge there is no solution to duplicate devices being filtered, please contact [Network Optix Support][nxsupport-link] and ask them to stop filtering filesystem types and devices.
 
 ## Questions or Issues
