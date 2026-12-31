@@ -47,7 +47,7 @@ There is no state to back up. The repository is the record and GitHub holds it. 
 
 Workflow runs are the log for anything that happened in CI or in a publish. `gh run list --branch "<branch>"` and `gh run view "<id>" --log-failed` reach them. A gate failure reproduces locally, because CI runs the same commands against the same committed configuration, so reproduce it locally before reading workflow logs.
 
-A failure that appears only in a built image needs a running container instead. Bring the stack up with `./up.sh` from inside `Make/`, and find the product's web UI with `./instructions.sh` there. Then read `docker logs "<container>"`, and attach a shell with `docker exec --interactive --tty "<container>" /bin/bash`. The mediaserver's own logging is a product setting rather than a container one. Set `logLevel=verbose` in `mediaserver.conf`, restart the server, and read `/config/var/log/log_file.log` inside the container.
+A failure that appears only in a built image needs a running container instead. Bring the stack up with `./up.sh` from inside `Make/`, and find the product's web UI with `./instructions.sh` there. Then read `docker logs "<container>"`, and attach a shell with `docker exec --interactive --tty "<container>" /bin/bash`. The mediaserver's own logging is a product setting rather than a container one. Set `logLevel=verbose` in `mediaserver.conf`, restart the server, and read `/config/var/log/main.log` inside the container.
 
 ## Tool Usage
 

@@ -358,7 +358,7 @@ E.g. for `libmy_plugin.so` and NxWitness:
 Verify that the plugin loaded by looking for `Loaded Server plugin` in the log:
 
 ```shell
-docker exec "<container>" grep "my_plugin" /opt/networkoptix/mediaserver/var/log/main.log
+docker exec "<container>" bash -c 'grep "my_plugin" "/opt/${COMPANY_NAME}/mediaserver/var/log/main.log"'
 ```
 
 The images include sample plugins that are not loaded by default, and that can be used to test a mount. Copy the sample analytics plugin to the host, then mount it as `sample_analytics_plugin`:
@@ -564,7 +564,7 @@ Confirm that all the mounted volumes are listed in the available storage locatio
 
 Enable [debug logging][nxdebuglogging-link] in the mediaserver:\
 Edit `mediaserver.conf`, set `logLevel=verbose`, restart the server.\
-Look for clues in `/config/var/log/log_file.log`.
+Look for clues in `/config/var/log/main.log`.
 
 E.g.
 
