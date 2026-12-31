@@ -51,7 +51,7 @@ There is no publish-on-merge for code and no two-branch matrix in the publisher.
 
 [`GOVERNANCE.md` "Workflow YAML Conventions"][governance-workflow-yaml-conventions] keeps the style rules, and this section points at it rather than restating it. Read those rules before editing a workflow or a hook. Section 4 states several of them as guarantees, and breaking one of those is a defect. They are necessary but not sufficient, since a perfectly styled workflow can still violate section 4.
 
-This repo adds one rule of its own:
+This repo adds to those rules, here and in D9.1:
 
 - **Hub task pinning.** A hub task is reached as `ptr727/ProjectTemplate/.github/workflows/<task>.yml@<commit-sha> # <release-tag>`. Every call names the same hub release, and Dependabot bumps the pin. A hub-side change reaches this repo only through a pin bump.
 
