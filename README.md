@@ -528,7 +528,7 @@ services:
   - Nx to fix: Associate Pro licenses with a cloud account, not the local hardware.
 - Storage Management:
   - The mediaserver attempts to automatically decide what storage to use.
-  - Filesystem types are filtered out if not on the [supported list][nxgithubstorage-link]. ZFS is not on that list, but it works.
+  - Filesystem types are filtered out if not on the [supported list][nxgithubstorage-link]. The list omits ZFS, but the mediaserver accepts it.
   - Mounted volumes are ignored if they share a mount device, even if logically separate. ZFS datasets each have their own device, so they are not affected.
   - Unwanted `Nx MetaVMS Media` directories are created on any discoverable writable storage.
   - Nx to fix: Eliminate the elaborate filesystem filter logic and use only the admin specified storage locations.
@@ -599,7 +599,7 @@ Mount `/config` is on device `ssdpool/appdata` and filesystem is `zfs`.\
 Mount `/media` is on device `nvrpool/nvr` and filesystem is `zfs`.\
 Mount `/archive` is on device `ssdpool/docker` and filesystem is `zfs`.
 
-In this case the devices are unique and `zfs` is supported, so all three mounts can be used, and nothing needs to be registered.
+In this case the devices are unique and the mediaserver accepts `zfs`, so all three mounts can be used, and nothing needs to be registered.
 
 Example output for UnRaid FUSE:
 
