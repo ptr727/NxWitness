@@ -519,7 +519,7 @@ services:
 
 - Licensing:
   - Camera recording license keys are activated and bound to hardware attributes of the host server collected by the `root-tool` that is required to run as `root`.
-  - Requiring the `root-tool` to run as root overly complicates running the `mediaserver` as a non-root user, and requires the container to run using `host` networking to not break the hardware license checks.
+  - Requiring the `root-tool` to run as root overly complicates running the `mediaserver` as a non-root user. The license checks also need a stable MAC address, see [Network Mode][network-mode].
   - Docker containers are supposed to be portable, and moving containers between hosts will break license activation.
   - Nx's own [`nxvms-docker`][nxgithubcompose-link] reference image [disabled `root-tool` in late 2025][nxvms-docker-roottool-link] by setting `ignoreRootTool=true` in `mediaserver.conf` and dropping their separate `root-tool` container. This trades hardware-ID license enforcement for a simpler unprivileged container. NxWitness does **not** follow this change, because licensed deployments would lose activation. This will be revisited only if Nx publishes a clearer official position on Docker licensing without `root-tool`.
   - This applies to the license keys the Pro edition uses. The [Enterprise edition][nxenterprise-link] uses monthly subscriptions instead.
@@ -527,7 +527,7 @@ services:
 - Storage Management:
   - The mediaserver attempts to automatically decide what storage to use.
   - Filesystem types are filtered out if not on the [supported list][nxgithubstorage-link]. ZFS is not on that list, but it works.
-  - Mounted volumes are ignored if backed by the same physical storage, even if logically separate.
+  - Mounted volumes are ignored if they share a mount device, even if logically separate. ZFS datasets each have their own device, so they are not affected.
   - Unwanted `Nx MetaVMS Media` directories are created on any discoverable writable storage.
   - Nx to fix: Eliminate the elaborate filesystem filter logic and use only the admin specified storage locations.
 - Configuration Files:
@@ -702,6 +702,7 @@ Licensed under the [MIT License][license]\
 [advanced-configuration]: #advanced-configuration
 [build-process]: #build-process
 [missing-storage]: #missing-storage
+[network-mode]: #network-mode
 [troubleshooting]: #troubleshooting
 
 <!-- Shields -->
