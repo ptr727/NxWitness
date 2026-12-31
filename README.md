@@ -355,7 +355,7 @@ E.g. for `libmy_plugin.so` and NxWitness:
 - Do not mount over the `plugins` directory itself, that hides the plugins installed by Nx.
 - Plugins load when the mediaserver starts. Enable an analytics plugin per camera in the desktop client.
 
-Verify that the plugin loaded by looking for `Loaded Server plugin` in the log:
+Verify that the plugin loaded by looking for `Loaded Server plugin` in the log. The log keeps lines from earlier starts, so check that the timestamp matches the latest start:
 
 ```shell
 docker exec "<container>" bash -c 'grep "my_plugin" "/opt/${COMPANY_NAME}/mediaserver/var/log/main.log"'
@@ -564,7 +564,7 @@ Confirm that all the mounted volumes are listed in the available storage locatio
 
 Enable [debug logging][nxdebuglogging-link] in the mediaserver:\
 Edit `mediaserver.conf`, set `logLevel=verbose`, restart the server.\
-Look for clues in `/config/var/log/main.log`.
+Look for clues in `/opt/${COMPANY_NAME}/mediaserver/var/log/main.log`.
 
 E.g.
 
