@@ -6,7 +6,8 @@ on:
   schedule:
     - cron: '0 4 * * *'
 
-# Workflow-only group (no -${{ github.ref }}): the task writes to the fixed codegen-main/codegen-develop branches regardless of the triggering ref, so a dispatch and the scheduled run must not race on them.
+# GOVERNANCE.md "Workflow YAML Conventions" Concurrency exception (5).
+# The fixed branches here are codegen-main and codegen-develop.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
