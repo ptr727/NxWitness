@@ -352,10 +352,10 @@ E.g. for `libmy_plugin.so` and NxWitness:
 - The directory in the container must have the same name as the library, without the `lib` prefix and the `.so` extension.
 - The directory must be directly below `plugins`. The mediaserver ignores a deeper or differently named directory, and logs no error.
 - Always mount the plugin read-only using `:ro`. The mediaserver uses a writable mount as a storage location, and creates media directories and databases in it.
-- Do not mount over the `plugins` directory itself, that hides the plugins installed by Nx.
+- Do not mount over the `plugins` directory itself. That hides the plugins installed by Nx.
 - Plugins load when the mediaserver starts. Enable an analytics plugin per camera in the desktop client.
 
-Verify that the plugin loaded by looking for `Loaded Server plugin` in the log. The log keeps lines from earlier starts, so check that the timestamp matches the latest start:
+Verify that the plugin loaded by looking for its `Loaded Server plugin` line in the log. A `Failed loading Server plugin` line gives the reason it did not load. The log keeps lines from earlier starts, so check that the timestamp matches the latest start:
 
 ```shell
 docker exec "<container>" bash -c 'grep "my_plugin" "/opt/${COMPANY_NAME}/mediaserver/var/log/main.log"'
@@ -368,7 +368,7 @@ mkdir -p /mnt/nxwitness/plugins/sample_analytics_plugin
 docker run --rm --entrypoint cat docker.io/ptr727/nxwitness-lsio:stable /opt/networkoptix/mediaserver/bin/plugins_optional/libsample_analytics_plugin.so > /mnt/nxwitness/plugins/sample_analytics_plugin/libsample_analytics_plugin.so
 ```
 
-Remove the sample plugin after testing, it generates fake objects on any camera it is enabled for.
+Remove the sample plugin after testing. It generates fake objects on any camera it is enabled for.
 
 ### Ports
 
