@@ -250,7 +250,7 @@ The project supports the following product variants:
 I ran DW Spectrum in my home lab on an Ubuntu Virtual Machine, and was looking for a way to run it in Docker. At the time Network Optix provided no support for Docker, but I did find the [The Home Repot NxWitness][thehomegithub-link] project, that inspired me to create this project.\
 I started with individual repositories for Nx Witness, Nx Meta, and DW Spectrum, but that soon became cumbersome with lots of duplication, and I combined all product flavors into this one project.
 
-Today Network Optix supports [Docker][nxdocker-link], and they publish [build scripts][nxgithubdocker-link], but they do not publish container images.
+Today Network Optix supports [Docker][nxdocker-link] as an experimental feature. They publish [build scripts][nxgithubdocker-link], and container images for each product in their [own registry][nxregistry-link]. Those images carry version-specific, per-architecture tags only, with no generic tag such as `latest`.
 
 ### Base Images
 
@@ -272,7 +272,7 @@ The [LinuxServer (LSIO)][lsio-link] base images provide valuable container funct
 - The LSIO images are based on [s6-overlay][s6overlay-link], are updated weekly, and LSIO [produces][lsiofleet-link] containers for many popular open source applications.
 - LSIO allows us to [specify][lsiopuid-link] the user account to use when running the mediaserver, while still running the `root-tool` as `root` (required for license enforcement).
 - Running as non-root is a [best practice][dockernonroot-link], and required if we need user specific permissions when accessing mapped volumes.
-- The [nxvms-docker][nxgithubcompose-link] project takes a different approach running a compose stack that runs the mediaserver in one instance under the `${COMPANY_NAME}` account, and the root-tool in a second instance under the `root` account, using a shared `/tmp` volume for socket IPC between the mediaserver and root-tool, but the user account `${COMPANY_NAME}` does not readily map to a user on the host system.
+- The [nxvms-docker][nxgithubcompose-link] project takes a different approach. It runs only the mediaserver, under the `${COMPANY_NAME}` account, and no longer runs the `root-tool`. That account does not readily map to a user on the host system.
 
 ## Installation
 
@@ -385,7 +385,7 @@ See [LSIO docs][lsiopuid-link] for usage of `PUID` and `PGID` that allow the med
 
 ### Network Mode
 
-Any network mode can be used, but due to the hardware bound licensing, `host` mode is [recommended][nxgithubnetworking-link].
+Any network mode can be used, but `host` mode is recommended with license keys. The keys are bound to hardware attributes that include the MAC address, which can [change][nxgithublicenses-link] in `bridge` mode.
 
 ## Examples
 
@@ -522,10 +522,11 @@ services:
   - Requiring the `root-tool` to run as root overly complicates running the `mediaserver` as a non-root user, and requires the container to run using `host` networking to not break the hardware license checks.
   - Docker containers are supposed to be portable, and moving containers between hosts will break license activation.
   - Nx's own [`nxvms-docker`][nxgithubcompose-link] reference image [disabled `root-tool` in late 2025][nxvms-docker-roottool-link] by setting `ignoreRootTool=true` in `mediaserver.conf` and dropping their separate `root-tool` container. This trades hardware-ID license enforcement for a simpler unprivileged container. NxWitness does **not** follow this change, because licensed deployments would lose activation. This will be revisited only if Nx publishes a clearer official position on Docker licensing without `root-tool`.
-  - Nx to fix: Associate licenses with the [Cloud Account][nxcloud-link] not the local hardware.
+  - This applies to the license keys the Pro edition uses. The [Enterprise edition][nxenterprise-link] uses monthly subscriptions instead.
+  - Nx to fix: Associate Pro licenses with a cloud account, not the local hardware.
 - Storage Management:
   - The mediaserver attempts to automatically decide what storage to use.
-  - Filesystem types are filtered out if not on the [supported list][nxgithubstorage-link].
+  - Filesystem types are filtered out if not on the [supported list][nxgithubstorage-link]. ZFS is not on that list, but it works.
   - Mounted volumes are ignored if backed by the same physical storage, even if logically separate.
   - Unwanted `Nx MetaVMS Media` directories are created on any discoverable writable storage.
   - Nx to fix: Eliminate the elaborate filesystem filter logic and use only the admin specified storage locations.
@@ -533,17 +534,10 @@ services:
   - `.conf` configuration files are located in a static `mediaserver/etc` location while `.ini` configuration files default to a user-account dependent location, e.g. `/home/${COMPANY_NAME}/.config/nx_ini`. The LSIO images use `/config/ini` instead.
   - There is no value in having a server use per-user configuration directories, and it is inconsistent to mix configuration file locations.
   - Nx to fix: Store all configuration files in `mediaserver/etc`.
-- Lifetime Upgrades:
-  - Nx is a cloud product, free to view, free upgrades, comes with ongoing costs of hosting, maintenance, and support, it is [unfeasible][nxcrunchbase-link] to sustain a business with ongoing costs using perpetual one-off licenses.
-  - My personal experience with [Digital Watchdog][digitalwatchdog-link] and their [Lifetime Upgrades and No Annual Agreements][dwupgrades-link] is an inflexible policy of three activations per license and you have to buy a new license, thus the "license lifetime" is a multiplier of the "hardware lifetime".
-  - Nx to fix: Yearly camera license renewals covering the cost of support and upgrades.
 - Archiving:
   - Nx makes no distinction between recording and archiving storage, archive is basically just a recording mirror without any capacity or retention benefit.
   - Recording storage is typically high speed low latency high cost low capacity SSD/NVMe arrays, while archival playback storage is very high capacity low cost magnetic media arrays.
   - Nx to fix: Implement something akin to archiving in [Milestone XProtect VMS][milestone-link] where recording storage is separate from long term archival storage.
-- Image Publication:
-  - Nx relies on end-users or projects like this one to create and publish Docker images.
-  - Nx to fix: Publish up-to-date images for all product variants and release channels.
 - Break-Fix-Version-Forward:
   - Nx product versions published via their releases API occasionally go backwards, e.g. `release`: v4.3 -> v5.0 -> v4.3.
   - Nx supports forward-only in-place upgrades, e.g. v4.3 to v5.0, but not v5.0 to v4.3.
@@ -603,7 +597,7 @@ Mount `/config` is on device `ssdpool/appdata` and filesystem is `zfs`.\
 Mount `/media` is on device `nvrpool/nvr` and filesystem is `zfs`.\
 Mount `/archive` is on device `ssdpool/docker` and filesystem is `zfs`.
 
-In this case the devices are unique and will not be filtered, but `zfs` is not supported and needs to be registered.
+In this case the devices are unique and `zfs` is supported, so all three mounts can be used, and nothing needs to be registered.
 
 Example output for UnRaid FUSE:
 
@@ -645,10 +639,10 @@ VERBOSE nx::vms::server::fs: /dev/sdb8 /archive btrfs - duplicate
 In this example the `/test` volume was accepted, but all other volumes on `/dev/sdb8` was ignored as duplicates.
 
 Add the required filesystem types in the [advanced configuration][advanced-configuration] menu.
-Edit the `additionalLocalFsTypes` option and add the required filesystem types, e.g. `fuse.shfs,btrfs,zfs`, restart the server.
+Edit the `additionalLocalFsTypes` option and add the required filesystem types, e.g. `fuse.shfs,btrfs`, restart the server.
 
 Alternatively call the configuration API directly:\
-`wget --ask-password --user=[username] --ca-certificate=[server-cert.pem] https://[hostname]:[port]/api/systemSettings?additionalLocalFsTypes=fuse.shfs,btrfs,zfs`
+`wget --ask-password --user="<username>" --ca-certificate="<server-cert.pem>" "https://<hostname>:<port>/api/systemSettings?additionalLocalFsTypes=fuse.shfs,btrfs"`
 
 The mediaserver presents a self-signed certificate, which a client validating against the system trust store rejects. `--ca-certificate` trusts that one certificate rather than switching validation off, so export the server's certificate once and point at the file. `--ask-password` prompts instead of taking the password as an argument, which keeps it out of the shell history and the process list. Do not reach for `--no-check-certificate` here: it sends the credentials over a connection nobody has authenticated, which an active man-in-the-middle can capture.
 
@@ -822,7 +816,6 @@ Licensed under the [MIT License][license]\
 [dwspectrumdownload-link]: https://dwspectrum.digital-watchdog.com/download/linux
 [dwspectrumreleasenotes-link]: https://digital-watchdog.com/DWSpectrum-Releasenote/DWSpectrum.html
 [dwspectrumreleases-link]: https://updates.vmsproxy.com/digitalwatchdog/releases.json
-[dwupgrades-link]: https://dwspectrum.com/upgrades/
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [getalicense-link]: https://support.networkoptix.com/hc/en-us/articles/8693698259607-Get-a-License-for-Developers
 [getstartedwithmeta-link]: https://www.networkoptix.com/nx-meta/get-started-with-meta
@@ -841,17 +834,16 @@ Licensed under the [MIT License][license]\
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
 [matrix-link]: https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs
 [microsoft-testing-platform-link]: https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro
-[milestone-link]: https://doc.milestonesys.com/latest/en-US/standard_features/sf_mc/sf_systemoverview/mc_storageandarchivingexplained.htm
+[milestone-link]: https://doc.milestonesys.com/en-US/bundle/doc1040_2025r3/page/content/standard_features/sf_mc/sf_systemoverview/mc_storageandarchivingexplained.htm
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [networkoptix-link]: https://www.networkoptix.com/
-[nxcloud-link]: https://www.networkoptix.com/nx-witness/nx-witness-cloud/
-[nxcrunchbase-link]: https://www.crunchbase.com/organization/network-optix
 [nxdebuglogging-link]: https://support.networkoptix.com/hc/en-us/articles/236033688-How-to-change-software-logging-level-and-how-to-get-logs
 [nxdocker-link]: https://support.networkoptix.com/hc/en-us/articles/360037973573-Docker
+[nxenterprise-link]: https://www.networkoptix.com/gen-6-enterprise
 [nxgithubcompose-link]: https://github.com/networkoptix/nxvms-docker/blob/master/docker-compose.yaml
 [nxgithubdocker-link]: https://github.com/networkoptix/nxvms-docker
-[nxgithubnetworking-link]: https://github.com/networkoptix/nxvms-docker#networking
-[nxgithubstorage-link]: https://github.com/networkoptix/nxvms-docker#notes-about-storage
+[nxgithublicenses-link]: https://github.com/networkoptix/nxvms-docker#licenses-considerations
+[nxgithubstorage-link]: https://github.com/networkoptix/nxvms-docker#storage-fs-types-support
 [nxgithubvolumes-link]: https://github.com/networkoptix/nxvms-docker#volumes-description
 [nxgo-link]: https://updates.networkoptix.com/nxgo
 [nxgobetadownload-link]: https://cloud.nxgo.io/download/betas/linux
@@ -864,6 +856,7 @@ Licensed under the [MIT License][license]\
 [nxmetadownload-link]: https://meta.nxvms.com/download/linux
 [nxmetareleases-link]: https://updates.vmsproxy.com/metavms/releases.json
 [nxossupport-link]: https://support.networkoptix.com/hc/en-us/articles/205313168-Nx-Witness-Operating-System-Support
+[nxregistry-link]: https://harbor.nxvms.dev/harbor/projects/3/repositories
 [nxreleasenotes-link]: https://support.networkoptix.com/hc/en-us/articles/360042751193-Current-and-Past-Releases-Downloads-Release-Notes
 [nxsupport-link]: https://support.networkoptix.com/hc/en-us/community/topics
 [nxvms-docker-roottool-link]: https://github.com/networkoptix/nxvms-docker/commit/4285f93
