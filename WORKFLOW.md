@@ -80,9 +80,6 @@ Legibility rules. Necessary but not sufficient: a perfectly styled workflow can 
   cancelled mid-release. A push the plan does not publish appends `github.run_id`, so it never replaces a
   pending publish (D7.1). Codegen keys on the workflow only (it writes fixed `codegen-*` branches).
 - **Shells.** Every multi-line bash `run:` starts with `set -Eeuo pipefail`.
-- **Conditionals.** Multi-line `if:` uses the folded scalar `if: >-`, which joins the wrapped source lines back
-  into one line. A literal block (`if: |`) evaluates the same, so this is a legibility rule rather than a
-  correctness one. D9.3 requires it regardless.
 - **Boolean inputs.** A boolean used by both `workflow_call` and `workflow_dispatch` is declared in both
   trigger blocks and compared against `true` and `'true'`.
 - **Reusable-workflow permissions.** Job-level `permissions:` are validated before `if:`, so even a skipped
@@ -566,11 +563,7 @@ guarantee with a `file:line` citation:
 - **D7:** the publisher group is ref-scoped with `cancel-in-progress: false`. The merge-bot keys on PR
   number, and codegen keys on the workflow. CI uses the standard group and the deletion guard. Every entry
   workflow declares `permissions: {}`, and each calling job grants its task's scope.
-- **D8/D9:** the merge-bot calls the hub's `merge-bot-task.yml` on `pull_request_target`, keyed on PR number,
-  with `delete-branch: true`; Dependabot auto-merges every tier; codegen dual-targets main+develop and its
-  hook regenerates only `Version.json`/`Matrix.json`; no date-badge, carried `-task.yml`,
-  `PUBLISH_ON_MERGE`, or `dorny/paths-filter`; actions and hub tasks SHA-pinned except `nbgv@master`;
-  names/shells/conditionals per section 2.
+- **D8/D9:** the merge-bot calls the hub's `merge-bot-task.yml` on `pull_request_target`, keyed on PR number, with `delete-branch: true`. Dependabot auto-merges every tier. Codegen dual-targets main+develop, and its hook regenerates only `Version.json`/`Matrix.json`. There is no date-badge, carried `-task.yml`, `PUBLISH_ON_MERGE`, or `dorny/paths-filter`. Actions and hub tasks are SHA-pinned except `nbgv@master`. Names and shells follow section 2, and a multi-line `if:` follows D9.3.
 
 ### 5B. End-to-end trace scenarios (deterministic from the YAML)
 
@@ -585,10 +578,10 @@ guarantee with a `file:line` citation:
 | S7 | `workflow_dispatch` re-run on `main` or `develop`, no new commits | release-create refreshed on dispatch, and skipped on any other event if the release exists. Docker re-pushed, with no duplicate release | D4.5 |
 | S8 | `workflow_dispatch` from a feature branch | the plan job fails with an `::error::` and every later job skips -> no publish | D4.1 |
 | S9 | merged dependency bump (any) | not a matrix-pin change, and merges don't publish -> **no release**. It ships in the next publish of its branch. On `main` that is the next schedule, qualifying pin push, or dispatch, and on `develop` only a `develop` dispatch | D4.1, D8.2 |
-| S10 | merged develop codegen PR (`Matrix.json` change on develop) | sync-only; the pin push is main-only -> **no publish** | D8.3 |
+| S10 | merged develop codegen PR (`Matrix.json` change on develop) | sync-only, since the pin push is main-only -> **no publish** | D8.3 |
 | S11 | PR with a CSharpier / format / unit-test failure | `validate` fails -> aggregator blocks the merge | D1.2, D1.3, D1.5 |
 | S12 | `version.json` floor bump merged | its PR smoke-builds (D1.1). Merges don't publish -> no immediate release. The new floor ships in the next publish | D3.3, D4.1 |
-| S13 | Dependabot semver-major NuGet bump | auto-merges on green like every other tier; a red check blocks it | D8.2 |
+| S13 | Dependabot semver-major NuGet bump | auto-merges on green like every other tier, and a red check blocks it | D8.2 |
 | S14 | branch deletion | a feature or bot branch deletion starts no CI run. A `develop` deletion starts one in which every job and the aggregator skip (`!github.event.deleted`), so nothing fails | D7.4 |
 | S15 | `develop` -> `main` promotion (merge commit) | a human merge does not publish, even when it changed `Matrix.json`. It ships in the next publish of `main`, including a qualifying bot pin push | D4.1, D8.1 |
 
@@ -604,10 +597,7 @@ Run the hub's `repo-config/configure.sh check "<owner>/<repo>" release` from a h
 
 ### Assessment
 
-The repo is conformant when every applicable 5A item passes and every applicable 5B scenario matches,
-corroborated by 5C where a live signal exists. The 5D configuration must also be in place. Procedure: **Audit** (5A + 5D) -> **Trace**
-(5B) -> **Probe** (5C, without publishing) -> **Verdict** with the failing guarantee(s) and the triggering
-input for each.
+The repo is conformant when every applicable 5A item passes and every applicable 5B scenario matches, corroborated by 5C where a live signal exists. The 5D configuration must also be in place. Procedure: **Audit** (5A + 5D) -> **Trace** (5B) -> **Probe** (5C, without publishing) -> **Verdict** with the failing guarantee(s) and the triggering input for each.
 
 ## 6. Repository configuration
 
