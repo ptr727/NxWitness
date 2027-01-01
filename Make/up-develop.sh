@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -Eeuo pipefail
+set -euo pipefail
 
 # Launch stack
 docker compose --file Test-develop.yml up --detach

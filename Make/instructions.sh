@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -Eeuo pipefail
+set -euo pipefail
 
 # Instructions
 echo "Ctrl-Click on links to launch web UI in browser"
