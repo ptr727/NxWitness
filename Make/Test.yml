@@ -81,6 +81,7 @@ services:
     image: test_nxgo
     container_name: nxgo-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -100,6 +101,7 @@ services:
     image: test_nxgo-lsio
     container_name: nxgo-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -117,6 +119,7 @@ services:
     image: test_nxmeta
     container_name: nxmeta-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -136,6 +139,7 @@ services:
     image: test_nxmeta-lsio
     container_name: nxmeta-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -153,6 +157,7 @@ services:
     image: test_nxwitness
     container_name: nxwitness-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -172,6 +177,7 @@ services:
     image: test_nxwitness-lsio
     container_name: nxwitness-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -189,6 +195,7 @@ services:
     image: test_dwspectrum
     container_name: dwspectrum-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -208,6 +215,7 @@ services:
     image: test_dwspectrum-lsio
     container_name: dwspectrum-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -225,6 +233,7 @@ services:
     image: test_wisenetwave
     container_name: wisenetwave-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge
@@ -244,6 +253,7 @@ services:
     image: test_wisenetwave-lsio
     container_name: wisenetwave-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
       - TZ=Americas/Los_Angeles
     network_mode: bridge

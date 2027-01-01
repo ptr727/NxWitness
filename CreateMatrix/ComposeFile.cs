@@ -158,6 +158,7 @@ internal static class ComposeFile
                 lsio
             ).ToLowerInvariant()}}-container
                 restart: unless-stopped
+                stop_grace_period: 120s
                 environment:
                   - TZ=Americas/Los_Angeles
                 network_mode: bridge

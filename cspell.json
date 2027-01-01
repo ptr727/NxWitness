@@ -111,6 +111,7 @@
     "koalaman",
     "lastbuild",
     "libasound",
+    "libgomp",
     "libmy",
     "libsample",
     "libsecret",

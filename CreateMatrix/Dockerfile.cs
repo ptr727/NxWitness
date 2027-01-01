@@ -157,6 +157,7 @@ internal static class DockerFile
                     gdb \
                     libasound2t64 \
                     libdrm2 \
+                    libgomp1 \
                     sudo \
                     unzip \
                     wget \
@@ -186,6 +187,7 @@ internal static class DockerFile
                     gdb \
                     libasound2t64 \
                     libdrm2 \
+                    libgomp1 \
                     unzip \
                     wget \
                 && apt-get clean \

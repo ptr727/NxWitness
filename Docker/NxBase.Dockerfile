@@ -14,6 +14,7 @@ RUN apt-get update \
         gdb \
         libasound2t64 \
         libdrm2 \
+        libgomp1 \
         sudo \
         unzip \
         wget \

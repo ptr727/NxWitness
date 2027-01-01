@@ -59,6 +59,9 @@ public sealed class ComposeFileTests
 
             testContents.Should().Contain("image: test_nxwitness");
             latestContents.Should().Contain("image: docker.io/ptr727/nxwitness:latest");
+
+            int serviceCount = ProductInfo.GetProductTypes().Count() * 2;
+            testContents.Split("stop_grace_period: 120s").Should().HaveCount(serviceCount + 1);
         }
         finally
         {
