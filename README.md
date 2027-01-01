@@ -106,12 +106,18 @@ See [Release History][history] for complete release notes and older versions.
 ```yaml
 # compose.yaml
 
+name: nxwitness-lsio-test
+
 # Test using non persistent docker volumes
 volumes:
-  test_nxwitness-lsio_config:
-  test_nxwitness-lsio_media:
-  test_nxwitness-lsio_backup:
-  test_nxwitness-lsio_analytics:
+  config:
+    name: nxwitness-lsio-test-config
+  media:
+    name: nxwitness-lsio-test-media
+  backup:
+    name: nxwitness-lsio-test-backup
+  analytics:
+    name: nxwitness-lsio-test-analytics
 
 services:
   nxwitness-lsio:
@@ -128,10 +134,10 @@ services:
       - TZ=America/Los_Angeles
     volumes:
       # Map to your real storage in production
-      - test_nxwitness-lsio_config:/config
-      - test_nxwitness-lsio_media:/media
-      - test_nxwitness-lsio_backup:/backup
-      - test_nxwitness-lsio_analytics:/analytics
+      - config:/config
+      - media:/media
+      - backup:/backup
+      - analytics:/analytics
     tmpfs:
       # Keep mediaserver's Unix socket and tmp files in RAM
       - /tmp:size=1g,mode=1777
@@ -151,15 +157,18 @@ docker compose down
 **Example of a service in production**:
 
 ```yaml
+name: nxmeta
+
 networks:
 
-  public_network: # External macvlan network
+  public-network: # External macvlan network
     name: ${PUBLIC_NETWORK_NAME}
     external: true
-  local_network: # External bridge network
+  local-network: # External bridge network
     name: ${LOCAL_NETWORK_NAME}
     external: true
-  stack_network: # Stack network
+  stack-network: # Stack network
+    name: nxmeta-stack-network
 
 
 services:
@@ -191,11 +200,11 @@ services:
     tmpfs: # Keep mediaserver's Unix socket and tmp files in RAM
       - /tmp:size=1g,mode=1777
     networks:
-      public_network:
+      public-network:
         ipv4_address: ${NXMETA_IP} # Static IP
         mac_address: ${NXMETA_MAC} # Static MAC
-      local_network:
-      stack_network:
+      local-network:
+      stack-network:
     labels:
       - traefik.enable=true # Traefik SSL proxy
       # Two-hostname pattern (DNS records configured externally, e.g.

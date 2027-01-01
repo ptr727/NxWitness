@@ -2,6 +2,8 @@ namespace CreateMatrix;
 
 internal static class ComposeFile
 {
+    private const string ProjectName = "nxwitness-test";
+
     public static async Task CreateAsync(
         DirectoryInfo makeDirectory,
         CancellationToken cancellationToken
@@ -54,8 +56,10 @@ internal static class ComposeFile
         // Compose file header
         StringBuilder stringBuilder = new();
         _ = stringBuilder.AppendLineLf(
-            """
+            $$"""
             # Compose file created by CreateMatrix, do not modify by hand
+
+            name: {{ProjectName}}
 
             """
         );
@@ -91,26 +95,31 @@ internal static class ComposeFile
         return stringBuilder.ToString();
     }
 
-    private static string CreateVolume(ProductInfo.ProductType productType, bool lsio) =>
-        lsio
-            ? $$"""
-                  # Dockerfile : {{ProductInfo.GetDocker(productType, lsio)}}
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_config:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_media:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_backup:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_analytics:
+    private static string CreateVolume(ProductInfo.ProductType productType, bool lsio)
+    {
+        string[] volumes = lsio
+            ? ["config", "media", "backup", "analytics"]
+            : ["etc", "ini", "var", "media", "backup", "analytics"];
 
-                """
-            : $$"""
-                  # Dockerfile : {{ProductInfo.GetDocker(productType, lsio)}}
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_etc:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_ini:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_var:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_media:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_backup:
-                  test_{{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}}_analytics:
+        StringBuilder stringBuilder = new();
+        _ = stringBuilder.AppendLineLf(
+            $"  # Dockerfile : {ProductInfo.GetDocker(productType, lsio)}"
+        );
+        foreach (string volume in volumes)
+        {
+            string key = GetVolumeKey(productType, lsio, volume);
+            _ = stringBuilder.AppendLineLf($"  {key}:");
+            _ = stringBuilder.AppendLineLf($"    name: {ProjectName}-{key}");
+        }
 
-                """;
+        return stringBuilder.ToString();
+    }
+
+    private static string GetVolumeKey(
+        ProductInfo.ProductType productType,
+        bool lsio,
+        string volume
+    ) => $"{ProductInfo.GetDocker(productType, lsio).ToLowerInvariant()}-{volume}";
 
     private static string CreateServices(string? label)
     {
@@ -171,22 +180,10 @@ internal static class ComposeFile
         {
             service += $$"""
                     volumes:
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_config:/config
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_media:/media
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_backup:/backup
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_analytics:/analytics
+                      - {{GetVolumeKey(productType, lsio, "config")}}:/config
+                      - {{GetVolumeKey(productType, lsio, "media")}}:/media
+                      - {{GetVolumeKey(productType, lsio, "backup")}}:/backup
+                      - {{GetVolumeKey(productType, lsio, "analytics")}}:/analytics
 
                 """;
         }
@@ -194,36 +191,18 @@ internal static class ComposeFile
         {
             service += $$"""
                     volumes:
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_etc:/opt/{{ProductInfo.GetCompany(
+                      - {{GetVolumeKey(productType, lsio, "etc")}}:/opt/{{ProductInfo.GetCompany(
                     productType
                 ).ToLowerInvariant()}}/mediaserver/etc
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_ini:/home/{{ProductInfo.GetCompany(
+                      - {{GetVolumeKey(productType, lsio, "ini")}}:/home/{{ProductInfo.GetCompany(
                     productType
                 ).ToLowerInvariant()}}/.config/nx_ini
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_var:/opt/{{ProductInfo.GetCompany(
+                      - {{GetVolumeKey(productType, lsio, "var")}}:/opt/{{ProductInfo.GetCompany(
                     productType
                 ).ToLowerInvariant()}}/mediaserver/var
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_media:/media
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_backup:/backup
-                      - test_{{ProductInfo.GetDocker(
-                    productType,
-                    lsio
-                ).ToLowerInvariant()}}_analytics:/analytics
+                      - {{GetVolumeKey(productType, lsio, "media")}}:/media
+                      - {{GetVolumeKey(productType, lsio, "backup")}}:/backup
+                      - {{GetVolumeKey(productType, lsio, "analytics")}}:/analytics
 
                 """;
         }
