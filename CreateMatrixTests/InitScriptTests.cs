@@ -116,7 +116,7 @@ public sealed class InitScriptTests
         result
             .Calls.Should()
             .Contain(
-                $"sudo /usr/bin/chown --recursive {Company}:{Company} /opt/{Company}/mediaserver/etc"
+                $"sudo --non-interactive /usr/bin/chown --recursive {Company}:{Company} /opt/{Company}/mediaserver/etc"
             );
         result.Output.Should().Contain("Launching mediaserver");
         result
