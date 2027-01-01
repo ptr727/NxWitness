@@ -1,4 +1,7 @@
 #!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+set -Eeuo pipefail
 
 # The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
 # Raise the soft limit here as svc-nx-mediaserver does, to the hard limit where that is lower
@@ -9,4 +12,4 @@ fi
 # Run root-tool as root
 # The root-tool is required to get DMI information when not running mediaserver as root
 echo "Launching root-tool"
-exec /opt/${COMPANY_NAME}/mediaserver/bin/root-tool
+exec "/opt/${COMPANY_NAME}/mediaserver/bin/root-tool"
