@@ -68,8 +68,8 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
 [arm64request-link]: https://github.com/ptr727/NxWitness/issues/131
 [dockerinstall-link]: https://docs.docker.com/engine/install/
 [filedepends-link]: https://github.com/ptr727/NxWitness/issues/142
-[hanwhavision-link]: https://hanwhavisionamerica.com/
-[hanwhawave-link]: https://wavevms.com/
+[hanwhavision-link]: https://www.hanwhavision.com/us/
+[hanwhawave-link]: https://www.hanwhavision.com/us/products/product-details/Wisenet-WAVE
 [nxgo-link]: https://www.networkoptix.com/nx-go
 [nxgopr-link]: https://github.com/ptr727/NxWitness/pull/172
 [nxossupport-link]: https://support.networkoptix.com/hc/en-us/articles/205313168-Nx-Witness-Operating-System-Support
