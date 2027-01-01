@@ -1,5 +1,11 @@
 #!/usr/bin/with-contenv bash
 
+# The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
+# Raise both processes' soft limit here, to the hard limit where that is lower
+if [[ "$(ulimit -Sn)" -lt 32000 ]]; then
+    ulimit -Sn 32000 || ulimit -Sn "$(ulimit -Hn)"
+fi
+
 # Run mediaserver as ${COMPANY_NAME} user
 echo "Launching mediaserver"
 exec s6-setuidgid ${COMPANY_NAME} /bin/bash -c '/opt/${COMPANY_NAME}/mediaserver/bin/mediaserver -e'

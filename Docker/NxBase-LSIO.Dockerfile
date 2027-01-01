@@ -12,6 +12,7 @@ RUN apt-get update \
     && apt-get install --no-install-recommends --yes \
         ca-certificates \
         gdb \
+        libasound2t64 \
         libdrm2 \
         unzip \
         wget \

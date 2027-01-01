@@ -6,6 +6,8 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
 
 - Version 2.15:
   - Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+  - Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for.
+  - Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
   - Build, CI, and repository tooling changes.
 - Version 2.14:
   - Fixed an LSIO permissions race where the startup `chown` could run before the `PUID`/`PGID` remap, leaving `/config` and `/media` owned by the wrong user and breaking media writes.

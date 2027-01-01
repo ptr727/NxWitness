@@ -92,6 +92,8 @@ The images are rebuilt and published weekly on Monday, on demand, or when an aut
 **Summary**:
 
 - Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+- Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for.
+- Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
 - Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
