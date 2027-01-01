@@ -1,5 +1,11 @@
 #!/bin/bash
 
+# The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
+# Raise both processes' soft limit here, to the hard limit where that is lower
+if [[ "$(ulimit -Sn)" -lt 32000 ]]; then
+    ulimit -Sn 32000 || ulimit -Sn "$(ulimit -Hn)"
+fi
+
 # Launch the root-tool as root in the background using &
 echo "Launching root-tool"
 sudo "/opt/${COMPANY_NAME}/mediaserver/bin/root-tool" &

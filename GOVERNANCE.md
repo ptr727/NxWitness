@@ -335,7 +335,7 @@ Every repo's GitHub repository details (the About panel) follow a fixed conventi
 - [`OPERATIONS.md`](./OPERATIONS.md): how this repo is run, verified locally, and debugged.
 - [`CreateMatrix/`](./CreateMatrix/): the codegen console app that reads upstream product versions and writes this repo's Dockerfiles, Compose files, and build matrix. Not a shipped package.
 - [`CreateMatrixTests/`](./CreateMatrixTests/): its xUnit test project.
-- [`Docker/`](./Docker/): the generated per-product Dockerfiles, the hand-written base images they derive from, and the s6-overlay service tree.
+- [`Docker/`](./Docker/): the generated per-product Dockerfiles, the generated base image Dockerfiles they derive from, and the s6-overlay service tree.
 - [`Make/`](./Make/): the codegen inputs and outputs (`Version.json`, `Matrix.json`) plus the generated Compose files and the scripts that drive them.
 - [`Samples/`](./Samples/): captured upstream API responses used as test fixtures.
 - [`Unraid/`](./Unraid/): the Unraid community-application templates.

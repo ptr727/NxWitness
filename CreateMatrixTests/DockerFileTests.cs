@@ -135,6 +135,83 @@ public sealed class DockerFileTests
         }
     }
 
+    [Fact]
+    public async Task Create_KeepsOpenFileLimitThroughSudoForStandardOnly()
+    {
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
+        try
+        {
+            await DockerFile
+                .CreateAsync(
+                    CreateProducts(),
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            foreach (ProductInfo.ProductType productType in ProductInfo.GetProductTypes())
+            {
+                string standardContents = await File.ReadAllTextAsync(
+                        Path.Combine(
+                            tempDirectory.FullName,
+                            $"{ProductInfo.GetDocker(productType, false)}.Dockerfile"
+                        ),
+                        TestContext.Current.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+                string lsioContents = await File.ReadAllTextAsync(
+                        Path.Combine(
+                            tempDirectory.FullName,
+                            $"{ProductInfo.GetDocker(productType, true)}.Dockerfile"
+                        ),
+                        TestContext.Current.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+
+                standardContents
+                    .Should()
+                    .Contain("mediaserver/bin/root-tool rlimit_nofile=user\" >> /etc/sudoers.d/");
+                lsioContents.Should().NotContain("rlimit_nofile");
+            }
+        }
+        finally
+        {
+            TestDirectories.DeleteTempDirectory(tempDirectory);
+        }
+    }
+
+    [Theory]
+    [InlineData("NxBase.Dockerfile")]
+    [InlineData("NxBase-LSIO.Dockerfile")]
+    public async Task Create_InstallsPluginLibrariesInBaseImages(string fileName)
+    {
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
+        try
+        {
+            await DockerFile
+                .CreateAsync(
+                    CreateProducts(),
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            string contents = await File.ReadAllTextAsync(
+                    Path.Combine(tempDirectory.FullName, fileName),
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            contents.Should().Contain(" libasound2t64 ").And.Contain(" libgomp1 ");
+        }
+        finally
+        {
+            TestDirectories.DeleteTempDirectory(tempDirectory);
+        }
+    }
+
     private static List<ProductInfo> CreateProducts()
     {
         List<ProductInfo> products = [];
