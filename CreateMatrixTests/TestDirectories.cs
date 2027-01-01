@@ -1,3 +1,6 @@
+using System.Threading;
+using System.Threading.Tasks;
+
 namespace CreateMatrixTests;
 
 internal static class TestDirectories
@@ -29,5 +32,27 @@ internal static class TestDirectories
         throw new FileNotFoundException(
             "The repository root holding NxWitness.slnx was not found."
         );
+    }
+
+    public static async Task WriteStubAsync(
+        DirectoryInfo directory,
+        string name,
+        string content,
+        CancellationToken cancellationToken
+    )
+    {
+        string stub = Path.Combine(directory.FullName, name);
+        await File.WriteAllTextAsync(
+            stub,
+            content.ReplaceLineEndings("\n") + "\n",
+            cancellationToken
+        );
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(
+                stub,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+            );
+        }
     }
 }

@@ -30,15 +30,11 @@ public sealed class BuildScriptTests
         Process? loop = null;
         try
         {
-            string docker = Path.Combine(stubDirectory.FullName, "docker");
-            await File.WriteAllTextAsync(
-                docker,
-                StubDocker.ReplaceLineEndings("\n") + "\n",
+            await TestDirectories.WriteStubAsync(
+                stubDirectory,
+                "docker",
+                StubDocker,
                 cancellationToken
-            );
-            File.SetUnixFileMode(
-                docker,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
             );
 
             ProcessStartInfo startInfo = new("setsid")

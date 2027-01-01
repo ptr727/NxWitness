@@ -26,20 +26,21 @@ public sealed class InitScriptTests
     private sealed record ScriptResult(int ExitCode, string Error, string[] Calls);
 
     [Theory]
-    [InlineData("init-nx-permissions", "chown")]
-    [InlineData("init-nx-relocate", "chown")]
-    [InlineData("init-nx-relocate", "mkdir")]
-    [InlineData("init-nx-relocate", "rm")]
-    [InlineData("init-nx-relocate", "ln")]
+    [InlineData("init-nx-permissions", "chown", "change ownership")]
+    [InlineData("init-nx-relocate", "chown", "change ownership")]
+    [InlineData("init-nx-relocate", "mkdir", "create /config/var")]
+    [InlineData("init-nx-relocate", "rm", "link")]
+    [InlineData("init-nx-relocate", "ln", "link")]
     public async Task InitScript_WarnsAndSucceedsWhenAChangeIsRefused(
         string script,
-        string refusedCommand
+        string refusedCommand,
+        string refusedChange
     )
     {
         ScriptResult result = await RunScriptAsync(script, refusedCommand, "/", Company);
 
         result.ExitCode.Should().Be(0);
-        result.Error.Should().Contain("Warning: failed to");
+        result.Error.Should().Contain($"Warning: failed to {refusedChange}");
         result
             .Calls.Should()
             .Contain(call => call.StartsWith(refusedCommand + " ", StringComparison.Ordinal));
@@ -113,13 +114,19 @@ public sealed class InitScriptTests
 
         CancellationToken cancellationToken = TestContext.Current.CancellationToken;
         DirectoryInfo stubDirectory = TestDirectories.CreateTempDirectory();
+        Process? process = null;
         try
         {
             foreach (string command in (string[])["chown", "mkdir", "rm", "ln"])
             {
-                await WriteStubAsync(stubDirectory, command, StubChange, cancellationToken);
+                await TestDirectories.WriteStubAsync(
+                    stubDirectory,
+                    command,
+                    StubChange,
+                    cancellationToken
+                );
             }
-            await WriteStubAsync(stubDirectory, "awk", StubAwk, cancellationToken);
+            await TestDirectories.WriteStubAsync(stubDirectory, "awk", StubAwk, cancellationToken);
             string calls = Path.Combine(stubDirectory.FullName, "calls");
             await File.WriteAllTextAsync(calls, "", cancellationToken);
             await File.WriteAllTextAsync(
@@ -150,7 +157,7 @@ public sealed class InitScriptTests
                 startInfo.Environment["COMPANY_NAME"] = companyName;
             }
 
-            using Process? process = Process.Start(startInfo);
+            process = Process.Start(startInfo);
             process.Should().NotBeNull();
             Task<string> output = process.StandardOutput.ReadToEndAsync(cancellationToken);
             Task<string> error = process.StandardError.ReadToEndAsync(cancellationToken);
@@ -164,29 +171,14 @@ public sealed class InitScriptTests
         }
         finally
         {
+            // A script outliving its stubs would run the real commands
+            if (process is { HasExited: false })
+            {
+                process.Kill(true);
+                await process.WaitForExitAsync(CancellationToken.None);
+            }
+            process?.Dispose();
             TestDirectories.DeleteTempDirectory(stubDirectory);
-        }
-    }
-
-    private static async Task WriteStubAsync(
-        DirectoryInfo directory,
-        string name,
-        string content,
-        CancellationToken cancellationToken
-    )
-    {
-        string stub = Path.Combine(directory.FullName, name);
-        await File.WriteAllTextAsync(
-            stub,
-            content.ReplaceLineEndings("\n") + "\n",
-            cancellationToken
-        );
-        if (!OperatingSystem.IsWindows())
-        {
-            File.SetUnixFileMode(
-                stub,
-                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
-            );
         }
     }
 }

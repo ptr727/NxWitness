@@ -70,6 +70,6 @@ if ! grep -q "^currentOsVariantOverride=" "${MEDIASERVER_CONF}" 2>/dev/null; the
         echo "Added currentOsVariantOverride=docker to ${MEDIASERVER_CONF}"
         ChangeOwner "${MEDIASERVER_CONF}"
     else
-        echo "Warning: failed to write ${MEDIASERVER_CONF} — check that the /config mount is writable" >&2
+        echo "Warning: failed to write ${MEDIASERVER_CONF}, check that the mount holding it is writable" >&2
     fi
 fi
