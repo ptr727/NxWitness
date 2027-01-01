@@ -94,6 +94,7 @@ The images are rebuilt and published weekly on Monday, on demand, or when an aut
 - The LSIO images now read `.ini` files from `/config/ini`. Check any file already there before updating, since it was ignored before and now takes effect.
 - The mediaserver can open 32000 files, up from Docker's usual default of 1024.
 - Added the libraries that the USB camera plugin and the bundled AI plugin were missing.
+- External plugins can be mounted into the images, see [External Plugins](#external-plugins).
 - The Compose files and examples now allow 120 seconds for a clean stop. Recreate existing containers with this setting.
 
 See [Release History][history] for complete release notes and older versions.
@@ -256,7 +257,7 @@ The project supports the following product variants:
 I ran DW Spectrum in my home lab on an Ubuntu Virtual Machine, and was looking for a way to run it in Docker. At the time Network Optix provided no support for Docker, but I did find the [The Home Repot NxWitness][thehomegithub-link] project, that inspired me to create this project.\
 I started with individual repositories for Nx Witness, Nx Meta, and DW Spectrum, but that soon became cumbersome with lots of duplication, and I combined all product flavors into this one project.
 
-Today Network Optix supports [Docker][nxdocker-link] as an experimental feature. They publish [build scripts][nxgithubdocker-link], and container images for each product in their [own registry][nxregistry-link]. Those images carry version-specific, per-architecture tags only, with no generic tag such as `latest`.
+Today Network Optix supports [Docker][nxdocker-link] as an experimental feature. They publish [build scripts][nxgithubdocker-link], and container images for each product in the [Nx image registry][nxregistry-link]. Those images carry version-specific, per-architecture tags. Only the Nx Meta image also has a `latest` tag.
 
 ### Base Images
 
