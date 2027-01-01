@@ -4,12 +4,15 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
 
 ## Release History
 
+- Version 2.16:
+  - **Check before updating:** the LSIO images now read `.ini` files from `/config/ini`. Earlier versions ignored that directory, so any `.ini` file already there takes effect after updating. The non-LSIO images are not affected.
+  - Raised the open-file limit of the mediaserver and `root-tool` from Docker's usual default of 1024 to the 32000 the mediaserver asks for. A lower hard limit on the container still caps it, and a higher limit is kept.
+  - Added the `libasound2t64` package. The USB camera plugin failed to load without it.
+  - Added the `libgomp1` package. The bundled AI plugin needs it to use AI runtimes.
+  - Added a 120 second stop timeout to the Compose files and examples. Docker's default of 10 seconds can kill the mediaserver before it shuts down cleanly. Recreate existing containers with the setting, or change "Docker Stop Timeout" in the Docker settings on Unraid.
+  - Fixed the timezone name in the generated test Compose files, which ran those containers on UTC.
+  - Documented that the `no-new-privileges` security option stops `root-tool` in the non-LSIO images.
 - Version 2.15:
-  - Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
-  - Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for. A lower hard limit on the container still caps it.
-  - Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
-  - Added the `libgomp1` package that the bundled AI plugin needs to use AI runtimes.
-  - Added a 120 second stop timeout to the Compose files and examples. Recreate an existing container with it to give the mediaserver time to stop cleanly.
   - Build, CI, and repository tooling changes.
 - Version 2.14:
   - Fixed an LSIO permissions race where the startup `chown` could run before the `PUID`/`PGID` remap, leaving `/config` and `/media` owned by the wrong user and breaking media writes.
