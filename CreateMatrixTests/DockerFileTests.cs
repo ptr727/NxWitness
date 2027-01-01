@@ -172,7 +172,12 @@ public sealed class DockerFileTests
                 standardContents
                     .Should()
                     .Contain("mediaserver/bin/root-tool rlimit_nofile=user\" >> /etc/sudoers.d/");
-                lsioContents.Should().NotContain("rlimit_nofile");
+                standardContents
+                    .Should()
+                    .Contain(
+                        "NOPASSWD: /usr/bin/chown --recursive ${COMPANY_NAME}\\:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc\" >> /etc/sudoers.d/"
+                    );
+                lsioContents.Should().NotContain("rlimit_nofile").And.NotContain("sudoers");
             }
         }
         finally

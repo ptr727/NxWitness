@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -Eeuo pipefail
+
 # The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
 # Raise both processes' soft limit here, to the hard limit where that is lower
 if [[ "$(ulimit -Sn)" -lt 32000 ]]; then
@@ -9,6 +11,14 @@ fi
 # Launch the root-tool as root in the background using &
 echo "Launching root-tool"
 sudo "/opt/${COMPANY_NAME}/mediaserver/bin/root-tool" &
+
+# Docker creates a missing bind mount source owned by root, and sudo allows only this exact chown
+MEDIASERVER_ETC="/opt/${COMPANY_NAME}/mediaserver/etc"
+if [[ ! -w "${MEDIASERVER_ETC}" || (-e "${MEDIASERVER_ETC}/mediaserver.conf" && ! -w "${MEDIASERVER_ETC}/mediaserver.conf") ]]; then
+    echo "Changing ownership on ${MEDIASERVER_ETC}"
+    sudo --non-interactive /usr/bin/chown --recursive "${COMPANY_NAME}:${COMPANY_NAME}" "${MEDIASERVER_ETC}" ||
+        echo "Warning: failed to change ownership on ${MEDIASERVER_ETC}, continuing" >&2
+fi
 
 # Tell mediaserver it is running under Docker so it reports its OS variant correctly
 # https://github.com/networkoptix/nxvms-docker/commit/54bbd16
