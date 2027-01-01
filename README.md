@@ -106,12 +106,18 @@ See [Release History][history] for complete release notes and older versions.
 ```yaml
 # compose.yaml
 
-# Test using non persistent docker volumes
+name: nxwitness-lsio-test
+
+# Test using Docker volumes, which are kept until removed
 volumes:
-  test_nxwitness-lsio_config:
-  test_nxwitness-lsio_media:
-  test_nxwitness-lsio_backup:
-  test_nxwitness-lsio_analytics:
+  config:
+    name: nxwitness-lsio-test-config
+  media:
+    name: nxwitness-lsio-test-media
+  backup:
+    name: nxwitness-lsio-test-backup
+  analytics:
+    name: nxwitness-lsio-test-analytics
 
 services:
   nxwitness-lsio:
@@ -128,10 +134,10 @@ services:
       - TZ=America/Los_Angeles
     volumes:
       # Map to your real storage in production
-      - test_nxwitness-lsio_config:/config
-      - test_nxwitness-lsio_media:/media
-      - test_nxwitness-lsio_backup:/backup
-      - test_nxwitness-lsio_analytics:/analytics
+      - config:/config
+      - media:/media
+      - backup:/backup
+      - analytics:/analytics
     tmpfs:
       # Keep mediaserver's Unix socket and tmp files in RAM
       - /tmp:size=1g,mode=1777
@@ -144,22 +150,25 @@ docker compose up --detach
 # Open your web browser on the local machine port 7203
 echo "Nx Witness LSIO:" "https://$HOSTNAME:7203/"
 
-# Shut the service down
+# Shut the service down, add --volumes to also delete its volumes
 docker compose down
 ```
 
 **Example of a service in production**:
 
 ```yaml
+name: nxmeta
+
 networks:
 
-  public_network: # External macvlan network
+  public-network: # External macvlan network
     name: ${PUBLIC_NETWORK_NAME}
     external: true
-  local_network: # External bridge network
+  local-network: # External bridge network
     name: ${LOCAL_NETWORK_NAME}
     external: true
-  stack_network: # Stack network
+  stack-network: # Stack network
+    name: nxmeta-stack-network
 
 
 services:
@@ -191,11 +200,11 @@ services:
     tmpfs: # Keep mediaserver's Unix socket and tmp files in RAM
       - /tmp:size=1g,mode=1777
     networks:
-      public_network:
+      public-network:
         ipv4_address: ${NXMETA_IP} # Static IP
         mac_address: ${NXMETA_MAC} # Static MAC
-      local_network:
-      stack_network:
+      local-network:
+      stack-network:
     labels:
       - traefik.enable=true # Traefik SSL proxy
       # Two-hostname pattern (DNS records configured externally, e.g.
@@ -254,8 +263,9 @@ The project supports the following product variants:
 
 ### Introduction
 
-I ran DW Spectrum in my home lab on an Ubuntu Virtual Machine, and was looking for a way to run it in Docker. At the time Network Optix provided no support for Docker, but I did find the [The Home Repot NxWitness][thehomegithub-link] project, that inspired me to create this project.\
-I started with individual repositories for Nx Witness, Nx Meta, and DW Spectrum, but that soon became cumbersome with lots of duplication, and I combined all product flavors into this one project.
+I ran DW Spectrum in my home lab on an Ubuntu Virtual Machine, and wanted to run it in Docker. At the time Network Optix provided no support for Docker. I did find [The Home Repot NxWitness][thehomegithub-link] project, which inspired me to create this project.
+
+I started with individual repositories for Nx Witness, Nx Meta, and DW Spectrum. That soon became cumbersome with lots of duplication, and I combined all product flavors into this one project.
 
 Today Network Optix supports [Docker][nxdocker-link] as an experimental feature. They publish [build scripts][nxgithubdocker-link], and container images for each product in the [Nx image registry][nxregistry-link]. Those images carry version-specific, per-architecture tags. Only the Nx Meta image also has a `latest` tag.
 
@@ -336,6 +346,8 @@ The LSIO images [re-link][init-nx-relocate] various internal paths to `/config`.
   - `/config/ini` : Additional configuration, set as the `.ini` file location using `NX_INI_DIR`.
   - `/opt/${COMPANY_NAME}/mediaserver/var` links to `/config/var` : State and logs.
 - `/media` : Recording files.
+- `/backup` : Backup recording files.
+- `/analytics` : Analytics data.
 
 ### Non-LSIO Volumes
 
@@ -345,6 +357,8 @@ The non-LSIO images must be mapped directly to the installed paths, refer to the
 - `/home/${COMPANY_NAME}/.config/nx_ini` : Additional configuration.
 - `/opt/${COMPANY_NAME}/mediaserver/var` : State and logs.
 - `/media` : Recording files.
+- `/backup` : Backup recording files.
+- `/analytics` : Analytics data.
 
 ### External Plugins
 
@@ -476,7 +490,7 @@ services:
   - [Release Notes][nxwitnessreleasenotes-link]
 - Nx Meta:
   - [Releases JSON API][nxmetareleases-link]
-  - [Signup for Nx Meta][getstartedwithmeta-link]
+  - [How to Get a Build][nxmetabuild-link]
   - [Request Developer Licenses][getalicense-link]
   - [Downloads][nxmetadownload-link]
   - [Beta Downloads][nxmetabetadownload-link]
@@ -554,8 +568,8 @@ services:
   - Nx product versions published via their releases API occasionally go backwards, e.g. `release`: v4.3 -> v5.0 -> v4.3.
   - Nx supports forward-only in-place upgrades, e.g. v4.3 to v5.0, but not v5.0 to v4.3.
   - Publishing generic tags, e.g. `latest`, using a version that regresses, e.g. v4.3 -> v5.0 -> v4.3 breaks deployments, see [Issue #62][issue-62-link] for details.
-  - `CreateMatrix` tooling keeps track of published versions, and prevents version regression of generic `latest`, `rc` and `beta` tags.
-  - Nx to fix: Release break-fix-version-forward only via release API's.
+  - `CreateMatrix` tooling keeps track of published versions, and prevents version regression of generic `stable`, `latest`, `rc`, and `beta` tags.
+  - Nx to fix: Release break-fix-version-forward only via release APIs.
 
 ## Troubleshooting
 
@@ -581,18 +595,18 @@ VERBOSE nx::vms::server::fs: /dev/sdb8 /media btrfs - duplicate
 DEBUG QnStorageSpaceRestHandler(0x7f85043b0b00): Return 0 storages and 1 protocols
 ```
 
-Get a list of the mapped volume mounts in the running container, and verify that `/config` and `/media` are listed in the `Mounts` section:
+Get a list of the mapped volume mounts in the running container, and verify that each one is listed in the `Mounts` section. For the LSIO images that includes `/config` and `/media`:
 
 ```shell
 docker ps --no-trunc
-docker container inspect [containername]
+docker container inspect "<container>"
 ```
 
-Launch a shell in the running container and get a list of filesystems mounts:
+Launch a shell in the running container and get a list of filesystem mounts:
 
 ```shell
 docker ps --no-trunc
-docker exec --interactive --tty [containername] /bin/bash
+docker exec --interactive --tty "<container>" /bin/bash
 cat /proc/mounts
 exit
 ```
@@ -611,7 +625,7 @@ Mount `/archive` is on device `ssdpool/docker` and filesystem is `zfs`.
 
 In this case the devices are unique and the mediaserver accepts `zfs`, so all three mounts can be used, and nothing needs to be registered.
 
-Example output for UnRaid FUSE:
+Example output for Unraid FUSE:
 
 ```shell
 shfs /config fuse.shfs rw,nosuid,nodev,noatime,user_id=0,group_id=0,allow_other 0 0
@@ -619,7 +633,7 @@ shfs /media fuse.shfs rw,nosuid,nodev,noatime,user_id=0,group_id=0,allow_other 0
 shfs /archive fuse.shfs rw,nosuid,nodev,noatime,user_id=0,group_id=0,allow_other 0 0
 ```
 
-In this case there are two issues, the device is `/shfs` for all three mounts and will be filtered, and the filesystem type is `fuse.shfs` that is not supported and needs to be registered.
+In this case there are two issues. The device is `shfs` for all three mounts, and a mount that repeats an accepted device can be filtered as a duplicate. The filesystem type is `fuse.shfs`, which is not supported and needs to be registered.
 
 Log file output for Unraid FUSE:
 
@@ -629,8 +643,8 @@ VERBOSE nx::vms::server::fs: shfs /media fuse.shfs - added
 VERBOSE nx::vms::server::fs: shfs /archive fuse.shfs - duplicate
 ```
 
-The `/archive` mount is classified as a duplicate and ignored, map just `/media`, do not map `/archive`.\
-Alternative use the "Unassigned Devices" plugin and dedicate e.g. a XFS formatted SSD drive to `/media` and/or `/config`.
+The `/archive` mount is classified as a duplicate and ignored. Map just `/media`, and do not map `/archive` at all.\
+Alternatively, use the "Unassigned Devices" plugin. Dedicate e.g. an XFS formatted SSD drive to `/media` and/or `/config`.
 
 Example output for Unraid BTRFS:
 
@@ -648,7 +662,7 @@ VERBOSE nx::vms::server::fs: /dev/sdb8 /media btrfs - duplicate
 VERBOSE nx::vms::server::fs: /dev/sdb8 /archive btrfs - duplicate
 ```
 
-In this example the `/test` volume was accepted, but all other volumes on `/dev/sdb8` was ignored as duplicates.
+In this example the `/test` volume was accepted, but all other volumes on `/dev/sdb8` were ignored as duplicates.
 
 Add the required filesystem types in the [advanced configuration][advanced-configuration] menu.
 Edit the `additionalLocalFsTypes` option and add the required filesystem types, e.g. `fuse.shfs,btrfs`, restart the server.
@@ -826,11 +840,10 @@ Licensed under the [MIT License][license]\
 [dwspectrumreleases-link]: https://updates.vmsproxy.com/digitalwatchdog/releases.json
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [getalicense-link]: https://support.networkoptix.com/hc/en-us/articles/8693698259607-Get-a-License-for-Developers
-[getstartedwithmeta-link]: https://www.networkoptix.com/nx-meta/get-started-with-meta
 [github-actions-docs-link]: https://docs.github.com/en/actions
 [github-actions-link]: https://github.com/actions
 [github-copilot-link]: https://github.com/features/copilot
-[hanwhavision-link]: https://hanwhavisionamerica.com/
+[hanwhavision-link]: https://www.hanwhavision.com/us/
 [hub-link]: https://hub.docker.com/u/ptr727
 [husky-link]: https://alirezanet.github.io/Husky.Net/
 [iniconfig-link]: https://meta.nxvms.com/docs/developers/knowledgebase/241-configuring-via-ini-files--iniconfig
@@ -861,6 +874,7 @@ Licensed under the [MIT License][license]\
 [nxmarketplace-link]: https://www.networkoptix.com/nx-meta/nx-integrations-marketplace/
 [nxmeta-link]: https://meta.nxvms.com/
 [nxmetabetadownload-link]: https://meta.nxvms.com/downloads/betas
+[nxmetabuild-link]: https://support.networkoptix.com/hc/en-us/articles/32765347706135-How-to-get-a-VMS-build
 [nxmetadownload-link]: https://meta.nxvms.com/download/linux
 [nxmetareleases-link]: https://updates.vmsproxy.com/metavms/releases.json
 [nxossupport-link]: https://support.networkoptix.com/hc/en-us/articles/205313168-Nx-Witness-Operating-System-Support
@@ -889,8 +903,8 @@ Licensed under the [MIT License][license]\
 [ubuntudocker-link]: https://hub.docker.com/_/ubuntu
 [ubuntulsiodocker-link]: https://hub.docker.com/r/lsiobase/ubuntu
 [uv-link]: https://docs.astral.sh/uv/
-[wisenetwave-link]: https://wavevms.com/
-[wisenetwavedownload-link]: https://wavevms.com/download/linux
-[wisenetwavereleasenotes-link]: https://wavevms.com/release-notes/
+[wisenetwave-link]: https://www.hanwhavision.com/us/products/product-details/Wisenet-WAVE
+[wisenetwavedownload-link]: https://www.hanwhavision.com/us/products/product-details/Wisenet-WAVE#downloads
+[wisenetwavereleasenotes-link]: https://www.hanwhavision.com/us/wisenet-wave-vms-release-notes
 [wisenetwavereleases-link]: https://updates.vmsproxy.com/hanwha/releases.json
 [xunit-link]: https://xunit.net/

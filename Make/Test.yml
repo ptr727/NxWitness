@@ -1,76 +1,128 @@
 # Compose file created by CreateMatrix, do not modify by hand
 
+name: nxwitness-test
+
 volumes:
 
   # Dockerfile : NxGo
-  test_nxgo_etc:
-  test_nxgo_ini:
-  test_nxgo_var:
-  test_nxgo_media:
-  test_nxgo_backup:
-  test_nxgo_analytics:
+  nxgo-etc:
+    name: nxwitness-test-nxgo-etc
+  nxgo-ini:
+    name: nxwitness-test-nxgo-ini
+  nxgo-var:
+    name: nxwitness-test-nxgo-var
+  nxgo-media:
+    name: nxwitness-test-nxgo-media
+  nxgo-backup:
+    name: nxwitness-test-nxgo-backup
+  nxgo-analytics:
+    name: nxwitness-test-nxgo-analytics
 
   # Dockerfile : NxGo-LSIO
-  test_nxgo-lsio_config:
-  test_nxgo-lsio_media:
-  test_nxgo-lsio_backup:
-  test_nxgo-lsio_analytics:
+  nxgo-lsio-config:
+    name: nxwitness-test-nxgo-lsio-config
+  nxgo-lsio-media:
+    name: nxwitness-test-nxgo-lsio-media
+  nxgo-lsio-backup:
+    name: nxwitness-test-nxgo-lsio-backup
+  nxgo-lsio-analytics:
+    name: nxwitness-test-nxgo-lsio-analytics
 
   # Dockerfile : NxMeta
-  test_nxmeta_etc:
-  test_nxmeta_ini:
-  test_nxmeta_var:
-  test_nxmeta_media:
-  test_nxmeta_backup:
-  test_nxmeta_analytics:
+  nxmeta-etc:
+    name: nxwitness-test-nxmeta-etc
+  nxmeta-ini:
+    name: nxwitness-test-nxmeta-ini
+  nxmeta-var:
+    name: nxwitness-test-nxmeta-var
+  nxmeta-media:
+    name: nxwitness-test-nxmeta-media
+  nxmeta-backup:
+    name: nxwitness-test-nxmeta-backup
+  nxmeta-analytics:
+    name: nxwitness-test-nxmeta-analytics
 
   # Dockerfile : NxMeta-LSIO
-  test_nxmeta-lsio_config:
-  test_nxmeta-lsio_media:
-  test_nxmeta-lsio_backup:
-  test_nxmeta-lsio_analytics:
+  nxmeta-lsio-config:
+    name: nxwitness-test-nxmeta-lsio-config
+  nxmeta-lsio-media:
+    name: nxwitness-test-nxmeta-lsio-media
+  nxmeta-lsio-backup:
+    name: nxwitness-test-nxmeta-lsio-backup
+  nxmeta-lsio-analytics:
+    name: nxwitness-test-nxmeta-lsio-analytics
 
   # Dockerfile : NxWitness
-  test_nxwitness_etc:
-  test_nxwitness_ini:
-  test_nxwitness_var:
-  test_nxwitness_media:
-  test_nxwitness_backup:
-  test_nxwitness_analytics:
+  nxwitness-etc:
+    name: nxwitness-test-nxwitness-etc
+  nxwitness-ini:
+    name: nxwitness-test-nxwitness-ini
+  nxwitness-var:
+    name: nxwitness-test-nxwitness-var
+  nxwitness-media:
+    name: nxwitness-test-nxwitness-media
+  nxwitness-backup:
+    name: nxwitness-test-nxwitness-backup
+  nxwitness-analytics:
+    name: nxwitness-test-nxwitness-analytics
 
   # Dockerfile : NxWitness-LSIO
-  test_nxwitness-lsio_config:
-  test_nxwitness-lsio_media:
-  test_nxwitness-lsio_backup:
-  test_nxwitness-lsio_analytics:
+  nxwitness-lsio-config:
+    name: nxwitness-test-nxwitness-lsio-config
+  nxwitness-lsio-media:
+    name: nxwitness-test-nxwitness-lsio-media
+  nxwitness-lsio-backup:
+    name: nxwitness-test-nxwitness-lsio-backup
+  nxwitness-lsio-analytics:
+    name: nxwitness-test-nxwitness-lsio-analytics
 
   # Dockerfile : DWSpectrum
-  test_dwspectrum_etc:
-  test_dwspectrum_ini:
-  test_dwspectrum_var:
-  test_dwspectrum_media:
-  test_dwspectrum_backup:
-  test_dwspectrum_analytics:
+  dwspectrum-etc:
+    name: nxwitness-test-dwspectrum-etc
+  dwspectrum-ini:
+    name: nxwitness-test-dwspectrum-ini
+  dwspectrum-var:
+    name: nxwitness-test-dwspectrum-var
+  dwspectrum-media:
+    name: nxwitness-test-dwspectrum-media
+  dwspectrum-backup:
+    name: nxwitness-test-dwspectrum-backup
+  dwspectrum-analytics:
+    name: nxwitness-test-dwspectrum-analytics
 
   # Dockerfile : DWSpectrum-LSIO
-  test_dwspectrum-lsio_config:
-  test_dwspectrum-lsio_media:
-  test_dwspectrum-lsio_backup:
-  test_dwspectrum-lsio_analytics:
+  dwspectrum-lsio-config:
+    name: nxwitness-test-dwspectrum-lsio-config
+  dwspectrum-lsio-media:
+    name: nxwitness-test-dwspectrum-lsio-media
+  dwspectrum-lsio-backup:
+    name: nxwitness-test-dwspectrum-lsio-backup
+  dwspectrum-lsio-analytics:
+    name: nxwitness-test-dwspectrum-lsio-analytics
 
   # Dockerfile : WisenetWAVE
-  test_wisenetwave_etc:
-  test_wisenetwave_ini:
-  test_wisenetwave_var:
-  test_wisenetwave_media:
-  test_wisenetwave_backup:
-  test_wisenetwave_analytics:
+  wisenetwave-etc:
+    name: nxwitness-test-wisenetwave-etc
+  wisenetwave-ini:
+    name: nxwitness-test-wisenetwave-ini
+  wisenetwave-var:
+    name: nxwitness-test-wisenetwave-var
+  wisenetwave-media:
+    name: nxwitness-test-wisenetwave-media
+  wisenetwave-backup:
+    name: nxwitness-test-wisenetwave-backup
+  wisenetwave-analytics:
+    name: nxwitness-test-wisenetwave-analytics
 
   # Dockerfile : WisenetWAVE-LSIO
-  test_wisenetwave-lsio_config:
-  test_wisenetwave-lsio_media:
-  test_wisenetwave-lsio_backup:
-  test_wisenetwave-lsio_analytics:
+  wisenetwave-lsio-config:
+    name: nxwitness-test-wisenetwave-lsio-config
+  wisenetwave-lsio-media:
+    name: nxwitness-test-wisenetwave-lsio-media
+  wisenetwave-lsio-backup:
+    name: nxwitness-test-wisenetwave-lsio-backup
+  wisenetwave-lsio-analytics:
+    name: nxwitness-test-wisenetwave-lsio-analytics
 
 
 services:
@@ -88,12 +140,12 @@ services:
     ports:
       - 7101:7001
     volumes:
-      - test_nxgo_etc:/opt/networkoptix/mediaserver/etc
-      - test_nxgo_ini:/home/networkoptix/.config/nx_ini
-      - test_nxgo_var:/opt/networkoptix/mediaserver/var
-      - test_nxgo_media:/media
-      - test_nxgo_backup:/backup
-      - test_nxgo_analytics:/analytics
+      - nxgo-etc:/opt/networkoptix/mediaserver/etc
+      - nxgo-ini:/home/networkoptix/.config/nx_ini
+      - nxgo-var:/opt/networkoptix/mediaserver/var
+      - nxgo-media:/media
+      - nxgo-backup:/backup
+      - nxgo-analytics:/analytics
 
   # Dockerfile : NxGo-LSIO
   # Port : 7201
@@ -108,10 +160,10 @@ services:
     ports:
       - 7201:7001
     volumes:
-      - test_nxgo-lsio_config:/config
-      - test_nxgo-lsio_media:/media
-      - test_nxgo-lsio_backup:/backup
-      - test_nxgo-lsio_analytics:/analytics
+      - nxgo-lsio-config:/config
+      - nxgo-lsio-media:/media
+      - nxgo-lsio-backup:/backup
+      - nxgo-lsio-analytics:/analytics
 
   # Dockerfile : NxMeta
   # Port : 7102
@@ -126,12 +178,12 @@ services:
     ports:
       - 7102:7001
     volumes:
-      - test_nxmeta_etc:/opt/networkoptix-metavms/mediaserver/etc
-      - test_nxmeta_ini:/home/networkoptix-metavms/.config/nx_ini
-      - test_nxmeta_var:/opt/networkoptix-metavms/mediaserver/var
-      - test_nxmeta_media:/media
-      - test_nxmeta_backup:/backup
-      - test_nxmeta_analytics:/analytics
+      - nxmeta-etc:/opt/networkoptix-metavms/mediaserver/etc
+      - nxmeta-ini:/home/networkoptix-metavms/.config/nx_ini
+      - nxmeta-var:/opt/networkoptix-metavms/mediaserver/var
+      - nxmeta-media:/media
+      - nxmeta-backup:/backup
+      - nxmeta-analytics:/analytics
 
   # Dockerfile : NxMeta-LSIO
   # Port : 7202
@@ -146,10 +198,10 @@ services:
     ports:
       - 7202:7001
     volumes:
-      - test_nxmeta-lsio_config:/config
-      - test_nxmeta-lsio_media:/media
-      - test_nxmeta-lsio_backup:/backup
-      - test_nxmeta-lsio_analytics:/analytics
+      - nxmeta-lsio-config:/config
+      - nxmeta-lsio-media:/media
+      - nxmeta-lsio-backup:/backup
+      - nxmeta-lsio-analytics:/analytics
 
   # Dockerfile : NxWitness
   # Port : 7103
@@ -164,12 +216,12 @@ services:
     ports:
       - 7103:7001
     volumes:
-      - test_nxwitness_etc:/opt/networkoptix/mediaserver/etc
-      - test_nxwitness_ini:/home/networkoptix/.config/nx_ini
-      - test_nxwitness_var:/opt/networkoptix/mediaserver/var
-      - test_nxwitness_media:/media
-      - test_nxwitness_backup:/backup
-      - test_nxwitness_analytics:/analytics
+      - nxwitness-etc:/opt/networkoptix/mediaserver/etc
+      - nxwitness-ini:/home/networkoptix/.config/nx_ini
+      - nxwitness-var:/opt/networkoptix/mediaserver/var
+      - nxwitness-media:/media
+      - nxwitness-backup:/backup
+      - nxwitness-analytics:/analytics
 
   # Dockerfile : NxWitness-LSIO
   # Port : 7203
@@ -184,10 +236,10 @@ services:
     ports:
       - 7203:7001
     volumes:
-      - test_nxwitness-lsio_config:/config
-      - test_nxwitness-lsio_media:/media
-      - test_nxwitness-lsio_backup:/backup
-      - test_nxwitness-lsio_analytics:/analytics
+      - nxwitness-lsio-config:/config
+      - nxwitness-lsio-media:/media
+      - nxwitness-lsio-backup:/backup
+      - nxwitness-lsio-analytics:/analytics
 
   # Dockerfile : DWSpectrum
   # Port : 7104
@@ -202,12 +254,12 @@ services:
     ports:
       - 7104:7001
     volumes:
-      - test_dwspectrum_etc:/opt/digitalwatchdog/mediaserver/etc
-      - test_dwspectrum_ini:/home/digitalwatchdog/.config/nx_ini
-      - test_dwspectrum_var:/opt/digitalwatchdog/mediaserver/var
-      - test_dwspectrum_media:/media
-      - test_dwspectrum_backup:/backup
-      - test_dwspectrum_analytics:/analytics
+      - dwspectrum-etc:/opt/digitalwatchdog/mediaserver/etc
+      - dwspectrum-ini:/home/digitalwatchdog/.config/nx_ini
+      - dwspectrum-var:/opt/digitalwatchdog/mediaserver/var
+      - dwspectrum-media:/media
+      - dwspectrum-backup:/backup
+      - dwspectrum-analytics:/analytics
 
   # Dockerfile : DWSpectrum-LSIO
   # Port : 7204
@@ -222,10 +274,10 @@ services:
     ports:
       - 7204:7001
     volumes:
-      - test_dwspectrum-lsio_config:/config
-      - test_dwspectrum-lsio_media:/media
-      - test_dwspectrum-lsio_backup:/backup
-      - test_dwspectrum-lsio_analytics:/analytics
+      - dwspectrum-lsio-config:/config
+      - dwspectrum-lsio-media:/media
+      - dwspectrum-lsio-backup:/backup
+      - dwspectrum-lsio-analytics:/analytics
 
   # Dockerfile : WisenetWAVE
   # Port : 7105
@@ -240,12 +292,12 @@ services:
     ports:
       - 7105:7001
     volumes:
-      - test_wisenetwave_etc:/opt/hanwha/mediaserver/etc
-      - test_wisenetwave_ini:/home/hanwha/.config/nx_ini
-      - test_wisenetwave_var:/opt/hanwha/mediaserver/var
-      - test_wisenetwave_media:/media
-      - test_wisenetwave_backup:/backup
-      - test_wisenetwave_analytics:/analytics
+      - wisenetwave-etc:/opt/hanwha/mediaserver/etc
+      - wisenetwave-ini:/home/hanwha/.config/nx_ini
+      - wisenetwave-var:/opt/hanwha/mediaserver/var
+      - wisenetwave-media:/media
+      - wisenetwave-backup:/backup
+      - wisenetwave-analytics:/analytics
 
   # Dockerfile : WisenetWAVE-LSIO
   # Port : 7205
@@ -260,7 +312,7 @@ services:
     ports:
       - 7205:7001
     volumes:
-      - test_wisenetwave-lsio_config:/config
-      - test_wisenetwave-lsio_media:/media
-      - test_wisenetwave-lsio_backup:/backup
-      - test_wisenetwave-lsio_analytics:/analytics
+      - wisenetwave-lsio-config:/config
+      - wisenetwave-lsio-media:/media
+      - wisenetwave-lsio-backup:/backup
+      - wisenetwave-lsio-analytics:/analytics
