@@ -11,6 +11,7 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
   - Added the `libgomp1` package. The bundled AI plugin needs it to use AI runtimes.
   - Added a 120 second stop timeout to the Compose files and examples. Docker's default of 10 seconds can kill the mediaserver before it shuts down cleanly. Recreate existing containers with the setting, or change "Docker Stop Timeout" in the Docker settings on Unraid.
   - Fixed the timezone name in the generated test Compose files, which ran those containers on UTC.
+  - Changed the project, volume, and network names in the README Compose examples. Run `docker compose down` with the old file before replacing a copy of an earlier example. Otherwise the new container can fail to start on a name conflict. The test example uses new, empty volumes, and the old ones are kept until removed.
   - Changed the working directory of the images from `/temp`, an empty leftover of the build, to `/`.
   - Changed the LSIO startup to keep the files in a volume mounted on or below the server's internal `etc` or `var` directory. Earlier versions deleted them at startup. The startup log now warns about such a mount, and `/config` is the directory to mount.
   - Fixed the first start of the non-LSIO images with a new or root-owned `etc` directory. The startup script now takes ownership of it, so the mediaserver knows it runs in Docker without needing a restart.
