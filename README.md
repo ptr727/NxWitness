@@ -92,6 +92,10 @@ The images are rebuilt and published weekly on Monday, on demand, or when an aut
 **Summary**:
 
 - Fixed the LSIO images ignoring `.ini` files in `/config/ini`. Any `.ini` file already in that directory takes effect after updating.
+- Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for. A lower hard limit on the container still caps it.
+- Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
+- Added the `libgomp1` package that the bundled AI plugin needs to use AI runtimes.
+- Added a 120 second stop timeout to the Compose files and examples. Recreate an existing container with it to give the mediaserver time to stop cleanly.
 - Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
@@ -116,6 +120,7 @@ services:
     image: docker.io/ptr727/nxwitness-lsio:stable
     container_name: nxwitness-lsio-test-container
     restart: unless-stopped
+    stop_grace_period: 120s # Docker's default is 10 seconds
     network_mode: bridge
     ports:
       # Expose the service on port 7203
@@ -166,6 +171,7 @@ services:
     hostname: nxmeta
     domainname: ${DOMAIN_NAME}
     restart: unless-stopped
+    stop_grace_period: 120s # Docker's default is 10 seconds
     user: root
     group_add:
       - ${DOCKER_GROUP_ID}
@@ -399,6 +405,7 @@ docker create \
   --hostname=nxwitness-lsio-test-host \
   --domainname=foo.bar.net \
   --restart=unless-stopped \
+  --stop-timeout=120 \
   --network=host \
   --env TZ=America/Los_Angeles \
   --volume /mnt/nxwitness/config:/config:rw \
@@ -416,6 +423,7 @@ services:
     image: docker.io/ptr727/nxwitness-lsio:stable
     container_name: nxwitness-lsio-test-container
     restart: unless-stopped
+    stop_grace_period: 120s # Docker's default is 10 seconds
     network_mode: host
     environment:
       # - PUID=65534 # id $user
@@ -437,6 +445,7 @@ services:
     image: docker.io/ptr727/nxwitness:stable
     container_name: nxwitness-test-container
     restart: unless-stopped
+    stop_grace_period: 120s # Docker's default is 10 seconds
     network_mode: host
     volumes:
       - /mnt/nxwitness/config/etc:/opt/networkoptix/mediaserver/etc
@@ -454,6 +463,7 @@ services:
 - Create a new container by clicking the "Add Container" button, select the desired product template from the dropdown.
 - If using Unassigned Devices for media storage, use `RW/Slave` access mode.
 - Use `nobody` and `users` identifiers, `PUID=99` and `PGID=100`.
+- Set "Docker Stop Timeout" to 120 seconds in the Unraid Docker settings. The default of 10 seconds can stop the mediaserver before it shuts down cleanly.
 - Register the Unraid filesystems in the `additionalLocalFsTypes` advanced settings, see the [Missing Storage][missing-storage] section for help.
 
 ## Product Information
@@ -522,6 +532,7 @@ services:
 - Licensing:
   - Camera recording license keys are activated and bound to hardware attributes of the host server collected by the `root-tool` that is required to run as `root`.
   - Requiring the `root-tool` to run as root overly complicates running the `mediaserver` as a non-root user. The license checks also need a stable MAC address, see [Network Mode][network-mode].
+  - Do not set the `no-new-privileges` security option on the non-LSIO images. It stops `sudo` from starting the `root-tool`, so the mediaserver cannot read those hardware attributes.
   - Docker containers are supposed to be portable, and moving containers between hosts will break license activation.
   - Nx's own [`nxvms-docker`][nxgithubcompose-link] reference image [disabled `root-tool` in late 2025][nxvms-docker-roottool-link] by setting `ignoreRootTool=true` in `mediaserver.conf` and dropping their separate `root-tool` container. This trades hardware-ID license enforcement for a simpler unprivileged container. NxWitness does **not** follow this change, because licensed deployments would lose activation. This will be revisited only if Nx publishes a clearer official position on Docker licensing without `root-tool`.
   - This applies to the license keys the Pro edition uses. The [Enterprise edition][nxenterprise-link] uses monthly subscriptions instead.

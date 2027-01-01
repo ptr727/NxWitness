@@ -81,8 +81,9 @@ services:
     image: docker.io/ptr727/nxgo:develop
     container_name: nxgo-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7101:7001
@@ -100,8 +101,9 @@ services:
     image: docker.io/ptr727/nxgo-lsio:develop
     container_name: nxgo-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7201:7001
@@ -117,8 +119,9 @@ services:
     image: docker.io/ptr727/nxmeta:develop
     container_name: nxmeta-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7102:7001
@@ -136,8 +139,9 @@ services:
     image: docker.io/ptr727/nxmeta-lsio:develop
     container_name: nxmeta-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7202:7001
@@ -153,8 +157,9 @@ services:
     image: docker.io/ptr727/nxwitness:develop
     container_name: nxwitness-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7103:7001
@@ -172,8 +177,9 @@ services:
     image: docker.io/ptr727/nxwitness-lsio:develop
     container_name: nxwitness-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7203:7001
@@ -189,8 +195,9 @@ services:
     image: docker.io/ptr727/dwspectrum:develop
     container_name: dwspectrum-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7104:7001
@@ -208,8 +215,9 @@ services:
     image: docker.io/ptr727/dwspectrum-lsio:develop
     container_name: dwspectrum-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7204:7001
@@ -225,8 +233,9 @@ services:
     image: docker.io/ptr727/wisenetwave:develop
     container_name: wisenetwave-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7105:7001
@@ -244,8 +253,9 @@ services:
     image: docker.io/ptr727/wisenetwave-lsio:develop
     container_name: wisenetwave-lsio-container
     restart: unless-stopped
+    stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7205:7001

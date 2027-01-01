@@ -64,6 +64,8 @@ RUN apt-get update \
 # Add the mediaserver ${COMPANY_NAME} user to the sudoers group
 # Only allow sudo no password access to the root-tool
 RUN echo "${COMPANY_NAME} ALL = NOPASSWD: /opt/${COMPANY_NAME}/mediaserver/bin/root-tool" > /etc/sudoers.d/${COMPANY_NAME}
+# Keep the open-file limit set by entrypoint.sh, sudo resets it to 1024 otherwise
+RUN echo "Defaults!/opt/${COMPANY_NAME}/mediaserver/bin/root-tool rlimit_nofile=user" >> /etc/sudoers.d/${COMPANY_NAME}
 
 # Copy the entrypoint.sh launch script
 # entrypoint.sh will run the mediaserver and root-tool
