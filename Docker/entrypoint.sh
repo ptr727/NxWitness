@@ -12,6 +12,14 @@ fi
 echo "Launching root-tool"
 sudo "/opt/${COMPANY_NAME}/mediaserver/bin/root-tool" &
 
+# Docker creates a missing bind mount source owned by root, and sudo allows only this exact chown
+MEDIASERVER_ETC="/opt/${COMPANY_NAME}/mediaserver/etc"
+if [[ ! -w "${MEDIASERVER_ETC}" || (-e "${MEDIASERVER_ETC}/mediaserver.conf" && ! -w "${MEDIASERVER_ETC}/mediaserver.conf") ]]; then
+    echo "Changing ownership on ${MEDIASERVER_ETC}"
+    sudo /usr/bin/chown --recursive "${COMPANY_NAME}:${COMPANY_NAME}" "${MEDIASERVER_ETC}" ||
+        echo "Warning: failed to change ownership on ${MEDIASERVER_ETC}, continuing" >&2
+fi
+
 # Tell mediaserver it is running under Docker so it reports its OS variant correctly
 # https://github.com/networkoptix/nxvms-docker/commit/54bbd16
 # Inject at runtime rather than build time because the recommended non-LSIO setup

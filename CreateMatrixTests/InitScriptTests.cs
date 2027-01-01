@@ -23,7 +23,7 @@ public sealed class InitScriptTests
         exec awk "${@:1:$#-1}" "${STUB_DIR}/mountinfo"
         """;
 
-    private sealed record ScriptResult(int ExitCode, string Error, string[] Calls);
+    private sealed record ScriptResult(int ExitCode, string Output, string Error, string[] Calls);
 
     [Theory]
     [InlineData("init-nx-permissions", "chown", "change ownership")]
@@ -100,6 +100,31 @@ public sealed class InitScriptTests
         result.Calls.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Entrypoint_TakesAnEtcItCannotWrite(bool refused)
+    {
+        ScriptResult result = await RunScriptAsync(
+            "entrypoint.sh",
+            refused ? "sudo" : "",
+            "/",
+            Company
+        );
+
+        // The Dockerfile allows sudo for exactly this command
+        result
+            .Calls.Should()
+            .Contain(
+                $"sudo /usr/bin/chown --recursive {Company}:{Company} /opt/{Company}/mediaserver/etc"
+            );
+        result.Output.Should().Contain("Launching mediaserver");
+        result
+            .Error.Contains("Warning: failed to change ownership", StringComparison.Ordinal)
+            .Should()
+            .Be(refused);
+    }
+
     private static async Task<ScriptResult> RunScriptAsync(
         string script,
         string refusedCommand,
@@ -117,7 +142,7 @@ public sealed class InitScriptTests
         Process? process = null;
         try
         {
-            foreach (string command in (string[])["chown", "mkdir", "rm", "ln"])
+            foreach (string command in (string[])["chown", "mkdir", "rm", "ln", "sudo"])
             {
                 await TestDirectories.WriteStubAsync(
                     stubDirectory,
@@ -143,9 +168,17 @@ public sealed class InitScriptTests
                 UseShellExecute = false,
             };
             startInfo.ArgumentList.Add(
-                TestDirectories
-                    .FindRepositoryFile("Docker", "s6-overlay", "s6-rc.d", script, "run")
-                    .FullName
+                (
+                    script == "entrypoint.sh"
+                        ? TestDirectories.FindRepositoryFile("Docker", script)
+                        : TestDirectories.FindRepositoryFile(
+                            "Docker",
+                            "s6-overlay",
+                            "s6-rc.d",
+                            script,
+                            "run"
+                        )
+                ).FullName
             );
             startInfo.Environment["STUB_DIR"] = stubDirectory.FullName;
             startInfo.Environment["STUB_FAIL"] = refusedCommand;
@@ -162,9 +195,9 @@ public sealed class InitScriptTests
             Task<string> output = process.StandardOutput.ReadToEndAsync(cancellationToken);
             Task<string> error = process.StandardError.ReadToEndAsync(cancellationToken);
             await process.WaitForExitAsync(cancellationToken);
-            _ = await output;
             return new ScriptResult(
                 process.ExitCode,
+                await output,
                 await error,
                 await File.ReadAllLinesAsync(calls, cancellationToken)
             );

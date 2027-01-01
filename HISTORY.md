@@ -13,6 +13,7 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
   - Fixed the timezone name in the generated test Compose files, which ran those containers on UTC.
   - Changed the working directory of the images from `/temp`, an empty leftover of the build, to `/`.
   - Changed the LSIO startup to keep the files in a volume mounted on or below the server's internal `etc` or `var` directory. Earlier versions deleted them at startup. The startup log now warns about such a mount, and `/config` is the directory to mount.
+  - Fixed the first start of the non-LSIO images with a new or root-owned `etc` directory. The startup script now takes ownership of it, so the mediaserver knows it runs in Docker without needing a restart.
   - Changed the startup scripts to stop at an unexpected error instead of continuing. A refused file operation, such as an ownership change on a network mount, only logs a warning.
   - Documented how to mount external plugins into the images. Earlier versions of the README said this was not possible.
   - Documented that the `no-new-privileges` security option stops `root-tool` in the non-LSIO images.
