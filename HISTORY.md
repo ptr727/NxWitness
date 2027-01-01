@@ -9,7 +9,7 @@ Docker images for Network Optix Nx Witness and OEM-branded VMS products.
   - Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for. A lower hard limit on the container still caps it.
   - Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
   - Added the `libgomp1` package that the bundled AI plugin needs to use AI runtimes.
-  - Added a 120 second stop timeout to the Compose files and examples. Add it to an existing container to give the mediaserver time to stop cleanly.
+  - Added a 120 second stop timeout to the Compose files and examples. Recreate an existing container with it to give the mediaserver time to stop cleanly.
   - Build, CI, and repository tooling changes.
 - Version 2.14:
   - Fixed an LSIO permissions race where the startup `chown` could run before the `PUID`/`PGID` remap, leaving `/config` and `/media` owned by the wrong user and breaking media writes.

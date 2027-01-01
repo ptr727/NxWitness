@@ -95,7 +95,7 @@ The images are rebuilt and published weekly on Monday, on demand, or when an aut
 - Raised the mediaserver's open-file limit from Docker's usual default of 1024 to the 32000 it asks for. A lower hard limit on the container still caps it.
 - Fixed the USB camera plugin failing to load because the `libasound2t64` package was missing.
 - Added the `libgomp1` package that the bundled AI plugin needs to use AI runtimes.
-- Added a 120 second stop timeout to the Compose files and examples. Add it to an existing container to give the mediaserver time to stop cleanly.
+- Added a 120 second stop timeout to the Compose files and examples. Recreate an existing container with it to give the mediaserver time to stop cleanly.
 - Build, CI, and repository tooling changes.
 
 See [Release History][history] for complete release notes and older versions.
@@ -463,6 +463,7 @@ services:
 - Create a new container by clicking the "Add Container" button, select the desired product template from the dropdown.
 - If using Unassigned Devices for media storage, use `RW/Slave` access mode.
 - Use `nobody` and `users` identifiers, `PUID=99` and `PGID=100`.
+- Set "Docker Stop Timeout" to 120 seconds in the Unraid Docker settings. The default of 10 seconds can stop the mediaserver before it shuts down cleanly.
 - Register the Unraid filesystems in the `additionalLocalFsTypes` advanced settings, see the [Missing Storage][missing-storage] section for help.
 
 ## Product Information

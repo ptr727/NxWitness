@@ -83,7 +83,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7101:7001
@@ -103,7 +103,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7201:7001
@@ -121,7 +121,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7102:7001
@@ -141,7 +141,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7202:7001
@@ -159,7 +159,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7103:7001
@@ -179,7 +179,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7203:7001
@@ -197,7 +197,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7104:7001
@@ -217,7 +217,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7204:7001
@@ -235,7 +235,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7105:7001
@@ -255,7 +255,7 @@ services:
     restart: unless-stopped
     stop_grace_period: 120s
     environment:
-      - TZ=Americas/Los_Angeles
+      - TZ=America/Los_Angeles
     network_mode: bridge
     ports:
       - 7205:7001
