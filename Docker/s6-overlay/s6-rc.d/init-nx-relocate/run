@@ -34,7 +34,9 @@ function LinkToConfig {
     # Removing the directory would delete the files of any volume mounted on it or below it
     if HasMount "${internal}"; then
         echo "Warning: ${internal} has a volume mounted, not linking it to /config/$1, mount /config instead" >&2
-        ChangeOwner "${internal}"
+        if [[ "$(stat -c %U "${internal}")" != "${COMPANY_NAME}" ]]; then
+            ChangeOwner --recursive "${internal}"
+        fi
         return 0
     fi
     echo "${internal} is not a link, linking"
@@ -62,7 +64,7 @@ LinkToConfig etc
 # explicitly set themselves. Same defensive write pattern as Docker/entrypoint.sh:
 # this script runs as root, but the underlying /config mount may still be on a
 # read-only filesystem, so guard the append and log a clear warning if it fails.
-MEDIASERVER_CONF="/config/etc/mediaserver.conf"
+MEDIASERVER_CONF="/opt/${COMPANY_NAME}/mediaserver/etc/mediaserver.conf"
 if ! grep -q "^currentOsVariantOverride=" "${MEDIASERVER_CONF}" 2>/dev/null; then
     if echo "currentOsVariantOverride=docker" >>"${MEDIASERVER_CONF}"; then
         echo "Added currentOsVariantOverride=docker to ${MEDIASERVER_CONF}"

@@ -52,7 +52,9 @@ public sealed class BuildScriptTests
             startInfo.ArgumentList.Add("bash");
             startInfo.ArgumentList.Add("-c");
             startInfo.ArgumentList.Add("bash \"$0\"; echo again");
-            startInfo.ArgumentList.Add(FindBuildScript().FullName);
+            startInfo.ArgumentList.Add(
+                TestDirectories.FindRepositoryFile("Make", "build.sh").FullName
+            );
             startInfo.Environment["STUB_DIR"] = stubDirectory.FullName;
             startInfo.Environment["PATH"] =
                 stubDirectory.FullName
@@ -156,21 +158,5 @@ public sealed class BuildScriptTests
         process.Should().NotBeNull();
         await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
         process.ExitCode.Should().Be(0);
-    }
-
-    private static FileInfo FindBuildScript()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "NxWitness.slnx")))
-            {
-                return new FileInfo(Path.Combine(directory.FullName, "Make", "build.sh"));
-            }
-            directory = directory.Parent;
-        }
-        throw new FileNotFoundException(
-            "The repository root holding NxWitness.slnx was not found."
-        );
     }
 }
