@@ -276,6 +276,8 @@ internal static class DockerFile
                 && rm -rf /var/lib/apt/lists/* \
                 && rm -rf /temp
 
+            WORKDIR /
+
 
             """;
         if (lsio)

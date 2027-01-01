@@ -182,6 +182,46 @@ public sealed class DockerFileTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Create_LeavesRootAsWorkingDirectory(bool lsio)
+    {
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
+        try
+        {
+            await DockerFile
+                .CreateAsync(
+                    CreateProducts(),
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            foreach (ProductInfo.ProductType productType in ProductInfo.GetProductTypes())
+            {
+                string[] lines = await File.ReadAllLinesAsync(
+                        Path.Combine(
+                            tempDirectory.FullName,
+                            $"{ProductInfo.GetDocker(productType, lsio)}.Dockerfile"
+                        ),
+                        TestContext.Current.CancellationToken
+                    )
+                    .ConfigureAwait(true);
+
+                lines
+                    .Last(line => line.StartsWith("WORKDIR ", StringComparison.Ordinal))
+                    .Should()
+                    .Be("WORKDIR /");
+            }
+        }
+        finally
+        {
+            TestDirectories.DeleteTempDirectory(tempDirectory);
+        }
+    }
+
+    [Theory]
     [InlineData("NxBase.Dockerfile")]
     [InlineData("NxBase-LSIO.Dockerfile")]
     public async Task Create_InstallsPluginLibrariesInBaseImages(string fileName)
