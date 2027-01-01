@@ -178,7 +178,7 @@ flowchart TD
     BBJ --> DHB[("Docker Hub<br/>2 shared base repos")]:::pub
     RG -- "main" --> REL[("GitHub release<br/>tag = SemVer2 at GitCommitId<br/>prerelease: false, source zip + README + LICENSE")]:::pub
     RG -- "develop" --> PRE[("GitHub prerelease<br/>tag = SemVer2 at GitCommitId<br/>prerelease: true, never Latest<br/>source zip + README + LICENSE")]:::pub
-    PUB --> DRM["publish-docker-readme job (main)<br/>hub publish-docker-readme-task.yml<br/>repo list from Make/Matrix.json"]
+    PUB --> DRM["publish-docker-readme job (main)<br/>hub publish-docker-readme-task.yml<br/>product repos from Make/Matrix.json<br/>+ the shared base repos"]
     DRM --> DRO[("Docker Hub overviews (Docker/README.md)<br/>10 product + 2 base repos")]:::pub
     classDef trig fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef gate fill:#fef9c3,stroke:#ca8a04,color:#713f12
@@ -305,7 +305,7 @@ Each is a **MUST**, stated as input -> output plus the failure it prevents.
 
 ### D9 - Style, static, and dropped workflows (see section 2)
 
-- **D9.1** Every action is SHA-pinned with a version comment. The sole exception is `dotnet/nbgv@master`, whose tag stream lags master, so Dependabot tag-tracking would only propose downgrades to stale tags. That float is deliberate, and the hub's `get-version-task.yml` carries the rationale inline. A tool version Dependabot cannot track, such as one in a `run:` line, is left unpinned to follow the latest release.
+- **D9.1** Every action is SHA-pinned with a version comment. The sole exception is `dotnet/nbgv@master`, whose tag stream lags master, so Dependabot tag-tracking would only propose downgrades to stale tags. That float is deliberate, and the hub's `get-version-task.yml` carries the rationale inline. A tool the hub runs through `uvx` at `@latest` is unpinned on purpose, since Dependabot cannot track a version written in a `run:` line.
 - **D9.2** File, workflow, job, and step names follow the suffix rules. A ruleset-bound `context:` name moves only in lockstep with the live ruleset and the hub payload it is applied from.
 - **D9.3** Multi-line bash `run:` blocks start `set -Eeuo pipefail`. Multi-line `if:` uses `>-`.
 - **D9.4** Line endings follow [`.editorconfig`][editorconfig].
