@@ -181,6 +181,37 @@ public sealed class DockerFileTests
         }
     }
 
+    [Theory]
+    [InlineData("NxBase.Dockerfile")]
+    [InlineData("NxBase-LSIO.Dockerfile")]
+    public async Task Create_InstallsPluginLibrariesInBaseImages(string fileName)
+    {
+        DirectoryInfo tempDirectory = TestDirectories.CreateTempDirectory();
+        try
+        {
+            await DockerFile
+                .CreateAsync(
+                    CreateProducts(),
+                    tempDirectory.FullName,
+                    VersionInfo.LabelType.Latest,
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            string contents = await File.ReadAllTextAsync(
+                    Path.Combine(tempDirectory.FullName, fileName),
+                    TestContext.Current.CancellationToken
+                )
+                .ConfigureAwait(true);
+
+            contents.Should().Contain(" libasound2t64 ").And.Contain(" libgomp1 ");
+        }
+        finally
+        {
+            TestDirectories.DeleteTempDirectory(tempDirectory);
+        }
+    }
+
     private static List<ProductInfo> CreateProducts()
     {
         List<ProductInfo> products = [];
