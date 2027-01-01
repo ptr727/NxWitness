@@ -299,6 +299,8 @@ internal static class DockerFile
                 RUN echo "Defaults!/opt/${COMPANY_NAME}/mediaserver/bin/root-tool rlimit_nofile=user" >> /etc/sudoers.d/${COMPANY_NAME}
                 # Used by entrypoint.sh, which must run exactly this command
                 RUN echo "${COMPANY_NAME} ALL = NOPASSWD: /usr/bin/chown --recursive ${COMPANY_NAME}\:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc" >> /etc/sudoers.d/${COMPANY_NAME}
+                # The mode sudo recommends, visudo --check rejects the default 0644
+                RUN chmod 0440 /etc/sudoers.d/${COMPANY_NAME}
 
                 """;
         }
