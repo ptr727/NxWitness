@@ -1,50 +1,59 @@
 #!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+set -Eeuo pipefail
+
+# shellcheck source=Docker/s6-overlay/scripts/nx-init.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/nx-init.sh"
 
 ### Relocate and link files and directories
 echo "init-nx-relocate : COMPANY_NAME = ${COMPANY_NAME}"
 
-# Make sure that /config/var exists
-if [[ ! -d /config/var ]]
-then
-    echo "/config/var does not exist, creating"
-    mkdir -p /config/var
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /config/var
-fi
+# Only warn on failure, since a mount can refuse a new directory and still hold the ones the mediaserver needs
+function CreateConfigDirectory {
+    if [[ -d "/config/$1" ]]; then
+        return 0
+    fi
+    echo "/config/$1 does not exist, creating"
+    if mkdir -p "/config/$1"; then
+        ChangeOwner --recursive "/config/$1"
+    else
+        echo "Warning: failed to create /config/$1, continuing" >&2
+    fi
+}
 
-# Make sure that /config/etc exists
-if [[ ! -d /config/etc ]]
-then
-    echo "/config/etc does not exist, creating"
-    mkdir -p /config/etc
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /config/etc
-fi
+function HasMount {
+    awk -v path="$1" '$5 == path || index($5, path "/") == 1 { found = 1 } END { exit !found }' /proc/self/mountinfo
+}
 
-# Make sure that /config/ini exists
-if [[ ! -d /config/ini ]]
-then
-    echo "/config/ini does not exist, creating"
-    mkdir -p /config/ini
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /config/ini
-fi
+function LinkToConfig {
+    local internal="/opt/${COMPANY_NAME}/mediaserver/$1"
+    if [[ -L "${internal}" ]]; then
+        return 0
+    fi
+    # Removing the directory would delete the files of any volume mounted on it or below it
+    if HasMount "${internal}"; then
+        echo "Warning: ${internal} has a volume mounted, not linking it to /config/$1, mount /config instead" >&2
+        if [[ "$(stat -c %U "${internal}")" != "${COMPANY_NAME}" ]]; then
+            ChangeOwner --recursive "${internal}"
+        fi
+        return 0
+    fi
+    echo "${internal} is not a link, linking"
+    if rm -rf "${internal}" && ln -s "/config/$1" "${internal}"; then
+        ChangeOwner --no-dereference "${internal}"
+    else
+        echo "Warning: failed to link ${internal} to /config/$1, continuing" >&2
+    fi
+}
 
-# Make sure that ../mediaserver/var links to /config/var
+CreateConfigDirectory var
+CreateConfigDirectory etc
+CreateConfigDirectory ini
+
 # The mediaserver rejects var/data as storage behind a link, which keeps recordings out of /config/var
-if [[ ! -h /opt/${COMPANY_NAME}/mediaserver/var ]]
-then
-    echo "../mediaserver/var is not a link, linking"
-    rm -rf /opt/${COMPANY_NAME}/mediaserver/var
-    ln -s /config/var /opt/${COMPANY_NAME}/mediaserver/var
-    chown --verbose --no-dereference ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/var
-fi
-
-# Make sure that ../mediaserver/etc links to /config/etc
-if [[ ! -h /opt/${COMPANY_NAME}/mediaserver/etc ]]
-then
-    echo "../mediaserver/etc is not a link, linking"
-    rm -rf /opt/${COMPANY_NAME}/mediaserver/etc
-    ln -s /config/etc /opt/${COMPANY_NAME}/mediaserver/etc
-    chown --verbose --no-dereference ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc
-fi
+LinkToConfig var
+LinkToConfig etc
 
 # Tell mediaserver it is running under Docker so it reports its OS variant correctly
 # https://github.com/networkoptix/nxvms-docker/commit/54bbd16
@@ -55,21 +64,12 @@ fi
 # explicitly set themselves. Same defensive write pattern as Docker/entrypoint.sh:
 # this script runs as root, but the underlying /config mount may still be on a
 # read-only filesystem, so guard the append and log a clear warning if it fails.
-MEDIASERVER_CONF="/config/etc/mediaserver.conf"
-if ! grep -q "^currentOsVariantOverride=" "${MEDIASERVER_CONF}" 2>/dev/null
-then
-    if echo "currentOsVariantOverride=docker" >> "${MEDIASERVER_CONF}"
-    then
+MEDIASERVER_CONF="/opt/${COMPANY_NAME}/mediaserver/etc/mediaserver.conf"
+if ! grep -q "^currentOsVariantOverride=" "${MEDIASERVER_CONF}" 2>/dev/null; then
+    if echo "currentOsVariantOverride=docker" >>"${MEDIASERVER_CONF}"; then
         echo "Added currentOsVariantOverride=docker to ${MEDIASERVER_CONF}"
-        # Best-effort chown: /config may be on a filesystem that doesn't
-        # support ownership changes (e.g., some SMB/NFS/Windows-backed
-        # mounts), and a non-zero exit from chown would fail this oneshot
-        # service even though the write succeeded.
-        if ! chown ${COMPANY_NAME}:${COMPANY_NAME} "${MEDIASERVER_CONF}"
-        then
-            echo "Warning: failed to chown ${MEDIASERVER_CONF} — continuing (filesystem may not support ownership changes)" >&2
-        fi
+        ChangeOwner "${MEDIASERVER_CONF}"
     else
-        echo "Warning: failed to write ${MEDIASERVER_CONF} — check that the /config mount is writable" >&2
+        echo "Warning: failed to write ${MEDIASERVER_CONF}, check that the mount holding it is writable" >&2
     fi
 fi

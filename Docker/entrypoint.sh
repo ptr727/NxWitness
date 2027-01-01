@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -Eeuo pipefail
+
 # The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
 # Raise both processes' soft limit here, to the hard limit where that is lower
 if [[ "$(ulimit -Sn)" -lt 32000 ]]; then

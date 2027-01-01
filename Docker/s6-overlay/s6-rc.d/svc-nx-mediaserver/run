@@ -1,4 +1,7 @@
 #!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+set -Eeuo pipefail
 
 # The mediaserver asks for 32000 open files, but root-tool cannot raise the limit in a container
 # Raise the soft limit here as svc-nx-roottool does, to the hard limit where that is lower
@@ -8,4 +11,5 @@ fi
 
 # Run mediaserver as ${COMPANY_NAME} user
 echo "Launching mediaserver"
-exec s6-setuidgid ${COMPANY_NAME} /bin/bash -c '/opt/${COMPANY_NAME}/mediaserver/bin/mediaserver -e'
+# shellcheck disable=SC2016 # The shell it starts expands the variable.
+exec s6-setuidgid "${COMPANY_NAME}" /bin/bash -c '/opt/${COMPANY_NAME}/mediaserver/bin/mediaserver -e'

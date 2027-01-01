@@ -1,4 +1,10 @@
 #!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+set -Eeuo pipefail
+
+# shellcheck source=Docker/s6-overlay/scripts/nx-init.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/nx-init.sh"
 
 ### Set directory ownership permissions
 echo "init-nx-permissions : COMPANY_NAME = ${COMPANY_NAME}"
@@ -8,29 +14,25 @@ echo "init-nx-permissions : COMPANY_NAME = ${COMPANY_NAME}"
 # If files previously existed the permissions may have to be manually corrected
 
 # /config (recursive)
-if [[ ! "$(stat -c %U /config)" = "${COMPANY_NAME}" ]]
-then
+if [[ ! "$(stat -c %U /config)" = "${COMPANY_NAME}" ]]; then
     echo "Changing ownership on /config"
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /config
+    ChangeOwner --recursive /config
 fi
 
 # /media (recursive)
-if [[ ! "$(stat -c %U /media)" = "${COMPANY_NAME}" ]]
-then
+if [[ ! "$(stat -c %U /media)" = "${COMPANY_NAME}" ]]; then
     echo "Changing ownership on /media"
-    chown --verbose --recursive ${COMPANY_NAME}:${COMPANY_NAME} /media
+    ChangeOwner --recursive /media
 fi
 
 # /opt/${COMPANY_NAME}/mediaserver/bin
-if [[ ! "$(stat -c %U /opt/${COMPANY_NAME}/mediaserver/bin)" = "${COMPANY_NAME}" ]]
-then
+if [[ ! "$(stat -c %U "/opt/${COMPANY_NAME}/mediaserver/bin")" = "${COMPANY_NAME}" ]]; then
     echo "Changing ownership on ../mediaserver/bin"
-    chown --verbose ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/bin
+    ChangeOwner "/opt/${COMPANY_NAME}/mediaserver/bin"
 fi
 
 # /opt/${COMPANY_NAME}/mediaserver/bin/external.dat
-if [[ ! "$(stat -c %U /opt/${COMPANY_NAME}/mediaserver/bin/external.dat)" = "${COMPANY_NAME}" ]]
-then
+if [[ ! "$(stat -c %U "/opt/${COMPANY_NAME}/mediaserver/bin/external.dat")" = "${COMPANY_NAME}" ]]; then
     echo "Changing ownership on ../mediaserver/bin/external.dat"
-    chown --verbose ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/bin/external.dat
+    ChangeOwner "/opt/${COMPANY_NAME}/mediaserver/bin/external.dat"
 fi
