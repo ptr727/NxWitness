@@ -13,7 +13,7 @@ NxWitness ships **Docker images only**: a multi-product, multi-base set of multi
   - A **weekly schedule** rebuilds `main` only: the full product matrix and a shared base refresh for CVEs. It cuts a versioned release only when the version has none yet, normally because `main` has moved since its last release. Otherwise the run re-pushes the images and skips the release (D4.5).
   - A **path-scoped push to `main`** publishes the new product versions at once, when the codegen App or Dependabot pushes a new `Make/Matrix.json` pin. A person's push of the pin publishes nothing.
   - A **manual dispatch** from `main` publishes `latest`/`stable`, and one from `develop` publishes `:develop` and cuts a GitHub prerelease. A dispatch from any other branch publishes nothing.
-- **Codegen** runs daily, dual-targeting `main` AND `develop`. It regenerates `Make/Version.json` + `Make/Matrix.json` from upstream Nx product versions and opens a PR against each base, which the merge-bot auto-merges. A merge to `main` whose matrix changed triggers the publisher's path-scoped push.
+- **Codegen** runs daily, dual-targeting `main` AND `develop`. It regenerates `Make/Version.json` + `Make/Matrix.json` from upstream Nx product versions. It opens a PR against each base whose data changed, which the merge-bot auto-merges. A merge to `main` whose matrix changed triggers the publisher's path-scoped push.
 
 There is no publish-on-merge for code and no two-branch matrix in the publisher. Building only the trigger branch keeps `github.ref` aligned with the branch being versioned. Dependabot pull requests merge themselves once their checks pass.
 
