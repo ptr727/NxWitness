@@ -3,72 +3,55 @@
 
 set -Eeuo pipefail
 
-function OnSignal {
-    echo "init-nx-relocate: interrupted by SIG$1" >&2
-    trap - "$1"
-    kill -s "$1" "$$" || :
-    exit "$2"
-}
-
-trap "trap '' INT TERM; OnSignal INT 130" INT
-trap "trap '' INT TERM; OnSignal TERM 143" TERM
-
-# Only warn on failure, since some SMB, NFS, and Windows-backed mounts refuse ownership changes
-# A failed init script stops the mediaserver from starting, even where it can use the mount as it is
-function ChangeOwner {
-    chown --verbose "${COMPANY_NAME}:${COMPANY_NAME}" "$@" ||
-        echo "Warning: failed to change ownership with arguments: $*, continuing" >&2
-}
+# shellcheck source=Docker/s6-overlay/scripts/nx-init.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/nx-init.sh"
 
 ### Relocate and link files and directories
 echo "init-nx-relocate : COMPANY_NAME = ${COMPANY_NAME}"
 
-# Make sure that /config/var exists
-if [[ ! -d /config/var ]]; then
-    echo "/config/var does not exist, creating"
-    mkdir -p /config/var
-    ChangeOwner --recursive /config/var
-fi
+# Only warn on failure, since a mount can refuse a new directory and still hold the ones the mediaserver needs
+function CreateConfigDirectory {
+    if [[ -d "/config/$1" ]]; then
+        return 0
+    fi
+    echo "/config/$1 does not exist, creating"
+    if mkdir -p "/config/$1"; then
+        ChangeOwner --recursive "/config/$1"
+    else
+        echo "Warning: failed to create /config/$1, continuing" >&2
+    fi
+}
 
-# Make sure that /config/etc exists
-if [[ ! -d /config/etc ]]; then
-    echo "/config/etc does not exist, creating"
-    mkdir -p /config/etc
-    ChangeOwner --recursive /config/etc
-fi
+function HasMount {
+    awk -v path="$1" '$5 == path || index($5, path "/") == 1 { found = 1 } END { exit !found }' /proc/self/mountinfo
+}
 
-# Make sure that /config/ini exists
-if [[ ! -d /config/ini ]]; then
-    echo "/config/ini does not exist, creating"
-    mkdir -p /config/ini
-    ChangeOwner --recursive /config/ini
-fi
+function LinkToConfig {
+    local internal="/opt/${COMPANY_NAME}/mediaserver/$1"
+    if [[ -L "${internal}" ]]; then
+        return 0
+    fi
+    # Removing the directory would delete the files of any volume mounted on it or below it
+    if HasMount "${internal}"; then
+        echo "Warning: ${internal} has a volume mounted, not linking it to /config/$1, mount /config instead" >&2
+        ChangeOwner "${internal}"
+        return 0
+    fi
+    echo "${internal} is not a link, linking"
+    if rm -rf "${internal}" && ln -s "/config/$1" "${internal}"; then
+        ChangeOwner --no-dereference "${internal}"
+    else
+        echo "Warning: failed to link ${internal} to /config/$1, continuing" >&2
+    fi
+}
 
-# Make sure that ../mediaserver/var links to /config/var
-# A volume mounted there cannot be replaced by a link, and removing it would delete the volume's files
+CreateConfigDirectory var
+CreateConfigDirectory etc
+CreateConfigDirectory ini
+
 # The mediaserver rejects var/data as storage behind a link, which keeps recordings out of /config/var
-if [[ ! -L "/opt/${COMPANY_NAME}/mediaserver/var" ]]; then
-    if mountpoint --quiet "/opt/${COMPANY_NAME}/mediaserver/var"; then
-        echo "Warning: ../mediaserver/var is a mount, leaving it in place, mount /config instead" >&2
-    else
-        echo "../mediaserver/var is not a link, linking"
-        rm -rf "/opt/${COMPANY_NAME}/mediaserver/var"
-        ln -s /config/var "/opt/${COMPANY_NAME}/mediaserver/var"
-        ChangeOwner --no-dereference "/opt/${COMPANY_NAME}/mediaserver/var"
-    fi
-fi
-
-# Make sure that ../mediaserver/etc links to /config/etc
-if [[ ! -L "/opt/${COMPANY_NAME}/mediaserver/etc" ]]; then
-    if mountpoint --quiet "/opt/${COMPANY_NAME}/mediaserver/etc"; then
-        echo "Warning: ../mediaserver/etc is a mount, leaving it in place, mount /config instead" >&2
-    else
-        echo "../mediaserver/etc is not a link, linking"
-        rm -rf "/opt/${COMPANY_NAME}/mediaserver/etc"
-        ln -s /config/etc "/opt/${COMPANY_NAME}/mediaserver/etc"
-        ChangeOwner --no-dereference "/opt/${COMPANY_NAME}/mediaserver/etc"
-    fi
-fi
+LinkToConfig var
+LinkToConfig etc
 
 # Tell mediaserver it is running under Docker so it reports its OS variant correctly
 # https://github.com/networkoptix/nxvms-docker/commit/54bbd16

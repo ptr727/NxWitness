@@ -3,22 +3,8 @@
 
 set -Eeuo pipefail
 
-function OnSignal {
-    echo "init-nx-permissions: interrupted by SIG$1" >&2
-    trap - "$1"
-    kill -s "$1" "$$" || :
-    exit "$2"
-}
-
-trap "trap '' INT TERM; OnSignal INT 130" INT
-trap "trap '' INT TERM; OnSignal TERM 143" TERM
-
-# Only warn on failure, since some SMB, NFS, and Windows-backed mounts refuse ownership changes
-# A failed init script stops the mediaserver from starting, even where it can use the mount as it is
-function ChangeOwner {
-    chown --verbose "${COMPANY_NAME}:${COMPANY_NAME}" "$@" ||
-        echo "Warning: failed to change ownership with arguments: $*, continuing" >&2
-}
+# shellcheck source=Docker/s6-overlay/scripts/nx-init.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/nx-init.sh"
 
 ### Set directory ownership permissions
 echo "init-nx-permissions : COMPANY_NAME = ${COMPANY_NAME}"
