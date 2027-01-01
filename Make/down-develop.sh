@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Stop stack and cleanup volumes
 docker compose --file Test-develop.yml down --volumes

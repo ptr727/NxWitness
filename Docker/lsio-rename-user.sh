@@ -12,7 +12,7 @@
 # Arguments:
 #   $1 - mediaserver account name (COMPANY_NAME)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 COMPANY_NAME="${1:?company name is required}"
 ADDUSER_RUN="/etc/s6-overlay/s6-rc.d/init-adduser/run"

@@ -177,6 +177,15 @@ public sealed class DockerFileTests
                     .Contain(
                         "NOPASSWD: /usr/bin/chown --recursive ${COMPANY_NAME}\\:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc\" >> /etc/sudoers.d/"
                     );
+                standardContents
+                    .IndexOf(
+                        "RUN chmod 0440 /etc/sudoers.d/${COMPANY_NAME}",
+                        StringComparison.Ordinal
+                    )
+                    .Should()
+                    .BeGreaterThan(
+                        standardContents.LastIndexOf("> /etc/sudoers.d/", StringComparison.Ordinal)
+                    );
                 lsioContents.Should().NotContain("rlimit_nofile").And.NotContain("sudoers");
             }
         }

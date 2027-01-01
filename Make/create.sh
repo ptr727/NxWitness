@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -euo pipefail
+set -Eeuo pipefail
 
 # Update Version.json and create Matrix.json
 dotnet run --project ../CreateMatrix -- matrix --updateversion --versionpath=Version.json --matrixpath=Matrix.json

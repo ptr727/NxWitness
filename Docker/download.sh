@@ -6,7 +6,7 @@
 #   $2 - arm64 download URL
 #   $3 - target platform, e.g. linux/amd64 or linux/arm64 (optional, defaults to x64)
 
-set -euo pipefail
+set -Eeuo pipefail
 
 DOWNLOAD_X64_URL="${1:?x64 download URL is required}"
 DOWNLOAD_ARM64_URL="${2:?arm64 download URL is required}"
