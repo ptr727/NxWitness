@@ -28,6 +28,7 @@ then
 fi
 
 # Make sure that ../mediaserver/var links to /config/var
+# The mediaserver rejects var/data as storage behind a link, which keeps recordings out of /config/var
 if [[ ! -h /opt/${COMPANY_NAME}/mediaserver/var ]]
 then
     echo "../mediaserver/var is not a link, linking"
@@ -43,13 +44,6 @@ then
     rm -rf /opt/${COMPANY_NAME}/mediaserver/etc
     ln -s /config/etc /opt/${COMPANY_NAME}/mediaserver/etc
     chown --verbose --no-dereference ${COMPANY_NAME}:${COMPANY_NAME} /opt/${COMPANY_NAME}/mediaserver/etc
-fi
-
-# Make sure that ../mediaserver/var/data does not exist else it will be used for storage
-if [[ -d /opt/${COMPANY_NAME}/mediaserver/var/data ]]
-then
-    echo "../mediaserver/var/data exists, deleting"
-    rm /opt/${COMPANY_NAME}/mediaserver/var/data
 fi
 
 # Tell mediaserver it is running under Docker so it reports its OS variant correctly
