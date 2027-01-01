@@ -567,6 +567,7 @@ the configuration is part of "conformant" (D10, audit 5D).
   codegen PR-opener mint the App token from. Required in **both** the Actions and Dependabot secret stores (a
   Dependabot-triggered run gets the Dependabot store). The App must be installed on the repo with
   `contents: write` and `pull_requests: write`.
+- `CODECOV_TOKEN`: the token the coverage upload to Codecov uses. Set in **both** the Actions and Dependabot secret stores.
 - The built-in `GITHUB_TOKEN` needs no setup. **No `PUBLISH_ON_MERGE` variable is used.**
 
 **Branch rulesets.**
