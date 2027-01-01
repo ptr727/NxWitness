@@ -490,7 +490,7 @@ services:
   - [Release Notes][nxwitnessreleasenotes-link]
 - Nx Meta:
   - [Releases JSON API][nxmetareleases-link]
-  - [Signup for Nx Meta][getstartedwithmeta-link]
+  - [How to Get a Build][nxmetabuild-link]
   - [Request Developer Licenses][getalicense-link]
   - [Downloads][nxmetadownload-link]
   - [Beta Downloads][nxmetabetadownload-link]
@@ -595,7 +595,7 @@ VERBOSE nx::vms::server::fs: /dev/sdb8 /media btrfs - duplicate
 DEBUG QnStorageSpaceRestHandler(0x7f85043b0b00): Return 0 storages and 1 protocols
 ```
 
-Get a list of the mapped volume mounts in the running container, and verify that `/config` and `/media` are listed in the `Mounts` section:
+Get a list of the mapped volume mounts in the running container, and verify that each one is listed in the `Mounts` section. For the LSIO images that includes `/config` and `/media`:
 
 ```shell
 docker ps --no-trunc
@@ -633,7 +633,7 @@ shfs /media fuse.shfs rw,nosuid,nodev,noatime,user_id=0,group_id=0,allow_other 0
 shfs /archive fuse.shfs rw,nosuid,nodev,noatime,user_id=0,group_id=0,allow_other 0 0
 ```
 
-In this case there are two issues. The device is `shfs` for all three mounts and will be filtered. The filesystem type is `fuse.shfs`, which is not supported and needs to be registered.
+In this case there are two issues. The device is `shfs` for all three mounts, and a mount that repeats an accepted device can be filtered as a duplicate. The filesystem type is `fuse.shfs`, which is not supported and needs to be registered.
 
 Log file output for Unraid FUSE:
 
@@ -840,7 +840,6 @@ Licensed under the [MIT License][license]\
 [dwspectrumreleases-link]: https://updates.vmsproxy.com/digitalwatchdog/releases.json
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [getalicense-link]: https://support.networkoptix.com/hc/en-us/articles/8693698259607-Get-a-License-for-Developers
-[getstartedwithmeta-link]: https://support.networkoptix.com/hc/en-us/articles/32765347706135-How-to-get-a-VMS-build
 [github-actions-docs-link]: https://docs.github.com/en/actions
 [github-actions-link]: https://github.com/actions
 [github-copilot-link]: https://github.com/features/copilot
@@ -875,6 +874,7 @@ Licensed under the [MIT License][license]\
 [nxmarketplace-link]: https://www.networkoptix.com/nx-meta/nx-integrations-marketplace/
 [nxmeta-link]: https://meta.nxvms.com/
 [nxmetabetadownload-link]: https://meta.nxvms.com/downloads/betas
+[nxmetabuild-link]: https://support.networkoptix.com/hc/en-us/articles/32765347706135-How-to-get-a-VMS-build
 [nxmetadownload-link]: https://meta.nxvms.com/download/linux
 [nxmetareleases-link]: https://updates.vmsproxy.com/metavms/releases.json
 [nxossupport-link]: https://support.networkoptix.com/hc/en-us/articles/205313168-Nx-Witness-Operating-System-Support
